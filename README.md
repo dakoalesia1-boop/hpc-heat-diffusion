@@ -78,7 +78,6 @@ Full details: `REPRODUCE.md`.
 | `src/heat_serial.c` | Reference version (1 core) |
 | `src/heat_omp.c` | OpenMP version (threads on one node) |
 | `src/heat_mpi.c` | MPI version (z-slabs + halo exchange, one or more nodes) |
-| `src/heat_diffusion_serial.c` | First prototype, kept for history (not used by the Makefile) |
 | `tools/compare_fields.c` | Checks two dumped fields are identical |
 | `slurm/` | One script per experiment; `env.sh` holds the modules |
 | `scripts/` | `collect.py` (logs -> CSV), `plot.py` (CSV -> plots) |
