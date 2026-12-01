@@ -1,0 +1,47 @@
+SciTech software modules
+
+CPU environment:
+Recorded in OpenMP job 41136 (julia) and PETSc validation
+job 41141 (haskell).
+
+Loaded through:
+source slurm/env.sh
+
+CPU module list:
+GCCcore/13.2.0
+GCC/13.2.0
+numactl/2.0.16-GCCcore-13.2.0
+libxml2/2.11.5-GCCcore-13.2.0
+libpciaccess/0.17-GCCcore-13.2.0
+hwloc/2.9.2-GCCcore-13.2.0
+OpenSSL/1.1
+libevent/2.1.12-GCCcore-13.2.0
+UCX/1.15.0-GCCcore-13.2.0
+libfabric/1.19.0-GCCcore-13.2.0
+PMIx/4.2.6-GCCcore-13.2.0
+UCC/1.2.0-GCCcore-13.2.0
+OpenMPI/4.1.6-GCC-13.2.0
+OpenBLAS/0.3.24-GCC-13.2.0
+FlexiBLAS/3.3.1-GCC-13.2.0
+FFTW/3.3.10-GCC-13.2.0
+gompi/2023b
+FFTW.MPI/3.3.10-gompi-2023b
+ScaLAPACK/2.2.0-gompi-2023b-fb
+foss/2023b
+
+Additional PETSc module:
+PETSc/3.22.5-foss-2023b
+
+Load after the common CPU environment:
+module load PETSc/3.22.5-foss-2023b
+
+The PETSc module is specified in the PETSc Slurm scripts.
+The common job header records modules before this additional
+module is loaded.
+
+GPU environment:
+Pending verification from the OpenACC experiment logs.
+
+Evidence:
+results/logs/openmp_41136.log
+results/logs/validate_petsc_41141.log

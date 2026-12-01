@@ -32,3 +32,25 @@ LD_LIBRARY_PATH="${EBROOTPETSC}/lib:${LD_LIBRARY_PATH}"
 
 MPI launcher:
 mpirun --mca plm ^slurm --bind-to none --mca pml ob1 --mca btl self,vader,tcp
+
+Native OpenMP compilation (pending integration):
+ARCH=-march=native
+BIN=bin_native
+EXE=./bin/heat_omp (default)
+EXE=./bin_native/heat_omp (native build)
+Build node=julia
+Benchmark binding=spread
+Benchmark allocation=64 CPUs
+
+Multi-node MPI (pending integration):
+N=256
+STEPS=100
+REPS=3
+RANKS="2 4 8 16 32"
+NN=SLURM_NNODES (default 2)
+PPN=total ranks divided by allocated nodes
+Launcher=srun
+MPI plugin=pmix
+CPU binding=none
+Default tasks per node=16
+Default CPUs per task=1
