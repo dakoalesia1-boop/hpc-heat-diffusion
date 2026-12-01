@@ -3,6 +3,7 @@
 #   make serial     -> bin/heat_serial
 #   make omp        -> bin/heat_omp
 #   make mpi        -> bin/heat_mpi      (needs mpicc: module load OpenMPI/...)
+#   make petsc      -> bin/heat_petsc    (needs: module load PETSc/3.22.5-foss-2023b)
 #   make clean
 #   make ARCH=-march=native   -> tune for the CPU that compiles (only if login and compute nodes have the same CPU)
 # Record any flag change in env/compiler_flags.txt.
@@ -17,13 +18,14 @@ LDLIBS  = -lm
 BIN  = bin
 CORE = src/heat3d.c src/heat3d.h
 
-.PHONY: all serial omp mpi tools clean
+.PHONY: all serial omp mpi petsc tools clean
 
 all: serial omp mpi tools
 
 serial: $(BIN)/heat_serial
 omp:    $(BIN)/heat_omp
 mpi:    $(BIN)/heat_mpi
+petsc:  $(BIN)/heat_petsc
 tools:  $(BIN)/compare_fields
 
 $(BIN):
@@ -37,6 +39,9 @@ $(BIN)/heat_omp: src/heat_omp.c $(CORE) | $(BIN)
 
 $(BIN)/heat_mpi: src/heat_mpi.c $(CORE) | $(BIN)
 	$(MPICC) $(CFLAGS) -o $@ src/heat_mpi.c src/heat3d.c $(LDLIBS)
+
+$(BIN)/heat_petsc: src/heat_petsc.c $(CORE) | $(BIN)
+	$(MPICC) $(CFLAGS) -I$(EBROOTPETSC)/include -o $@ src/heat_petsc.c src/heat3d.c -L$(EBROOTPETSC)/lib -Wl,-rpath,$(EBROOTPETSC)/lib -lpetsc $(LDLIBS)
 
 $(BIN)/compare_fields: tools/compare_fields.c | $(BIN)
 	$(CC) $(CFLAGS) -o $@ tools/compare_fields.c $(LDLIBS)
