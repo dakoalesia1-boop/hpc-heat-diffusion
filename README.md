@@ -6,82 +6,238 @@ We are developing a 3D heat diffusion application that simulates temperature spr
 
 The main goal is to study how different HPC techniques affect performance, scalability, and resource usage on the SciTech HPC cluster.
 
-## Group Members
-- Alesia Dako
-- Andrés Befeler Mizrahi
-- Kohana Rakipi
-- Jose Miguel Reyes Alegria
-- Viktoriia Stepanenko
-- Alejandro Zapata Pinto
+## Group Members and Responsibilities
+| Member | Main responsibilities |
+| --- | --- |
+| Alesia Dako | Extended-step OpenMP experiments, reproducibility, documentation, report assembly and final video integration |
+| Andrés Befeler Mizrahi | Profiling, performance bottleneck analysis and CPU optimization |
+| Kohana Rakipi | GPU acceleration, OpenACC experiments and optimization analysis |
+| Jose Miguel Reyes Alegria | Multi-node MPI experiments, scalability analysis and EuroHPC scale-up plan |
+| Viktoriia Stepanenko | Core implementation, baseline experiments, performance analysis and integration |
+| Alejandro Zapata Pinto | PETSc implementation, hybrid parallelization and technology comparison |
+
+All members contribute to experimental analysis, correctness verification, documentation and the final presentation.
+
 
 ## Objectives
 - Build a correct serial baseline
 - Parallelize the application using OpenMP and MPI
-- Experiment with an additional accelerator technology such as CUDA or OpenACC
-- Measure runtime, speedup, efficiency, and scalability
-- Profile the application and identify bottlenecks
-- Implement at least one meaningful optimization
+- Investigate PETSc as an alternative HPC programming approach
+- Experiment with GPU acceleration using OpenACC
+- Measure runtime, speedup, parallel efficiency, and scalability
+- Profile the application and identify computational bottlenecks
+- Implement at least one meaningful performance optimization
+- Investigate scaling across multiple compute nodes
+- Ensure experimental results are reproducible
 - Prepare a report and EuroHPC scale-up plan
 
 ## HPC Technologies
-Planned technologies for this project:
-- C
-- OpenMP
-- MPI
-- CUDA or OpenACC
-- Slurm for job submission
+
+| Technology | Purpose | Status |
+| --- | --- | --- |
+| C | Shared computational core and serial reference | Implemented |
+| OpenMP | Shared-memory CPU parallelism | Implemented and validated |
+| MPI | Distributed-memory parallelism | Implemented and validated |
+| PETSc | Structured-grid parallel computation using DMDA | Implemented and validated |
+| OpenACC | GPU acceleration | In progress |
+| MPI + OpenMP | Hybrid parallelism | Pending integration |
+| Slurm | HPC resource allocation and experiment execution | In use |
+| Python | Result collection and performance visualization | In use |
 
 ## Repository Structure
-- `src/` — source code
-- `slurm/` — Slurm batch scripts
-- `results/` — logs, CSV files, and plots
-- `docs/` — report, slides, and scale-up plan
-- `data/` — input data or data-generation scripts
-- `env/` — environment, module, and dependency notes
 
-## Reproducibility
-The repository includes the code, build instructions, Slurm scripts, and experiment notes needed to reproduce the main results.
+| Directory | Contents |
+| --- | --- |
+| `src/` | Solver implementations and shared computational core |
+| `slurm/` | Slurm batch scripts and environment configuration |
+| `scripts/` | Result collection and plotting tools |
+| `tools/` | Correctness comparison utilities |
+| `results/logs/` | Raw experimental and validation logs |
+| `results/csv/` | Processed experimental data |
+| `results/plots/` | Performance graphs and visualizations |
+| `docs/` | Report, presentation and EuroHPC scale-up documentation |
+| `data/` | Initial condition and reference data documentation |
+| `env/` | Hardware, compiler, module and runtime configuration |
 
-See `REPRODUCE.md` for the exact commands and environment setup.
 
 ## Current Status
-- [x] Repository created
-- [x] Folder structure set up
-- [x] Shared core (`src/heat3d.h/.c`) + Makefile
-- [x] Serial baseline implementation (`src/heat_serial.c`)
-- [x] OpenMP version (`src/heat_omp.c`) - first version, validated locally
-- [x] MPI version (`src/heat_mpi.c`) - slab decomposition + halo exchange, validated locally
-- [x] Slurm scripts: hardware, validate, serial, OpenMP, MPI, multi-node and GPU checks
-- [x] Result collection and plotting scripts (`scripts/`)
-- [ ] Runs on SciTech (validation, baseline, scaling)
-- [ ] Hybrid MPI+OpenMP version
-- [ ] Accelerator experiments (OpenACC / CUDA)
-- [ ] Profiling and optimization
-- [ ] Final report, EuroHPC plan and video
+- [x] Shared computational core and Makefile.
+- [x] Serial reference implementation.
+- [x] OpenMP implementation.
+- [x] MPI implementation with slab decomposition and halo exchange.
+- [x] PETSc implementation using DMDA.
+- [x] Serial, OpenMP and MPI correctness validation on SciTech.
+- [x] PETSc correctness validation against serial.
+- [x] Serial baseline and single-node scaling experiments.
+- [x] Problem-size and OpenMP binding experiments.
+- [x] Initial profiling experiments.
+- [x] Extended-step OpenMP scaling experiment.
+- [x] Result collection and plotting infrastructure.
+- [x] Final report structure and section allocation.
 
-## Quick start (on SciTech, from the repository root)
+### In progress
+
+- [ ] Final CPU optimization experiments.
+- [ ] GPU acceleration experiments.
+- [ ] Multi-node MPI performance experiments.
+- [ ] Hybrid MPI+OpenMP implementation, if available.
+- [ ] Full-node scaling experiments requiring additional CPU allocation.
+- [ ] Final reproducibility documentation.
+- [ ] Final frozen-revision experiments.
+- [ ] Fresh-clone reproducibility verification.
+- [ ] Final report and EuroHPC scale-up plan.
+- [ ] Final presentation and video.
+
+## Correctness Verification
+
+All parallel implementations are evaluated against the serial reference temperature field.
+
+| Validation | Job ID | Result |
+| --- | --- | --- |
+| Serial, OpenMP and MPI | [41133](results/logs/validate_41133.log) | All versions match serial |
+| PETSc with one and four MPI ranks | [41141](results/logs/validate_petsc_41141.log) | Both configurations match serial |
+
+These are development-stage validation results. Final validation will be repeated at the frozen revision.
+
+## Performance Experiments
+
+The project evaluates:
+
+- Serial execution time across different problem sizes.
+- OpenMP strong scaling and thread affinity.
+- MPI strong scaling and communication overhead.
+- PETSc performance relative to the existing CPU implementations.
+- Extended-step OpenMP scaling.
+- CPU optimization and memory-related bottlenecks.
+- GPU acceleration and multi-node scalability as implementations become available.
+
+Raw logs, processed CSV files and plots are available in the `results/` directory.
+
+Final headline performance results will be updated after the frozen-revision experiments.
+
+## Cluster Resource Limitations
+
+During the extended-step OpenMP experiments, the student QoS restricted the account to 64 allocated CPUs per user.
+
+The extended-step experiment completed successfully using 64 allocated CPUs on the julia node (job 41136).
+
+A larger 256-CPU submission was blocked by the QoS limit and cancelled (job 41135). Full-node experiments exceeding the authorized allocation require an increased CPU allowance.
+
+See [extended-step experiment findings](results/alesia_fullnode.md) for the experimental configuration, results and limitations.
+
+## Reproducibility
+
+The repository includes source code, build instructions, Slurm scripts, environment configuration and experimental evidence.
+
+- [Reproduction instructions](REPRODUCE.md)
+- [Input and reference data](data/README.md)
+- [Compiler flags](env/compiler_flags.txt)
+- [Compiler versions](env/compiler_version.txt)
+- [Software dependencies](env/dependencies.txt)
+- [Runtime environment variables](env/runtime_variables.txt)
+
+No external input dataset is required. The initial temperature field is generated deterministically by the application.
+
+## Quick Start
+
+Run the following commands on SciTech from the repository root.
+
+### Build standard CPU implementations
+
 ```bash
-source slurm/env.sh          # load compiler + MPI modules
-make                         # build everything into bin/
-sbatch slurm/validate.sh     # correctness: all versions must match serial
-sbatch slurm/run_serial.sh   # baseline
-sbatch slurm/run_openmp.sh   # OpenMP thread scaling
-sbatch slurm/run_mpi.sh      # MPI scaling on one node
-python3 scripts/collect.py && python3 scripts/plot.py
+source slurm/env.sh
+make
 ```
-Full details: `REPRODUCE.md`.
 
-## Code layout
-| File | What it is |
+### Validate correctness
+
+```bash
+sbatch slurm/validate.sh
+```
+
+Wait for the validation job to finish and confirm that all versions match serial.
+
+Then submit the PETSc validation:
+
+```bash
+sbatch slurm/validate_petsc.sh
+```
+
+Wait for PETSc validation to finish and confirm that both configurations match serial before running performance experiments.
+
+Run these validation jobs sequentially because they write to the same serial reference file.
+
+
+### Run performance experiments
+
+```bash
+sbatch slurm/run_serial.sh
+sbatch slurm/run_openmp.sh
+sbatch slurm/run_mpi.sh
+sbatch slurm/run_petsc.sh
+```
+
+Monitor submitted jobs:
+
+```bash
+squeue -u "$USER"
+```
+
+Wait for the experiments to finish before collecting their results.
+
+### Collect results and generate plots
+
+```bash
+python3 scripts/collect.py
+```
+
+If matplotlib is unavailable, create a Python virtual environment:
+
+```bash
+python3 -m venv ~/plotenv
+~/plotenv/bin/pip install matplotlib
+```
+
+Generate the performance plots:
+
+```bash
+~/plotenv/bin/python scripts/plot.py 256
+```
+
+For additional build instructions, resource requests, environment variables and experiment configurations, see [REPRODUCE.md](REPRODUCE.md).
+
+## Code Layout
+
+| File | Description |
 | --- | --- |
-| `src/heat3d.h/.c` | Shared core: grid layout, initial condition, stencil, timers, RESULT line |
-| `src/heat_serial.c` | Reference version (1 core) |
-| `src/heat_omp.c` | OpenMP version (threads on one node) |
-| `src/heat_mpi.c` | MPI version (z-slabs + halo exchange, one or more nodes) |
-| `tools/compare_fields.c` | Checks two dumped fields are identical |
-| `slurm/` | One script per experiment; `env.sh` holds the modules |
-| `scripts/` | `collect.py` (logs -> CSV), `plot.py` (CSV -> plots) |
+| `src/heat3d.h` | Shared data structures and function declarations |
+| `src/heat3d.c` | Grid initialization, stencil operations, timing and result reporting |
+| `src/heat_serial.c` | Serial reference solver |
+| `src/heat_omp.c` | OpenMP shared-memory solver |
+| `src/heat_mpi.c` | MPI solver using slab decomposition and halo exchange |
+| `src/heat_petsc.c` | PETSc solver using distributed structured grids |
+| `tools/compare_fields.c` | Numerical comparison of temperature fields |
+| `slurm/env.sh` | Common CPU software environment |
+| `scripts/collect.py` | Extraction of experimental results into CSV files |
+| `scripts/plot.py` | Performance analysis and plot generation |
+
+## Final Report and Presentation
+
+The report structure and individual section responsibilities are documented in [docs/report/README.md](docs/report/README.md).
+
+The final deliverables will include:
+
+- Experimental methodology and correctness verification.
+- Performance and scalability analysis.
+- Profiling and optimization findings.
+- Comparison of HPC technologies.
+- Reproducibility instructions.
+- EuroHPC scale-up plan.
+- Individual contributions.
+- Final presentation and recorded video.
+
+Final experimental results will be associated with the frozen Git revision and corresponding Slurm job IDs.
 
 ## Notes
-This project focuses on experimentation and performance analysis, not just final runtime.  
+This project focuses on experimentation and performance analysis, not just final runtime.
 We will compare serial and parallel versions, test scalability, and explain bottlenecks and optimization results.

@@ -1,15 +1,24 @@
 Dependencies
 
-Build and run (cluster):
-- GCC with OpenMP support and OpenMPI, both from module foss/2023b (see slurm/env.sh)
+Build and run (SciTech CPU cluster):
+- foss/2023b module
+- GCC 13.2.0 with OpenMP support
+- OpenMPI 4.1.6
 - Slurm
+- PETSc 3.22.5 (PETSc/3.22.5-foss-2023b)
+- PETSc is required only for the PETSc implementation
 
 Analysis:
 - Python 3 standard library (scripts/collect.py)
 - matplotlib (scripts/plot.py)
 
-Visualization (optional):
-- ParaView: open <dumpfile>.vtk written by any version when a dump file is given
+Matplotlib installation on the login node:
+- python3 -m venv ~/plotenv
+- ~/plotenv/bin/pip install matplotlib
 
-GPU experiment (planned):
-- NVHPC compiler (nvc) for OpenACC and/or CUDA toolkit (nvcc); availability checked with slurm/check_gpu.sh
+Visualization (optional):
+- ParaView for supported VTK field outputs
+
+GPU experiment:
+- NVHPC compiler (nvc) for OpenACC
+- Exact compiler version to be confirmed from GPU experiment evidence

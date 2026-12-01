@@ -9,3 +9,12 @@ Optional:      make clean && make ARCH=-march=native
                Only safe if the login node has the same CPU as the compute nodes; otherwise the
                program stops with "Illegal instruction". Comparing with and without it is a
                cheap optimization / sensitivity experiment.
+
+PETSc:
+- Built with mpicc and the standard compiler flags.
+- Include path: -I$(EBROOTPETSC)/include
+- Library path: -L$(EBROOTPETSC)/lib
+- Runtime library path: -Wl,-rpath,$(EBROOTPETSC)/lib
+- Additional library: -lpetsc
+- Required module: PETSc/3.22.5-foss-2023b
+- Build command: make petsc
