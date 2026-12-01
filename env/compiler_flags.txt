@@ -9,3 +9,10 @@ Optional:      make clean && make ARCH=-march=native
                Only safe if the login node has the same CPU as the compute nodes; otherwise the
                program stops with "Illegal instruction". Comparing with and without it is a
                cheap optimization / sensitivity experiment.
+
+-march=native as measured (N2, Andres):
+               Login node (rust) CPU: QEMU Virtual CPU version 2.5+
+               Compute nodes (env/lscpu.txt): AMD EPYC 9745 128-Core Processor -> not the same CPU.
+               So the native binary is built on julia inside a job: sbatch slurm/build_native.sh (job 41416)
+               gcc -O3 -march=native -std=c11 -Wall -Wextra -fopenmp -> bin_native/heat_omp
+               Run with: EXE=./bin_native/heat_omp sbatch ... slurm/run_openmp.sh
