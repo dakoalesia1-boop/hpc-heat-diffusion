@@ -1,0 +1,118 @@
+=== job 41338 (mpi_multinode) on fortran at 2026-12-01T17:58:40+01:00
+=== git commit: 4ee37c4
+=== partition: cpu  nodes: fortran,julia  ntasks: 32  cpus_per_task: 1
+=== allowed cpus: 42-49,298-305
+=== gcc: gcc (GCC) 13.2.0
+=== 
+=== Currently Loaded Modules:
+===   1) GCCcore/13.2.0                    11) PMIx/4.2.6-GCCcore-13.2.0
+===   2) GCC/13.2.0                        12) UCC/1.2.0-GCCcore-13.2.0
+===   3) numactl/2.0.16-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+===   4) libxml2/2.11.5-GCCcore-13.2.0     14) OpenBLAS/0.3.24-GCC-13.2.0
+===   5) libpciaccess/0.17-GCCcore-13.2.0  15) FlexiBLAS/3.3.1-GCC-13.2.0
+===   6) hwloc/2.9.2-GCCcore-13.2.0        16) FFTW/3.3.10-GCC-13.2.0
+===   7) OpenSSL/1.1                       17) gompi/2023b
+===   8) libevent/2.1.12-GCCcore-13.2.0    18) FFTW.MPI/3.3.10-gompi-2023b
+===   9) UCX/1.15.0-GCCcore-13.2.0         19) ScaLAPACK/2.2.0-gompi-2023b-fb
+===  10) libfabric/1.19.0-GCCcore-13.2.0   20) foss/2023b
+=== 
+===  
+=== 
+--- nodes: fortran,julia (2 nodes), launcher: srun --cpu-bind=none
+--- placement ranks=2 (1 per node):
+rank 0 on fortran
+rank 1 on julia
+--- mpi-multinode N=512 ranks=2 nodes=2 rep=1
+RESULT,mpi,512,512,512,100,2,2,1,0,9.308977,9.084909,3.540283,2.0971520000e+08,1.0000000000e+02,1424.98
+--- mpi-multinode N=512 ranks=2 nodes=2 rep=2
+RESULT,mpi,512,512,512,100,2,2,1,0,9.308952,9.096233,3.586515,2.0971520000e+08,1.0000000000e+02,1424.98
+--- mpi-multinode N=512 ranks=2 nodes=2 rep=3
+RESULT,mpi,512,512,512,100,2,2,1,0,9.409830,9.169516,3.486260,2.0971520000e+08,1.0000000000e+02,1409.71
+--- placement ranks=4 (2 per node):
+rank 0 on fortran
+rank 1 on fortran
+rank 2 on julia
+rank 3 on julia
+--- mpi-multinode N=512 ranks=4 nodes=2 rep=1
+RESULT,mpi,512,512,512,100,2,4,1,0,8.006211,7.705179,2.969237,2.0971520000e+08,1.0000000000e+02,1656.85
+--- mpi-multinode N=512 ranks=4 nodes=2 rep=2
+RESULT,mpi,512,512,512,100,2,4,1,0,7.478243,7.121599,2.374120,2.0971520000e+08,1.0000000000e+02,1773.83
+--- mpi-multinode N=512 ranks=4 nodes=2 rep=3
+RESULT,mpi,512,512,512,100,2,4,1,0,6.895970,6.523407,1.855767,2.0971520000e+08,1.0000000000e+02,1923.60
+--- placement ranks=8 (4 per node):
+rank 0 on fortran
+rank 1 on fortran
+rank 2 on fortran
+rank 3 on fortran
+rank 4 on julia
+rank 5 on julia
+rank 6 on julia
+rank 7 on julia
+--- mpi-multinode N=512 ranks=8 nodes=2 rep=1
+RESULT,mpi,512,512,512,100,2,8,1,0,4.715813,4.321970,2.846004,2.0971520000e+08,1.0000000000e+02,2812.90
+--- mpi-multinode N=512 ranks=8 nodes=2 rep=2
+RESULT,mpi,512,512,512,100,2,8,1,0,4.728539,4.389058,2.943695,2.0971520000e+08,1.0000000000e+02,2805.33
+--- mpi-multinode N=512 ranks=8 nodes=2 rep=3
+RESULT,mpi,512,512,512,100,2,8,1,0,4.614077,4.239586,1.984401,2.0971520000e+08,1.0000000000e+02,2874.92
+--- placement ranks=16 (8 per node):
+rank 0 on fortran
+rank 1 on fortran
+rank 2 on fortran
+rank 3 on fortran
+rank 4 on fortran
+rank 5 on fortran
+rank 6 on fortran
+rank 7 on fortran
+rank 8 on julia
+rank 9 on julia
+rank 10 on julia
+rank 11 on julia
+rank 12 on julia
+rank 13 on julia
+rank 14 on julia
+rank 15 on julia
+--- mpi-multinode N=512 ranks=16 nodes=2 rep=1
+RESULT,mpi,512,512,512,100,2,16,1,0,4.673053,4.332595,3.685503,2.0971520000e+08,1.0000000000e+02,2838.64
+--- mpi-multinode N=512 ranks=16 nodes=2 rep=2
+RESULT,mpi,512,512,512,100,2,16,1,0,4.695377,4.419606,3.758789,2.0971520000e+08,1.0000000000e+02,2825.14
+--- mpi-multinode N=512 ranks=16 nodes=2 rep=3
+RESULT,mpi,512,512,512,100,2,16,1,0,4.646849,4.453050,3.679998,2.0971520000e+08,1.0000000000e+02,2854.64
+--- placement ranks=32 (16 per node):
+rank 0 on fortran
+rank 1 on fortran
+rank 2 on fortran
+rank 3 on fortran
+rank 4 on fortran
+rank 5 on fortran
+rank 6 on fortran
+rank 7 on fortran
+rank 8 on fortran
+rank 9 on fortran
+rank 10 on fortran
+rank 11 on fortran
+rank 12 on fortran
+rank 13 on fortran
+rank 14 on fortran
+rank 15 on fortran
+rank 16 on julia
+rank 17 on julia
+rank 18 on julia
+rank 19 on julia
+rank 20 on julia
+rank 21 on julia
+rank 22 on julia
+rank 23 on julia
+rank 24 on julia
+rank 25 on julia
+rank 26 on julia
+rank 27 on julia
+rank 28 on julia
+rank 29 on julia
+rank 30 on julia
+rank 31 on julia
+--- mpi-multinode N=512 ranks=32 nodes=2 rep=1
+RESULT,mpi,512,512,512,100,2,32,1,0,4.680844,4.175321,4.243439,2.0971520000e+08,1.0000000000e+02,2833.91
+--- mpi-multinode N=512 ranks=32 nodes=2 rep=2
+RESULT,mpi,512,512,512,100,2,32,1,0,4.747802,4.221899,4.240160,2.0971520000e+08,1.0000000000e+02,2793.95
+--- mpi-multinode N=512 ranks=32 nodes=2 rep=3
+RESULT,mpi,512,512,512,100,2,32,1,0,4.643225,4.144321,4.173030,2.0971520000e+08,1.0000000000e+02,2856.87
