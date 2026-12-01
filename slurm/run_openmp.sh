@@ -17,6 +17,8 @@ source slurm/env.sh
 
 N=${N:-256}
 STEPS=${STEPS:-100}
+EXE=${EXE:-./bin/heat_omp}
+EXE=${EXE:-./bin/heat_omp}
 REPS=${REPS:-3}
 MAXT=${SLURM_CPUS_PER_TASK:-4}
 export OMP_PLACES=${PLACES:-cores}
@@ -30,6 +32,6 @@ THREADS="$THREADS $MAXT"
 for T in $THREADS; do
   for r in $(seq $REPS); do
     echo "--- openmp N=$N threads=$T rep=$r"
-    OMP_NUM_THREADS=$T ./bin/heat_omp $N $N $N $STEPS
+    OMP_NUM_THREADS=$T $EXE $N $N $N $STEPS
   done
 done
