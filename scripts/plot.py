@@ -26,7 +26,8 @@ BYTES_PER_UPDATE = 16   # one 8-byte read + one 8-byte write per cell update (id
 
 def load():
     with open(CSV) as f:
-        return list(csv.DictReader(f))
+        steps = int(os.environ.get("PLOT_STEPS", "100"))
+        return [r for r in csv.DictReader(f) if int(r["steps"]) == steps]  # never mix run lengths
 
 
 def median_times(rows, version, n, key, bind=None):
