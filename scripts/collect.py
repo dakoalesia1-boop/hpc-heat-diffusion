@@ -19,6 +19,8 @@ FIELDS = ["version", "nx", "ny", "nz", "steps", "nodes", "ranks", "threads", "gp
 def main(log_glob="results/logs/*.log", out_path="results/csv/results.csv"):
     rows = []
     for path in sorted(glob.glob(log_glob)):
+        if os.path.basename(path).startswith("profile_"):
+            continue  # profiling builds (gprof -pg, cachegrind) are not baseline timings
         m = re.search(r"_(\d+)\.log$", path)
         jobid = m.group(1) if m else ""
         commit = ""
