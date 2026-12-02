@@ -40,7 +40,17 @@ The common job header records modules before this additional
 module is loaded.
 
 GPU environment:
-Pending verification from the OpenACC experiment logs.
+Required module: nvhpc/25.7
+Load inside the GPU allocation:
+module load nvhpc/25.7
+
+The GPU script first attempts to load the module after
+the common CPU environment. If this fails, it purges
+the loaded modules and loads nvhpc/25.7 again.
+
+The script records nvc --version and GPU hardware details.
+The actual loaded GPU environment remains pending verification
+from the completed OpenACC experiment logs.
 
 Evidence:
 results/logs/openmp_41136.log

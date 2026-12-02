@@ -18,3 +18,23 @@ PETSc:
 - Additional library: -lpetsc
 - Required module: PETSc/3.22.5-foss-2023b
 - Build command: make petsc
+
+Cache-blocked OpenMP (pending integration):
+  Source: src/heat_omp_blocked.c
+  Build: make blocked
+  Compiler: gcc
+  Flags: -O3 -std=c11 -Wall -Wextra -fopenmp
+  Executable: bin/heat_omp_blocked
+  Runtime blocking parameter: BY (default 16)
+  Development validation: job 41703
+
+OpenACC GPU:
+  Source: src/heat_acc.c
+  Module: nvhpc/25.7
+  Compiler: nvc
+  Flags: -O3 -acc -Minfo=accel
+  Naive variant additional flag: -DACC_NAIVE
+  Build: make -B acc
+  Executables: bin/heat_acc and bin/heat_acc_naive
+  Build location: inside the GPU allocation
+  Submission script: slurm/run_gpu.sh

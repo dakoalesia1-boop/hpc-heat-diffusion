@@ -10,5 +10,7 @@ Supporting evidence:
 results/logs/openmp_41136.log
 results/logs/validate_petsc_41141.log
 
-GPU compiler version:
-Pending verification from the OpenACC experiments.
+GPU compiler:
+Compiler: NVIDIA nvc
+Required module: nvhpc/25.7
+Exact nvc --version output: pending GPU job evidence.

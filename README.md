@@ -14,7 +14,7 @@ The main goal is to study how different HPC techniques affect performance, scala
 | Kohana Rakipi | GPU acceleration, OpenACC experiments and optimization analysis |
 | Jose Miguel Reyes Alegria | Multi-node MPI experiments, scalability analysis and EuroHPC scale-up plan |
 | Viktoriia Stepanenko | Core implementation, baseline experiments, performance analysis and integration |
-| Alejandro Zapata Pinto | PETSc implementation, hybrid parallelization and technology comparison |
+| Alejandro Zapata Pinto | PETSc implementation, performance evaluation and technology comparison |
 
 All members contribute to experimental analysis, correctness verification, documentation and the final presentation.
 
@@ -39,8 +39,9 @@ All members contribute to experimental analysis, correctness verification, docum
 | OpenMP | Shared-memory CPU parallelism | Implemented and validated |
 | MPI | Distributed-memory parallelism | Implemented and validated |
 | PETSc | Structured-grid parallel computation using DMDA | Implemented and validated |
-| OpenACC | GPU acceleration | In progress |
-| MPI + OpenMP | Hybrid parallelism | Pending integration |
+| OpenACC | GPU acceleration using naive and persistent data-region implementations | Implemented; experimental validation pending |
+| Cache-blocked OpenMP | CPU cache locality and parallel first-touch optimization | Implemented on optimization branch; pending integration |
+| Multi-node MPI | Distributed-memory scaling across compute nodes | Development experiments completed; pending integration |
 | Slurm | HPC resource allocation and experiment execution | In use |
 | Python | Result collection and performance visualization | In use |
 
@@ -66,6 +67,8 @@ All members contribute to experimental analysis, correctness verification, docum
 - [x] OpenMP implementation.
 - [x] MPI implementation with slab decomposition and halo exchange.
 - [x] PETSc implementation using DMDA.
+- [x] Naive and optimized OpenACC implementations merged.
+- [x] Extended-step plotting filter to separate different workload lengths.
 - [x] Serial, OpenMP and MPI correctness validation on SciTech.
 - [x] PETSc correctness validation against serial.
 - [x] Serial baseline and single-node scaling experiments.
@@ -78,15 +81,20 @@ All members contribute to experimental analysis, correctness verification, docum
 ### In progress
 
 - [ ] Final CPU optimization experiments.
-- [ ] GPU acceleration experiments.
-- [ ] Multi-node MPI performance experiments.
-- [ ] Hybrid MPI+OpenMP implementation, if available.
-- [ ] Full-node scaling experiments requiring additional CPU allocation.
+- [ ] GPU correctness validation, performance measurements and profiling.
+- [ ] Integration of cache-blocked and native OpenMP optimizations.
+- [ ] Integration of multi-node MPI experiments and analysis.
 - [ ] Final reproducibility documentation.
 - [ ] Final frozen-revision experiments.
 - [ ] Fresh-clone reproducibility verification.
 - [ ] Final report and EuroHPC scale-up plan.
 - [ ] Final presentation and video.
+
+### Resource-constrained experiments
+
+The planned full-node experiments exceeding 64 allocated CPUs could not be performed because of the student QoS restriction.
+
+The extended-step OpenMP experiment was completed within the permitted allocation, and the resource limitation is documented in `results/alesia_fullnode.md`.
 
 ## Correctness Verification
 
@@ -133,6 +141,7 @@ The repository includes source code, build instructions, Slurm scripts, environm
 - [Input and reference data](data/README.md)
 - [Compiler flags](env/compiler_flags.txt)
 - [Compiler versions](env/compiler_version.txt)
+- [Software modules](env/modules.txt)
 - [Software dependencies](env/dependencies.txt)
 - [Runtime environment variables](env/runtime_variables.txt)
 
@@ -165,7 +174,17 @@ sbatch slurm/validate_petsc.sh
 
 Wait for PETSc validation to finish and confirm that both configurations match serial before running performance experiments.
 
-Run these validation jobs sequentially because they write to the same serial reference file.
+After PETSc validation has completed, the OpenACC build and validation job can be submitted:
+
+```bash
+sbatch slurm/run_gpu.sh
+```
+
+This job requires a GPU allocation and the NVIDIA HPC SDK module `nvhpc/25.7`. It builds both OpenACC variants and compares their output against the serial reference.
+
+Inspect both numerical comparison results in the completed GPU log before accepting the implementations as validated.
+
+Run CPU, PETSc and OpenACC validation jobs sequentially because they write to the same serial reference file.
 
 
 ### Run performance experiments
@@ -204,6 +223,16 @@ Generate the performance plots:
 ~/plotenv/bin/python scripts/plot.py 256
 ```
 
+The plotting script uses `PLOT_STEPS=100` by default to prevent comparisons between different workload lengths.
+
+For extended-step experiments, use:
+
+```bash
+PLOT_STEPS=1000 ~/plotenv/bin/python scripts/plot.py 128
+```
+
+Preserve existing plots before changing the time-step filter because plot filenames do not include the number of time steps.
+
 For additional build instructions, resource requests, environment variables and experiment configurations, see [REPRODUCE.md](REPRODUCE.md).
 
 ## Code Layout
@@ -216,6 +245,9 @@ For additional build instructions, resource requests, environment variables and 
 | `src/heat_omp.c` | OpenMP shared-memory solver |
 | `src/heat_mpi.c` | MPI solver using slab decomposition and halo exchange |
 | `src/heat_petsc.c` | PETSc solver using distributed structured grids |
+| `src/heat_acc.c` | Naive and optimized OpenACC GPU implementations |
+| `slurm/run_gpu.sh` | GPU compilation and numerical correctness validation |
+| `slurm/check_nvhpc.sh` | NVIDIA compiler and GPU environment verification |
 | `tools/compare_fields.c` | Numerical comparison of temperature fields |
 | `slurm/env.sh` | Common CPU software environment |
 | `scripts/collect.py` | Extraction of experimental results into CSV files |

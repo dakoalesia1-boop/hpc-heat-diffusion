@@ -20,5 +20,9 @@ Visualization (optional):
 - ParaView for supported VTK field outputs
 
 GPU experiment:
-- NVHPC compiler (nvc) for OpenACC
-- Exact compiler version to be confirmed from GPU experiment evidence
+- NVIDIA HPC SDK module nvhpc/25.7
+- NVIDIA nvc compiler with OpenACC support
+- NVIDIA GPU allocation through Slurm
+- nvidia-smi for GPU hardware identification
+- nsys for profiling, if available
+- Exact compiler version pending GPU experiment evidence

@@ -54,3 +54,32 @@ MPI plugin=pmix
 CPU binding=none
 Default tasks per node=16
 Default CPUs per task=1
+
+Cache-blocked OpenMP (pending integration):
+  BY=16
+    Default number of Y rows per cache block.
+    Development sweep: BY=8, 16, 32, 64.
+    Evidence: jobs 41709-41712.
+    The number of available Y-blocks limits the number
+    of threads that can perform useful work.
+    BY is printed in the raw log but is not included
+    in the structured RESULT line.
+
+  EXE=./bin/heat_omp_blocked
+    Selects the cache-blocked executable through the
+    OpenMP benchmark script after integration.
+
+Plotting:
+  PLOT_STEPS=100
+    Default time-step filter used by scripts/plot.py.
+    Prevents comparisons between different run lengths.
+
+  PLOT_STEPS=1000
+    Selects extended-step experiments.
+    Preserve standard figures before generating these
+    plots because filenames do not include step counts.
+
+OpenACC GPU:
+  GPU resources are requested through slurm/run_gpu.sh.
+  NVIDIA HPC SDK module: nvhpc/25.7.
+  Both OpenACC executables are built inside the GPU job.

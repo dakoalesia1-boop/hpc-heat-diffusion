@@ -3,9 +3,10 @@
 No external input files or datasets are required.
 
 The initial temperature field is generated deterministically by the program
-itself (`heat_initial_value` in `src/heat3d.c`): a cube of side n/4 at 100
-degrees in the centre of the grid, 0 everywhere else, with the outer faces
-held at 0. The grid dimensions are set through command-line arguments.
+itself (`heat_initial_value` in `src/heat3d.c`): a central cube of side n/4
+with an initial temperature value of 100, and 0 everywhere else, with the
+outer faces held at 0. No physical temperature units are specified.
+The grid dimensions are set through command-line arguments.
 
 ## Reference data and correctness validation
 
