@@ -43,3 +43,16 @@ $(BIN)/compare_fields: tools/compare_fields.c | $(BIN)
 
 clean:
 	rm -rf $(BIN)
+
+# OpenACC GPU version (Kohana). Not in "all": needs module nvhpc/25.7, built inside the GPU job.
+ACC      = nvc
+ACCFLAGS = -O3 -acc -Minfo=accel
+
+.PHONY: acc
+acc: $(BIN)/heat_acc $(BIN)/heat_acc_naive
+
+$(BIN)/heat_acc: src/heat_acc.c $(CORE) | $(BIN)
+	$(ACC) $(ACCFLAGS) -o $@ src/heat_acc.c src/heat3d.c $(LDLIBS)
+
+$(BIN)/heat_acc_naive: src/heat_acc.c $(CORE) | $(BIN)
+	$(ACC) $(ACCFLAGS) -DACC_NAIVE -o $@ src/heat_acc.c src/heat3d.c $(LDLIBS)
