@@ -41,7 +41,7 @@ All members contribute to experimental analysis, correctness verification, docum
 | PETSc | Structured-grid parallel computation using DMDA | Implemented and validated |
 | OpenACC | GPU acceleration using naive and persistent data-region implementations | Implemented; experimental validation pending |
 | Cache-blocked OpenMP | CPU cache locality and parallel first-touch optimization | Implemented on optimization branch; pending integration |
-| Multi-node MPI | Distributed-memory scaling across compute nodes | Development experiments completed; pending integration |
+| Multi-node MPI | Distributed-memory strong and weak scaling across compute nodes | Implemented; development experiments merged |
 | Slurm | HPC resource allocation and experiment execution | In use |
 | Python | Result collection and performance visualization | In use |
 
@@ -68,6 +68,8 @@ All members contribute to experimental analysis, correctness verification, docum
 - [x] MPI implementation with slab decomposition and halo exchange.
 - [x] PETSc implementation using DMDA.
 - [x] Naive and optimized OpenACC implementations merged.
+- [x] Multi-node MPI strong- and weak-scaling experiments merged.
+- [x] Multi-node network investigation and performance visualization.
 - [x] Extended-step plotting filter to separate different workload lengths.
 - [x] Serial, OpenMP and MPI correctness validation on SciTech.
 - [x] PETSc correctness validation against serial.
@@ -83,7 +85,6 @@ All members contribute to experimental analysis, correctness verification, docum
 - [ ] Final CPU optimization experiments.
 - [ ] GPU correctness validation, performance measurements and profiling.
 - [ ] Integration of cache-blocked and native OpenMP optimizations.
-- [ ] Integration of multi-node MPI experiments and analysis.
 - [ ] Final reproducibility documentation.
 - [ ] Final frozen-revision experiments.
 - [ ] Fresh-clone reproducibility verification.
@@ -117,7 +118,8 @@ The project evaluates:
 - PETSc performance relative to the existing CPU implementations.
 - Extended-step OpenMP scaling.
 - CPU optimization and memory-related bottlenecks.
-- GPU acceleration and multi-node scalability as implementations become available.
+- Multi-node MPI strong and weak scaling.
+- GPU acceleration and optimization.
 
 Raw logs, processed CSV files and plots are available in the `results/` directory.
 
@@ -194,6 +196,7 @@ sbatch slurm/run_serial.sh
 sbatch slurm/run_openmp.sh
 sbatch slurm/run_mpi.sh
 sbatch slurm/run_petsc.sh
+sbatch slurm/run_mpi_multinode.sh
 ```
 
 Monitor submitted jobs:
@@ -233,6 +236,26 @@ PLOT_STEPS=1000 ~/plotenv/bin/python scripts/plot.py 128
 
 Preserve existing plots before changing the time-step filter because plot filenames do not include the number of time steps.
 
+### Multi-node MPI experiments
+
+The multi-node MPI script supports both strong and weak scaling using the Slurm `srun` launcher.
+
+For weak scaling across two nodes:
+
+```bash
+N=256 PLANES=32 RANKS="16 32" sbatch --nodes=2 --nodelist=fortran,julia slurm/run_mpi_multinode.sh
+```
+
+To regenerate the multi-node development figure:
+
+```bash
+~/plotenv/bin/python scripts/plot_multinode.py
+```
+
+The figure is saved to `results/plots/multinode_scaling.png`.
+
+The plotting script reads the original experimental logs directly. See [REPRODUCE.md](REPRODUCE.md) for the complete experimental configurations, job IDs and network limitations.
+
 For additional build instructions, resource requests, environment variables and experiment configurations, see [REPRODUCE.md](REPRODUCE.md).
 
 ## Code Layout
@@ -246,12 +269,14 @@ For additional build instructions, resource requests, environment variables and 
 | `src/heat_mpi.c` | MPI solver using slab decomposition and halo exchange |
 | `src/heat_petsc.c` | PETSc solver using distributed structured grids |
 | `src/heat_acc.c` | Naive and optimized OpenACC GPU implementations |
+| `slurm/run_mpi_multinode.sh` | Multi-node MPI strong- and weak-scaling experiments |
 | `slurm/run_gpu.sh` | GPU compilation and numerical correctness validation |
 | `slurm/check_nvhpc.sh` | NVIDIA compiler and GPU environment verification |
 | `tools/compare_fields.c` | Numerical comparison of temperature fields |
 | `slurm/env.sh` | Common CPU software environment |
 | `scripts/collect.py` | Extraction of experimental results into CSV files |
 | `scripts/plot.py` | Performance analysis and plot generation |
+| `scripts/plot_multinode.py` | Multi-node MPI strong- and weak-scaling visualization from raw logs |
 
 ## Final Report and Presentation
 

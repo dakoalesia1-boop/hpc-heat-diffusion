@@ -334,14 +334,17 @@ The current GPU script performs compilation and correctness validation. GPU perf
 | MPI scaling | `sbatch slurm/run_mpi.sh` | 256^3, 1–16 ranks |
 | PETSc scaling | `sbatch slurm/run_petsc.sh` | 256^3, 1–16 ranks |
 | Native OpenMP build | `sbatch slurm/build_native.sh` | Architecture-specific build on julia |
-| Multi-node MPI scaling | `sbatch slurm/run_mpi_multinode.sh` | 256^3, 2 nodes, 2–32 ranks |
+| Multi-node MPI strong scaling | `sbatch slurm/run_mpi_multinode.sh` | 256^3, 2 nodes, 2–32 ranks |
+| Multi-node MPI weak scaling | `PLANES=32 RANKS="16 32" sbatch slurm/run_mpi_multinode.sh` | 256 x 256 x (32 * ranks), 2 nodes |
 | Multi-node availability | `sbatch slurm/check_multinode.sh` | Two-node check |
 | GPU availability | `sbatch slurm/check_gpu.sh` | GPU and compiler check |
 | NVIDIA compiler verification | `sbatch slurm/check_nvhpc.sh` | GPU and NVIDIA HPC SDK verification |
 | OpenACC build and validation | `sbatch slurm/run_gpu.sh` | 64^3, 200 steps, 1 GPU |
 | Cache-blocked OpenMP | `EXE=./bin/heat_omp_blocked sbatch slurm/run_openmp.sh` | 256^3, 1–16 threads, BY=16 |
 
-The native build, cache-blocked OpenMP and multi-node scaling implementations are pending integration into the main branch.
+The native build and cache-blocked OpenMP implementations are pending integration into the main branch.
+
+The multi-node MPI strong- and weak-scaling implementations and development evidence have been merged through PR #9 and PR #14.
 
 The OpenACC implementation and its build and validation script have been merged. Successful GPU validation and performance measurements remain pending experimental evidence.
 
@@ -390,6 +393,7 @@ Subsequent multi-node experiments demonstrated that direct execution through `sr
 | `BIND` | close | Sets `OMP_PROC_BIND` |
 | `EXE` | `./bin/heat_omp` | Selects the standard, native or alternative OpenMP executable |
 | `RANKS` (multi-node) | 2 4 8 16 32 | MPI rank configurations for the multi-node script |
+| `PLANES` | Unset | Enables weak scaling when set; Z dimension equals PLANES multiplied by total MPI ranks |
 | `BY` | 16 | Number of Y rows per cache block in the blocked OpenMP implementation |
 | `PLOT_STEPS` | 100 | Time-step filter used when generating performance plots |
 
@@ -555,6 +559,51 @@ N=256 RANKS="3 6 12 24 48" sbatch --nodes=3 slurm/run_mpi_multinode.sh
 
 All submissions must respect the account's CPU allocation limit.
 
+#### Weak scaling
+
+The `PLANES` environment variable enables weak scaling by increasing the Z dimension proportionally to the number of MPI ranks.
+
+When `PLANES` is unset, the workload remains a fixed cubic grid of N x N x N cells.
+
+When `PLANES` is set, the workload becomes:
+
+- X dimension: N.
+- Y dimension: N.
+- Z dimension: PLANES multiplied by the number of MPI ranks.
+
+The development weak-scaling experiments used N=256, PLANES=32, 100 time steps and three repetitions per configuration.
+
+Single-node weak scaling, corresponding to job 42005:
+
+```bash
+N=256 PLANES=32 STEPS=100 REPS=3 RANKS="1 2 4 8 16" sbatch --nodes=1 --nodelist=julia slurm/run_mpi_multinode.sh
+```
+
+Two-node weak scaling, corresponding to job 42006:
+
+```bash
+N=256 PLANES=32 STEPS=100 REPS=3 RANKS="16 32" sbatch --nodes=2 --nodelist=fortran,julia slurm/run_mpi_multinode.sh
+```
+
+These commands reconstruct the configurations recorded in the development logs.
+
+| MPI ranks | Grid dimensions |
+| --- | --- |
+| 1 | 256 x 256 x 32 |
+| 2 | 256 x 256 x 64 |
+| 4 | 256 x 256 x 128 |
+| 8 | 256 x 256 x 256 |
+| 16 | 256 x 256 x 512 |
+| 32 | 256 x 256 x 1024 |
+
+Each rank receives 32 Z planes, keeping the nominal grid volume per rank constant.
+
+Ideal weak scaling would maintain approximately constant execution time as the total workload and number of MPI ranks increase proportionally.
+
+The development logs show increasing execution times as rank counts increase.
+
+Job 42005 records Git revision `600ba03`, which predates the committed weak-scaling script modification. Job 42006 records revision `31212ab`. Both experiments must therefore be treated as development-stage evidence rather than frozen-revision results.
+
 #### Development evidence
 
 | Job ID | Experiment |
@@ -568,12 +617,33 @@ All submissions must respect the account's CPU allocation limit.
 | 41359 | Multi-node experiment with observed UCX failures |
 | 41363 | Multi-node experiment with observed UCX failures |
 | 41376 | Single-node comparison for investigating the failures |
+| 42003 | Network transport and RDMA device investigation |
+| 42005 | Single-node weak scaling on julia |
+| 42006 | Two-node weak scaling on fortran and julia |
 
 Some multi-node configurations involving the haskell node experienced UCX failures. Comparable rank configurations completed on one node, suggesting a possible cluster communication or runtime issue. The exact cause has not been conclusively established.
 
+#### Network configuration and limitations
+
+The network investigation in job 42003 reported different communication capabilities across the compute nodes:
+
+| Node | Reported network transport capabilities |
+| --- | --- |
+| fortran | TCP; no RDMA transport reported |
+| julia | TCP; no RDMA transport reported |
+| haskell | TCP and ud_verbs; RDMA devices irdma0 through irdma3 |
+
+These observations indicate heterogeneous network capabilities across the cluster.
+
+The network investigation also recorded an exit code of 2 for the julia task when checking the unavailable `/sys/class/infiniband` path.
+
+The network configuration provides context for interpreting multi-node communication overhead and the observed UCX failures. However, the available evidence does not conclusively establish the exact cause of those failures.
+
+See `results/logs/netcheck_42003.log` for the original diagnostic output.
+
 Incomplete or failed configurations must not be presented as successful performance measurements.
 
-These instructions depend on the multi-node experiment script being integrated into the main branch.
+The multi-node experiment script is integrated into the main branch. Final measurements must be repeated or confirmed at the frozen revision.
 
 ### Cluster resource restrictions
 
@@ -653,6 +723,40 @@ python3 -m venv ~/plotenv
 Plots are written to `results/plots/`.
 
 Alternatively, copy the collected CSV to a local computer with Python and matplotlib installed.
+
+### Generate multi-node MPI plots
+
+The dedicated multi-node plotting script reads the original experimental logs directly rather than using the collected CSV.
+
+From the repository root, using the matplotlib environment:
+
+```bash
+~/plotenv/bin/python scripts/plot_multinode.py
+```
+
+The output figure is:
+
+`results/plots/multinode_scaling.png`
+
+The figure contains two panels:
+
+- Strong scaling: 256^3 grid, 100 time steps, across one, two and three nodes.
+- Weak scaling: 256 x 256 x (32 * ranks), 100 time steps, across one and two nodes.
+
+Both panels show median total execution time and median communication time.
+
+The development figure uses the following experimental logs:
+
+| Experiment | Job IDs |
+| --- | --- |
+| Strong scaling | 41339, 41335, 41359 |
+| Weak scaling | 42005, 42006 |
+
+The three-node strong-scaling series is incomplete because some configurations failed.
+
+The script uses explicitly listed log filenames. To generate final frozen-revision figures, these references must be updated to the corresponding final experimental logs.
+
+The `PLOT_STEPS` variable applies to `scripts/plot.py`, not to `scripts/plot_multinode.py`.
 
 ### Time-step filtering and interpretation of speedup
 

@@ -42,7 +42,7 @@ Build node=julia
 Benchmark binding=spread
 Benchmark allocation=64 CPUs
 
-Multi-node MPI (pending integration):
+Multi-node MPI:
 N=256
 STEPS=100
 REPS=3
@@ -54,6 +54,29 @@ MPI plugin=pmix
 CPU binding=none
 Default tasks per node=16
 Default CPUs per task=1
+
+PLANES=unset (default strong scaling)
+    Grid dimensions: N x N x N.
+
+PLANES=32 (development weak-scaling configuration)
+    Grid dimensions: N x N x (PLANES * total ranks).
+    Maintains a constant nominal grid volume per rank.
+
+Single-node weak scaling (job 42005):
+    N=256
+    PLANES=32
+    STEPS=100
+    REPS=3
+    RANKS="1 2 4 8 16"
+    Node=julia
+
+Two-node weak scaling (job 42006):
+    N=256
+    PLANES=32
+    STEPS=100
+    REPS=3
+    RANKS="16 32"
+    Nodes=fortran,julia
 
 Cache-blocked OpenMP (pending integration):
   BY=16
