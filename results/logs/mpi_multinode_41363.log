@@ -1,0 +1,62 @@
+=== job 41363 (mpi_multinode) on fortran at 2026-12-01T18:17:40+01:00
+=== git commit: 8dd71de
+=== partition: cpu  nodes: fortran,haskell  ntasks: 32  cpus_per_task: 1
+=== allowed cpus: 159,161-164,186-188,415,417-420,442-444
+=== gcc: gcc (GCC) 13.2.0
+=== 
+=== Currently Loaded Modules:
+===   1) GCCcore/13.2.0                    11) PMIx/4.2.6-GCCcore-13.2.0
+===   2) GCC/13.2.0                        12) UCC/1.2.0-GCCcore-13.2.0
+===   3) numactl/2.0.16-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+===   4) libxml2/2.11.5-GCCcore-13.2.0     14) OpenBLAS/0.3.24-GCC-13.2.0
+===   5) libpciaccess/0.17-GCCcore-13.2.0  15) FlexiBLAS/3.3.1-GCC-13.2.0
+===   6) hwloc/2.9.2-GCCcore-13.2.0        16) FFTW/3.3.10-GCC-13.2.0
+===   7) OpenSSL/1.1                       17) gompi/2023b
+===   8) libevent/2.1.12-GCCcore-13.2.0    18) FFTW.MPI/3.3.10-gompi-2023b
+===   9) UCX/1.15.0-GCCcore-13.2.0         19) ScaLAPACK/2.2.0-gompi-2023b-fb
+===  10) libfabric/1.19.0-GCCcore-13.2.0   20) foss/2023b
+=== 
+===  
+=== 
+--- nodes: fortran,haskell (2 nodes), launcher: srun --cpu-bind=none
+--- placement ranks=2 (1 per node):
+rank 0 on fortran
+rank 1 on haskell
+--- mpi-multinode N=256 ranks=2 nodes=2 rep=1
+RESULT,mpi,256,256,256,100,2,2,1,0,8.091881,7.102832,7.329728,2.6214400000e+07,9.9999999999e+01,202.51
+--- mpi-multinode N=256 ranks=2 nodes=2 rep=2
+RESULT,mpi,256,256,256,100,2,2,1,0,7.935815,6.924018,7.160246,2.6214400000e+07,9.9999999999e+01,206.50
+--- mpi-multinode N=256 ranks=2 nodes=2 rep=3
+RESULT,mpi,256,256,256,100,2,2,1,0,7.804716,6.717178,6.946810,2.6214400000e+07,9.9999999999e+01,209.96
+--- placement ranks=8 (4 per node):
+rank 0 on fortran
+rank 1 on fortran
+rank 2 on fortran
+rank 3 on fortran
+rank 4 on haskell
+rank 5 on haskell
+rank 6 on haskell
+rank 7 on haskell
+--- mpi-multinode N=256 ranks=8 nodes=2 rep=1
+[haskell:2012230:0:2012230] Caught signal 11 (Segmentation fault: address not mapped to object at address (nil))
+==== backtrace (tid:2012230) ====
+ 0  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(ucs_handle_error+0x2b4) [0x7f7f4a076784]
+ 1  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29954) [0x7f7f4a076954]
+ 2  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29afa) [0x7f7f4a076afa]
+=================================
+[haskell:2012230] *** Process received signal ***
+[haskell:2012230] Signal: Segmentation fault (11)
+[haskell:2012230] Signal code:  (-6)
+[haskell:2012230] Failing at address: 0xf42ee001eb446
+[haskell:2012230] [ 0] /cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6(+0x38560)[0x7f7f4c70b560]
+[haskell:2012230] *** End of error message ***
+srun: error: haskell: task 4: Segmentation fault
+slurmstepd-haskell: error:  mpi/pmix_v5: _errhandler: haskell [1]: pmixp_client_v2.c:211: Error handler invoked: status = -61, source = [slurm.pmix.41363.5:4]
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd-fortran: error: *** STEP 41363.5 ON fortran CANCELLED AT 2026-12-01T18:18:20 ***
+srun: error: fortran: tasks 0-3: Killed
+srun: error: haskell: tasks 5-7: Killed
+--- mpi-multinode N=256 ranks=8 nodes=2 rep=2
+RESULT,mpi,256,256,256,100,2,8,1,0,5.109871,4.471600,4.861297,2.6214400000e+07,9.9999999999e+01,320.69
+--- mpi-multinode N=256 ranks=8 nodes=2 rep=3
+RESULT,mpi,256,256,256,100,2,8,1,0,5.662230,4.508748,5.379568,2.6214400000e+07,9.9999999999e+01,289.41

@@ -1,0 +1,2 @@
+fortran slots=2
+haskell slots=2
