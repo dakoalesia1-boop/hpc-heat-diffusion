@@ -55,19 +55,21 @@ TODO: Add final section text.
 **Owner:** Alesia
 **Page budget:** 0.5
 
-Experiments were conducted on the SciTech HPC cluster using Slurm for resource allocation and job execution. The CPU environment uses AMD EPYC 9745 processors, GCC 13.2.0 and OpenMPI 4.1.6 through the foss/2023b module. The software environment and allocated CPU identifiers are recorded in the experimental logs (job 41136).
+Experiments were conducted on the SciTech HPC cluster using Slurm, GCC 13.2.0 and OpenMPI 4.1.6 through the foss/2023b module. Software versions, resource allocations and CPU identifiers are recorded in the experimental logs (job 41136).
 
-The standard workload evaluates cubic grids of 128^3, 256^3 and 512^3 cells over 100 time steps. The initial temperature field is generated programmatically, with a central hot cube at temperature 100 and zero temperature elsewhere. No external input dataset is required.
+The standard workload evaluates cubic grids of 128^3, 256^3 and 512^3 cells over 100 time steps. The initial field contains a central hot cube with a temperature value of 100 and zero elsewhere. No external input dataset is required.
 
-Strong-scaling experiments vary the number of OpenMP threads or MPI ranks while keeping the problem size and number of time steps fixed. The standard CPU benchmark scripts perform three repetitions per configuration, using the median execution time to reduce the influence of runtime variability. Speedup is calculated as S(p) = T(1)/T(p), and parallel efficiency as E(p) = S(p)/p, with the baseline explicitly identified for each comparison.
+Strong scaling varies the number of OpenMP threads or MPI ranks while maintaining a fixed workload. Standard CPU experiments use three repetitions per configuration and report median execution times. Speedup is calculated as S(p) = T_ref/T(p), and parallel efficiency as E(p) = S(p)/p, with the reference baseline explicitly identified.
 
-An additional OpenMP experiment uses a 128^3 grid and 1,000 time steps to investigate scaling with a longer computational workload (job 41136). OpenMP threads are distributed using OMP_PLACES=cores and OMP_PROC_BIND=spread for this experiment.
+Weak scaling maintains a constant nominal workload per MPI rank using grids of 256 x 256 x (32p), where p is the total number of ranks. Experiments use 100 time steps, three repetitions and the Slurm srun launcher, with ranks distributed evenly across one or two nodes (jobs 42005 and 42006).
 
-Numerical correctness is assessed by comparing the computed temperature fields against the serial reference using an absolute tolerance of 10^-10. Development-stage validation demonstrated agreement for OpenMP and MPI (job 41133) and PETSc (job 41141).
+An extended OpenMP experiment evaluates a 128^3 grid over 1,000 time steps using up to 64 threads, OMP_PLACES=cores and OMP_PROC_BIND=spread (job 41136).
 
-A student QoS restriction limits CPU allocations to 64 logical CPUs per user, preventing the planned full-node experiments (job 41135). Consequently, the reported scaling range must not be interpreted as full-node performance.
+Correctness is assessed against the serial reference using an absolute tolerance of 10^-10. Development validation demonstrated agreement for OpenMP and MPI (job 41133) and PETSc (job 41141).
 
-TODO before final assembly: incorporate the final GPU experimental configuration, weak-scaling methodology and frozen-revision validation job IDs.
+The student QoS limits allocations to 64 logical CPUs per user, preventing the planned full-node experiments (job 41135). Results must therefore not be interpreted as full-node performance.
+
+TODO before final assembly: incorporate the final GPU experimental configuration and frozen-revision validation job IDs.
 
 ## 4. Performance results
 
