@@ -1,0 +1,80 @@
+=== job 41339 (mpi_multinode) on julia at 2026-12-01T18:01:10+01:00
+=== git commit: 4ee37c4
+=== partition: cpu  nodes: julia  ntasks: 16  cpus_per_task: 1
+=== allowed cpus: 40-47,296-303
+=== gcc: gcc (GCC) 13.2.0
+=== 
+=== Currently Loaded Modules:
+===   1) GCCcore/13.2.0                    11) PMIx/4.2.6-GCCcore-13.2.0
+===   2) GCC/13.2.0                        12) UCC/1.2.0-GCCcore-13.2.0
+===   3) numactl/2.0.16-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+===   4) libxml2/2.11.5-GCCcore-13.2.0     14) OpenBLAS/0.3.24-GCC-13.2.0
+===   5) libpciaccess/0.17-GCCcore-13.2.0  15) FlexiBLAS/3.3.1-GCC-13.2.0
+===   6) hwloc/2.9.2-GCCcore-13.2.0        16) FFTW/3.3.10-GCC-13.2.0
+===   7) OpenSSL/1.1                       17) gompi/2023b
+===   8) libevent/2.1.12-GCCcore-13.2.0    18) FFTW.MPI/3.3.10-gompi-2023b
+===   9) UCX/1.15.0-GCCcore-13.2.0         19) ScaLAPACK/2.2.0-gompi-2023b-fb
+===  10) libfabric/1.19.0-GCCcore-13.2.0   20) foss/2023b
+=== 
+===  
+=== 
+--- nodes: julia (1 nodes), launcher: srun --cpu-bind=none
+--- placement ranks=2 (2 per node):
+rank 0 on julia
+rank 1 on julia
+--- mpi-multinode N=256 ranks=2 nodes=1 rep=1
+RESULT,mpi,256,256,256,100,1,2,1,0,1.453929,1.446908,0.024612,2.6214400000e+07,9.9999999999e+01,1127.09
+--- mpi-multinode N=256 ranks=2 nodes=1 rep=2
+RESULT,mpi,256,256,256,100,1,2,1,0,1.434780,1.427913,0.029484,2.6214400000e+07,9.9999999999e+01,1142.13
+--- mpi-multinode N=256 ranks=2 nodes=1 rep=3
+RESULT,mpi,256,256,256,100,1,2,1,0,1.432139,1.425057,0.022028,2.6214400000e+07,9.9999999999e+01,1144.24
+--- placement ranks=4 (4 per node):
+rank 0 on julia
+rank 1 on julia
+rank 2 on julia
+rank 3 on julia
+--- mpi-multinode N=256 ranks=4 nodes=1 rep=1
+RESULT,mpi,256,256,256,100,1,4,1,0,0.768314,0.755438,0.044478,2.6214400000e+07,9.9999999999e+01,2132.86
+--- mpi-multinode N=256 ranks=4 nodes=1 rep=2
+RESULT,mpi,256,256,256,100,1,4,1,0,0.745795,0.732635,0.036552,2.6214400000e+07,9.9999999999e+01,2197.26
+--- mpi-multinode N=256 ranks=4 nodes=1 rep=3
+RESULT,mpi,256,256,256,100,1,4,1,0,0.753410,0.738152,0.028019,2.6214400000e+07,9.9999999999e+01,2175.05
+--- placement ranks=8 (8 per node):
+rank 0 on julia
+rank 1 on julia
+rank 2 on julia
+rank 3 on julia
+rank 4 on julia
+rank 5 on julia
+rank 6 on julia
+rank 7 on julia
+--- mpi-multinode N=256 ranks=8 nodes=1 rep=1
+RESULT,mpi,256,256,256,100,1,8,1,0,0.695744,0.669048,0.044641,2.6214400000e+07,9.9999999999e+01,2355.33
+--- mpi-multinode N=256 ranks=8 nodes=1 rep=2
+RESULT,mpi,256,256,256,100,1,8,1,0,0.721768,0.694319,0.047265,2.6214400000e+07,9.9999999999e+01,2270.40
+--- mpi-multinode N=256 ranks=8 nodes=1 rep=3
+RESULT,mpi,256,256,256,100,1,8,1,0,0.690639,0.665494,0.041519,2.6214400000e+07,9.9999999999e+01,2372.74
+--- placement ranks=16 (16 per node):
+rank 0 on julia
+rank 1 on julia
+rank 2 on julia
+rank 3 on julia
+rank 4 on julia
+rank 5 on julia
+rank 6 on julia
+rank 7 on julia
+rank 8 on julia
+rank 9 on julia
+rank 10 on julia
+rank 11 on julia
+rank 12 on julia
+rank 13 on julia
+rank 14 on julia
+rank 15 on julia
+--- mpi-multinode N=256 ranks=16 nodes=1 rep=1
+srun: Step created for StepId=41339.13
+RESULT,mpi,256,256,256,100,1,16,1,0,0.890177,0.821495,0.110471,2.6214400000e+07,9.9999999999e+01,1840.88
+--- mpi-multinode N=256 ranks=16 nodes=1 rep=2
+RESULT,mpi,256,256,256,100,1,16,1,0,0.864652,0.794801,0.114907,2.6214400000e+07,9.9999999999e+01,1895.22
+--- mpi-multinode N=256 ranks=16 nodes=1 rep=3
+RESULT,mpi,256,256,256,100,1,16,1,0,0.851615,0.782430,0.135707,2.6214400000e+07,9.9999999999e+01,1924.23

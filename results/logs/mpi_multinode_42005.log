@@ -1,0 +1,87 @@
+=== job 42005 (mpi_multinode) on julia at 2026-12-03T22:02:33+01:00
+=== git commit: 600ba03
+=== partition: cpu  nodes: julia  ntasks: 16  cpus_per_task: 1
+=== allowed cpus: 9-16,265-272
+=== gcc: gcc (GCC) 13.2.0
+=== 
+=== Currently Loaded Modules:
+===   1) GCCcore/13.2.0                    11) PMIx/4.2.6-GCCcore-13.2.0
+===   2) GCC/13.2.0                        12) UCC/1.2.0-GCCcore-13.2.0
+===   3) numactl/2.0.16-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+===   4) libxml2/2.11.5-GCCcore-13.2.0     14) OpenBLAS/0.3.24-GCC-13.2.0
+===   5) libpciaccess/0.17-GCCcore-13.2.0  15) FlexiBLAS/3.3.1-GCC-13.2.0
+===   6) hwloc/2.9.2-GCCcore-13.2.0        16) FFTW/3.3.10-GCC-13.2.0
+===   7) OpenSSL/1.1                       17) gompi/2023b
+===   8) libevent/2.1.12-GCCcore-13.2.0    18) FFTW.MPI/3.3.10-gompi-2023b
+===   9) UCX/1.15.0-GCCcore-13.2.0         19) ScaLAPACK/2.2.0-gompi-2023b-fb
+===  10) libfabric/1.19.0-GCCcore-13.2.0   20) foss/2023b
+=== 
+===  
+=== 
+--- nodes: julia (1 nodes), launcher: srun --cpu-bind=none
+--- placement ranks=1 (1 per node):
+rank 0 on julia
+--- mpi-multinode N=256 NZ=32 ranks=1 nodes=1 rep=1
+RESULT,mpi,256,256,32,100,1,1,1,0,0.409798,0.409711,0.000088,3.2643570753e+06,6.2778970267e+01,472.30
+--- mpi-multinode N=256 NZ=32 ranks=1 nodes=1 rep=2
+RESULT,mpi,256,256,32,100,1,1,1,0,0.326240,0.326163,0.000077,3.2643570753e+06,6.2778970267e+01,593.27
+--- mpi-multinode N=256 NZ=32 ranks=1 nodes=1 rep=3
+RESULT,mpi,256,256,32,100,1,1,1,0,0.349007,0.348926,0.000080,3.2643570753e+06,6.2778970267e+01,554.57
+--- placement ranks=2 (2 per node):
+rank 0 on julia
+rank 1 on julia
+--- mpi-multinode N=256 NZ=64 ranks=2 nodes=1 rep=1
+RESULT,mpi,256,256,64,100,1,2,1,0,0.586839,0.574380,0.015153,6.5535998237e+06,9.2510979526e+01,681.62
+--- mpi-multinode N=256 NZ=64 ranks=2 nodes=1 rep=2
+RESULT,mpi,256,256,64,100,1,2,1,0,0.500419,0.487846,0.013661,6.5535998237e+06,9.2510979526e+01,799.33
+--- mpi-multinode N=256 NZ=64 ranks=2 nodes=1 rep=3
+RESULT,mpi,256,256,64,100,1,2,1,0,0.576832,0.564443,0.018033,6.5535998237e+06,9.2510979526e+01,693.44
+--- placement ranks=4 (4 per node):
+rank 0 on julia
+rank 1 on julia
+rank 2 on julia
+rank 3 on julia
+--- mpi-multinode N=256 NZ=128 ranks=4 nodes=1 rep=1
+RESULT,mpi,256,256,128,100,1,4,1,0,0.928525,0.895321,0.067645,1.3107200000e+07,9.9959502536e+01,875.48
+--- mpi-multinode N=256 NZ=128 ranks=4 nodes=1 rep=2
+RESULT,mpi,256,256,128,100,1,4,1,0,0.850745,0.814930,0.060853,1.3107200000e+07,9.9959502536e+01,955.52
+--- mpi-multinode N=256 NZ=128 ranks=4 nodes=1 rep=3
+RESULT,mpi,256,256,128,100,1,4,1,0,0.790625,0.758892,0.042753,1.3107200000e+07,9.9959502536e+01,1028.18
+--- placement ranks=8 (8 per node):
+rank 0 on julia
+rank 1 on julia
+rank 2 on julia
+rank 3 on julia
+rank 4 on julia
+rank 5 on julia
+rank 6 on julia
+rank 7 on julia
+--- mpi-multinode N=256 NZ=256 ranks=8 nodes=1 rep=1
+RESULT,mpi,256,256,256,100,1,8,1,0,1.431422,1.359313,0.102440,2.6214400000e+07,9.9999999999e+01,1144.81
+--- mpi-multinode N=256 NZ=256 ranks=8 nodes=1 rep=2
+RESULT,mpi,256,256,256,100,1,8,1,0,1.637820,1.577582,0.088177,2.6214400000e+07,9.9999999999e+01,1000.54
+--- mpi-multinode N=256 NZ=256 ranks=8 nodes=1 rep=3
+RESULT,mpi,256,256,256,100,1,8,1,0,1.469116,1.414674,0.106648,2.6214400000e+07,9.9999999999e+01,1115.44
+--- placement ranks=16 (16 per node):
+rank 0 on julia
+rank 1 on julia
+rank 2 on julia
+rank 3 on julia
+rank 4 on julia
+rank 5 on julia
+rank 6 on julia
+rank 7 on julia
+rank 8 on julia
+rank 9 on julia
+rank 10 on julia
+rank 11 on julia
+rank 12 on julia
+rank 13 on julia
+rank 14 on julia
+rank 15 on julia
+--- mpi-multinode N=256 NZ=512 ranks=16 nodes=1 rep=1
+RESULT,mpi,256,256,512,100,1,16,1,0,3.071887,2.898272,2.456255,5.2428800000e+07,9.9999999999e+01,1071.11
+--- mpi-multinode N=256 NZ=512 ranks=16 nodes=1 rep=2
+RESULT,mpi,256,256,512,100,1,16,1,0,2.952695,2.788158,2.345996,5.2428800000e+07,9.9999999999e+01,1114.34
+--- mpi-multinode N=256 NZ=512 ranks=16 nodes=1 rep=3
+RESULT,mpi,256,256,512,100,1,16,1,0,3.123489,2.956440,2.501478,5.2428800000e+07,9.9999999999e+01,1053.41
