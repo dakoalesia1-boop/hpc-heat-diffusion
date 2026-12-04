@@ -46,7 +46,7 @@ clean:
 
 # OpenACC GPU version (Kohana). Not in "all": needs module nvhpc/25.7, built inside the GPU job.
 ACC      = nvc
-ACCFLAGS = -O3 -acc -Minfo=accel
+ACCFLAGS = -O3 -acc -gpu=cc89 -Minfo=accel
 
 .PHONY: acc
 acc: $(BIN)/heat_acc $(BIN)/heat_acc_naive

@@ -9,7 +9,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=4G
-#SBATCH --time=00:15:00
+#SBATCH --time=00:10:00
 
 cd "$SLURM_SUBMIT_DIR"
 source slurm/env.sh

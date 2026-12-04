@@ -7,6 +7,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <openacc.h>
 
 #ifdef ACC_NAIVE
 #define ACC_VERSION "openacc-naive"
@@ -47,6 +48,7 @@ int main(int argc, char **argv) {
     heat_init_planes(a, p.nx, p.ny, p.nz, 0, p.nz, 0);
     heat_init_planes(b, p.nx, p.ny, p.nz, 0, p.nz, 0);
 
+    acc_init(acc_device_nvidia);  /* GPU start-up outside the timer */
     double t0 = heat_wtime();   /* the timer includes every host<->GPU copy */
 #ifdef ACC_NAIVE
     for (int s = 0; s < p.steps; ++s) {
