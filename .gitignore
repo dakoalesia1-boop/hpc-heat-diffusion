@@ -66,3 +66,4 @@ __pycache__/
 __pycache__/
 results/*.raw
 results/*.vtk
+bin_native/
