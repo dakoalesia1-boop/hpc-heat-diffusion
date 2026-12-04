@@ -34,13 +34,13 @@ if [ -z "$RANKS" ]; then
   RANKS="$RANKS $MAXP"
 fi
 
-# One decomposition dump (PETSc process grid) — kept in this log
+# PETSc options MUST come before nx/ny/nz/... — otherwise heat_parse_args
+# reads them as alpha (job 42284: "got 0" and early exit).
 echo "--- petsc N=$N ranks=4 dm_view"
-$MPIRUN -np 4 ./bin/heat_petsc $N $N $N $STEPS -dm_view
+$MPIRUN -np 4 ./bin/heat_petsc -dm_view $N $N $N $STEPS
 
-# One PETSc internal timing breakdown (where communication goes)
 echo "--- petsc N=$N ranks=4 log_view"
-$MPIRUN -np 4 ./bin/heat_petsc $N $N $N $STEPS -log_view
+$MPIRUN -np 4 ./bin/heat_petsc -log_view $N $N $N $STEPS
 
 for P in $RANKS; do
   for r in $(seq $REPS); do
