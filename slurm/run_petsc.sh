@@ -36,11 +36,12 @@ fi
 
 # PETSc options MUST come before nx/ny/nz/... — otherwise heat_parse_args
 # reads them as alpha (job 42284: "got 0" and early exit).
+# Explicit ::ascii so PETSc does not consume the following "256" as a viewer name.
 echo "--- petsc N=$N ranks=4 dm_view"
-$MPIRUN -np 4 ./bin/heat_petsc -dm_view $N $N $N $STEPS
+$MPIRUN -np 4 ./bin/heat_petsc -dm_view ::ascii $N $N $N $STEPS
 
 echo "--- petsc N=$N ranks=4 log_view"
-$MPIRUN -np 4 ./bin/heat_petsc -log_view $N $N $N $STEPS
+$MPIRUN -np 4 ./bin/heat_petsc -log_view :ascii $N $N $N $STEPS
 
 for P in $RANKS; do
   for r in $(seq $REPS); do
