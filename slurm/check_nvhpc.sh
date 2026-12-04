@@ -9,7 +9,7 @@
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=4G
 #SBATCH --time=00:05:00
-#SBATCH --nodelist=julia
+#SBATCH --nodelist=haskell
 
 cd "$SLURM_SUBMIT_DIR"
 source slurm/env.sh
