@@ -1,12 +1,13 @@
 #!/bin/bash
-# PETSc strong scaling on one node (same ranks pattern as run_mpi.sh).
+# PETSc strong scaling on one node — same ranks/node as run_mpi.sh / job 32291.
 # Submit from repo root:  sbatch slurm/run_petsc.sh
 #SBATCH --job-name=petsc
 #SBATCH --output=results/logs/%x_%j.log
 #SBATCH --partition=cpu
-#SBATCH --time=00:30:00
+#SBATCH --nodelist=julia
+#SBATCH --time=01:00:00
 #SBATCH --nodes=1
-#SBATCH --ntasks=16
+#SBATCH --ntasks=64
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=8G
 
@@ -15,6 +16,12 @@ source slurm/env.sh
 module load PETSc/3.22.5-foss-2023b
 export LD_LIBRARY_PATH="${EBROOTPETSC}/lib:${LD_LIBRARY_PATH}"
 make petsc
+
+# Z2 review check: PETSc binary must link the same Open MPI as $MPIRUN
+echo "=== which mpirun: $(which mpirun)"
+echo "=== MPIRUN=$MPIRUN"
+echo "=== ldd bin/heat_petsc (MPI / PETSc libs):"
+ldd bin/heat_petsc | grep -Ei 'mpi|petsc' || true
 
 N=${N:-256}
 STEPS=${STEPS:-100}
@@ -26,6 +33,14 @@ if [ -z "$RANKS" ]; then
   p=1; while [ $p -lt $MAXP ]; do RANKS="$RANKS $p"; p=$((p * 2)); done
   RANKS="$RANKS $MAXP"
 fi
+
+# One decomposition dump (PETSc process grid) — kept in this log
+echo "--- petsc N=$N ranks=4 dm_view"
+$MPIRUN -np 4 ./bin/heat_petsc $N $N $N $STEPS -dm_view
+
+# One PETSc internal timing breakdown (where communication goes)
+echo "--- petsc N=$N ranks=4 log_view"
+$MPIRUN -np 4 ./bin/heat_petsc $N $N $N $STEPS -log_view
 
 for P in $RANKS; do
   for r in $(seq $REPS); do
