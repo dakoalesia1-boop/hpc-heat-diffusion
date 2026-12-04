@@ -25,6 +25,7 @@ The validation script generates:
 
 - `results/validation/serial.raw`: serial reference field.
 - `results/validation/omp.raw`: OpenMP field.
+- `results/validation/blocked.raw`: cache-blocked OpenMP field.
 - `results/validation/mpi.raw`: MPI field.
 
 The comparison tool (`bin/compare_fields`) checks the parallel fields
@@ -33,6 +34,10 @@ against the serial reference with a tolerance of 1e-10.
 These files are generated outputs, not external input datasets. They can
 be recreated by running the validation script.
 
+Wait for the CPU validation job to finish before submitting another
+validation job. The validation scripts share the serial reference output
+path and must not overwrite it concurrently.
+
 PETSc correctness can also be checked using:
 
 ```bash
@@ -40,4 +45,26 @@ sbatch slurm/validate_petsc.sh
 ```
 
 This generates additional PETSc fields for comparison against the same
-serial reference.
+serial reference:
+
+- `results/validation/petsc_np1.raw`: PETSc field with one MPI rank.
+- `results/validation/petsc_np4.raw`: PETSc field with four MPI ranks.
+
+## OpenACC reference fields
+
+After CPU and PETSc validation have completed, submit the GPU validation:
+
+```bash
+sbatch slurm/run_gpu.sh
+```
+
+This generates:
+
+- `results/validation/acc_naive.raw`: naive OpenACC field.
+- `results/validation/acc.raw`: persistent-data-region OpenACC field.
+
+Both fields are compared against the serial reference. Inspect both
+comparison results before accepting the validation.
+
+Development validation passed in job 41685. Revalidation is required
+after the subsequent GPU initialization and compiler-target changes.

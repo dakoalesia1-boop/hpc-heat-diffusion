@@ -38,9 +38,9 @@ All members contribute to experimental analysis, correctness verification, docum
 | C | Shared computational core and serial reference | Implemented |
 | OpenMP | Shared-memory CPU parallelism | Implemented and validated |
 | MPI | Distributed-memory parallelism | Implemented and validated |
-| PETSc | Structured-grid parallel computation using DMDA | Implemented and validated |
-| OpenACC | GPU acceleration using naive and persistent data-region implementations | Implemented; experimental validation pending |
-| Cache-blocked OpenMP | CPU cache locality and parallel first-touch optimization | Implemented on optimization branch; pending integration |
+| PETSc | Structured-grid parallel computation using DMDA | Implemented, validated and benchmarked |
+| OpenACC | GPU acceleration using naive and persistent data-region implementations | Implemented; development validation passed, updated version awaiting revalidation |
+| Cache-blocked OpenMP | CPU cache locality and parallel first-touch optimization | Implemented, merged and experimentally evaluated |
 | Multi-node MPI | Distributed-memory strong and weak scaling across compute nodes | Implemented; development experiments merged |
 | Slurm | HPC resource allocation and experiment execution | In use |
 | Python | Result collection and performance visualization | In use |
@@ -83,8 +83,9 @@ All members contribute to experimental analysis, correctness verification, docum
 ### In progress
 
 - [ ] Final CPU optimization experiments.
-- [ ] GPU correctness validation, performance measurements and profiling.
-- [ ] Integration of cache-blocked and native OpenMP optimizations.
+- [x] Development OpenACC correctness validation (job 41685).
+- [ ] Revalidation after GPU initialization and compiler changes, performance measurements and profiling.
+- [x] Integration of cache-blocked and native OpenMP optimizations (PR #19).
 - [ ] Final reproducibility documentation.
 - [ ] Final frozen-revision experiments.
 - [ ] Fresh-clone reproducibility verification.

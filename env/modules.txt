@@ -49,8 +49,9 @@ the common CPU environment. If this fails, it purges
 the loaded modules and loads nvhpc/25.7 again.
 
 The script records nvc --version and GPU hardware details.
-The actual loaded GPU environment remains pending verification
-from the completed OpenACC experiment logs.
+The NVIDIA HPC SDK module and nvc 25.7-0 compiler were verified
+in jobs 41685 (haskell) and 41671 (julia).
+Nsight Systems (nsys) was also available in both jobs.
 
 Evidence:
 results/logs/openmp_41136.log

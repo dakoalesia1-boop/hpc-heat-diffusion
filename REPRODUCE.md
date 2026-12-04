@@ -83,7 +83,7 @@ To avoid compiling architecture-specific instructions for the wrong CPU, the nat
 Submit the native build:
 
 ```bash
-sbatch slurm/build_native.sh
+sbatch --nodelist=fortran slurm/build_native.sh
 ```
 
 The build job executes:
@@ -107,13 +107,13 @@ The standard executable remains available in `bin/heat_omp`, allowing comparison
 
 Development evidence: native build job 41416 and native benchmark job 41417.
 
-These instructions depend on the native build script and executable override being integrated into the main branch.
+The native build script and executable override are integrated into the main branch (PR #19).
 
 ### Cache-blocked OpenMP build
 
 The cache-blocked implementation is maintained in `src/heat_omp_blocked.c`.
 
-After the cache-blocked implementation is merged into the main branch, build it using:
+Build the cache-blocked implementation using:
 
 ```bash
 source slurm/env.sh
@@ -132,9 +132,9 @@ The implementation divides the Y dimension into blocks and uses parallel first-t
 
 The environment variable `BY` controls the number of Y rows per block. Its default value is 16.
 
-The blocked implementation is included in the default `make` target on the optimization branch.
+The blocked implementation is included in the default `make` target.
 
-Integration status: the implementation and build target are currently available on the `andres-optimization` branch. These instructions must be verified against the final merged Makefile.
+Integration status: the implementation and build target are merged into main through PR #19.
 
 ### OpenACC GPU build
 
@@ -162,7 +162,7 @@ make -B acc
 The compiler is `nvc`, with the following flags:
 
 ```text
--O3 -acc -Minfo=accel
+-O3 -acc -gpu=cc89 -Minfo=accel
 ```
 
 The naive implementation additionally uses `-DACC_NAIVE`.
@@ -177,7 +177,7 @@ sbatch slurm/run_gpu.sh
 
 Do not run the GPU executables directly on the login node.
 
-The exact NVIDIA compiler version and GPU hardware details will be confirmed from the completed GPU job logs.
+GPU jobs 41685 and 41671 confirm NVIDIA nvc 25.7-0, the nvhpc/25.7 module and the availability of Nsight Systems (nsys).
 
 ## 4. Command line (same for every version)
 
@@ -251,7 +251,7 @@ All final implementations must be validated again at the frozen Git revision bef
 
 ### Cache-blocked OpenMP correctness validation
 
-The updated CPU validation script on the optimization branch includes the cache-blocked OpenMP implementation.
+The merged CPU validation script includes the cache-blocked OpenMP implementation.
 
 After integration, build the CPU executables and submit:
 
@@ -275,6 +275,44 @@ Development validation job 41703 reported a maximum absolute difference of zero 
 
 The validation must be repeated after integration at the frozen Git revision.
 
+### Verified GPU hardware and compiler environment
+
+| Property | haskell | julia |
+| --- | --- | --- |
+| GPU | NVIDIA RTX 6000 Ada Generation | NVIDIA RTX PRO 6000 Blackwell Server Edition |
+| Reported GPU memory | 49140 MiB | 97887 MiB |
+| Compiler | nvc 25.7-0 | nvc 25.7-0 |
+| Module | nvhpc/25.7 | nvhpc/25.7 |
+| Nsight Systems | Available | Available |
+| Evidence job | 41685 | 41671 |
+
+The course CUDA container provides CUDA 12.8 but did not provide the nvc OpenACC compiler in job 41671. Use the NVIDIA HPC SDK module for OpenACC compilation.
+
+The current OpenACC compiler flags are:
+
+```text
+-O3 -acc -gpu=cc89 -Minfo=accel
+```
+
+The naive executable additionally uses -DACC_NAIVE.
+
+The cc89 target is appropriate for the Ada GPU on haskell. Verify GPU architecture compatibility and adjust the target if moving experiments to a different GPU architecture.
+
+The current implementation initializes the NVIDIA accelerator before starting the timer. Host-device data transfers remain included in the measured execution time.
+
+Development validation job 41685 used revision 2be2b48 and preceded the GPU initialization and explicit architecture-target changes merged through PR #16.
+
+Both OpenACC variants passed the development validation:
+
+| Implementation | Maximum absolute difference | Tolerance | Job |
+| --- | --- | --- | --- |
+| OpenACC naive | 2.132e-14 | 1.0e-10 | 41685 |
+| OpenACC persistent data region | 2.132e-14 | 1.0e-10 | 41685 |
+
+These are numerical correctness results, not final GPU performance measurements.
+
+Revalidate the updated implementation before accepting final performance results. The K3 measurement and profiling experiments will be documented after their scripts and evidence are merged.
+
 ### OpenACC correctness validation
 
 After building the standard CPU executables, submit:
@@ -293,7 +331,7 @@ The job requests the following resources:
 | Tasks | 1 |
 | CPUs per task | 2 |
 | Memory | 4 GB |
-| Time limit | 15 minutes |
+| Time limit | 10 minutes |
 
 The script builds both OpenACC variants and validates them against the GCC-built serial reference using:
 
@@ -332,8 +370,8 @@ The current GPU script performs compilation and correctness validation. GPU perf
 | Serial baseline | `sbatch slurm/run_serial.sh` | 128^3, 256^3, 512^3 |
 | OpenMP scaling | `sbatch slurm/run_openmp.sh` | 256^3, 1–16 threads |
 | MPI scaling | `sbatch slurm/run_mpi.sh` | 256^3, 1–16 ranks |
-| PETSc scaling | `sbatch slurm/run_petsc.sh` | 256^3, 1–16 ranks |
-| Native OpenMP build | `sbatch slurm/build_native.sh` | Architecture-specific build on julia |
+| PETSc scaling | `sbatch slurm/run_petsc.sh` | 256^3, 1–64 ranks |
+| Native OpenMP build | `sbatch --nodelist=fortran slurm/build_native.sh` | Architecture-specific build on julia |
 | Multi-node MPI strong scaling | `sbatch slurm/run_mpi_multinode.sh` | 256^3, 2 nodes, 2–32 ranks |
 | Multi-node MPI weak scaling | `PLANES=32 RANKS="16 32" sbatch slurm/run_mpi_multinode.sh` | 256 x 256 x (32 * ranks), 2 nodes |
 | Multi-node availability | `sbatch slurm/check_multinode.sh` | Two-node check |
@@ -342,11 +380,11 @@ The current GPU script performs compilation and correctness validation. GPU perf
 | OpenACC build and validation | `sbatch slurm/run_gpu.sh` | 64^3, 200 steps, 1 GPU |
 | Cache-blocked OpenMP | `EXE=./bin/heat_omp_blocked sbatch slurm/run_openmp.sh` | 256^3, 1–16 threads, BY=16 |
 
-The native build and cache-blocked OpenMP implementations are pending integration into the main branch.
+The native build and cache-blocked OpenMP implementations are integrated into the main branch (PR #19).
 
 The multi-node MPI strong- and weak-scaling implementations and development evidence have been merged through PR #9 and PR #14.
 
-The OpenACC implementation and its build and validation script have been merged. Successful GPU validation and performance measurements remain pending experimental evidence.
+The OpenACC implementation and validation script have been merged. Development validation passed in job 41685. Revalidation of the updated implementation and GPU performance measurements remain outstanding.
 
 The default benchmark configuration uses 100 time steps and three repetitions.
 
@@ -357,14 +395,14 @@ The default benchmark configuration uses 100 time steps and three repetitions.
 | Serial | 1 | 1 | 1 | 6G | 30 min |
 | OpenMP | 1 | 1 | 16 | 4G | 30 min |
 | MPI | 1 | 16 | 1 | 8G | 30 min |
-| PETSc | 1 | 16 | 1 | 8G | 30 min |
+| PETSc | 1 | 64 | 1 | 8G | 60 min |
 | Native OpenMP build | 1 | 1 | 4 | 2G | 5 min |
 | Multi-node MPI | 2 | 32 | 1 | 8G | 30 min |
 | Cache-blocked OpenMP | 1 | 1 | 16 | 4G | 30 min |
 | NVIDIA compiler verification | 1 | 1 | 2 | 4G | 5 min |
-| OpenACC build and validation | 1 | 1 | 2 | 4G | 15 min |
+| OpenACC build and validation | 1 | 1 | 2 | 4G | 10 min |
 
-The NVIDIA compiler verification and OpenACC validation jobs additionally request one GPU each. The compiler verification script targets julia, while the OpenACC validation script targets haskell.
+The NVIDIA compiler verification and OpenACC validation jobs additionally request one GPU each. Both scripts currently default to haskell. Development hardware-check job 41671 ran on julia.
 
 These defaults can be overridden using Slurm submission arguments, subject to cluster allocation limits.
 
@@ -408,50 +446,168 @@ RANKS="1 4 16" sbatch slurm/run_mpi.sh
 
 N=256 sbatch --ntasks=32 slurm/run_petsc.sh
 ```
-### Native OpenMP performance experiments
+### Shared-node workloads and timing variability
 
-After the native build job completes successfully, select the native executable using the `EXE` submission variable.
+PR #20 extends the common Slurm job header in slurm/env.sh to record other jobs visible on the executing node at job start.
 
-For example, compare the standard and native executables using the same grid size, thread allocation, node and binding policy:
+The header now records:
 
-```bash
-N=256 BIND=spread EXE=./bin/heat_omp sbatch --nodelist=julia --cpus-per-task=64 slurm/run_openmp.sh
-```
+- Slurm job ID, job name, hostname and start timestamp.
+- Git revision.
+- Partition, allocated nodes, tasks and CPUs per task.
+- Allowed CPU identifiers.
+- Other jobs visible on the executing node at startup, including usernames and CPU counts.
+- GCC version and loaded modules.
 
-```bash
-N=256 BIND=spread EXE=./bin_native/heat_omp sbatch --nodelist=julia --cpus-per-task=64 slurm/run_openmp.sh
-```
+Development job 42339 demonstrates that the neighbouring-job information is recorded successfully.
 
-| Variable | Value |
-| --- | --- |
-| `EXE` (default) | `./bin/heat_omp` |
-| `EXE` (native) | `./bin_native/heat_omp` |
-| `OMP_PLACES` | cores |
-| `OMP_PROC_BIND` | spread |
-| `STEPS` | 100 |
-| `REPS` | 3 |
+However, job 42339 did not pass complete numerical validation because the cache-blocked OpenMP executable was missing. It is evidence of the logging functionality, not successful correctness validation.
 
-The standard and native binaries must be compared under equivalent experimental conditions.
+Always rebuild the required executables after updating the repository and before submitting validation or performance jobs.
 
-Development benchmark evidence:
+The neighbouring-job information is a startup snapshot. It does not measure actual resource utilization, memory bandwidth contention or workload changes during execution. For multi-node jobs, the common header only describes the node executing the batch script.
 
-- Job 41413: standard OpenMP, 256^3.
-- Job 41414: standard OpenMP, 512^3.
-- Job 41417: native OpenMP, 256^3.
+Use these records together with allowed CPU identifiers, node placement and repeated measurements when interpreting timing variability.
 
-Final optimization results must be verified against the frozen revision.
+### PETSc performance and technology comparison
 
-### Cache-blocked OpenMP performance experiments
+The PETSc implementation and comparison against hand-written MPI are integrated into main through PR #17.
 
-The cache-blocked executable can be selected using the `EXE` override in `slurm/run_openmp.sh`.
-
-After the optimization branch is integrated, an example benchmark can be submitted using:
+Submit the PETSc scaling benchmark from the repository root:
 
 ```bash
-N=512 STEPS=100 BIND=spread BY=16 EXE=./bin/heat_omp_blocked sbatch --nodelist=haskell --cpus-per-task=64 slurm/run_openmp.sh
+N=256 STEPS=100 REPS=3 RANKS="1 2 4 8 16 32 64" sbatch slurm/run_petsc.sh
 ```
 
-The block size is controlled by the environment variable `BY`. The default is 16 rows.
+The script requests:
+
+- CPU partition, node julia.
+- One node and 64 MPI tasks.
+- One CPU per task.
+- 8G memory and a one-hour time limit.
+- Three repetitions per rank configuration.
+
+The script loads PETSc/3.22.5-foss-2023b, configures the runtime library path and builds the PETSc executable.
+
+It also records the MPI launcher and linked MPI/PETSc libraries using which and ldd. Development job 42284 confirmed that the PETSc executable links against the same OpenMPI 4.1.6 installation used by the MPI launcher.
+
+#### PETSc diagnostics
+
+The benchmark script performs two diagnostic launches using four MPI ranks before the timed scaling sweep.
+
+The diagnostic options must appear before the grid arguments. Explicit viewer specifications prevent PETSc from consuming the grid dimension as a viewer name.
+
+Inside an appropriate Slurm allocation, after loading the required environment, the diagnostic commands are:
+
+```bash
+$MPIRUN -np 4 ./bin/heat_petsc -dm_view ::ascii 256 256 256 100
+
+$MPIRUN -np 4 ./bin/heat_petsc -log_view :ascii 256 256 256 100
+```
+
+The original diagnostic launches in job 42284 failed because of argument placement. The script has subsequently been corrected, but successful diagnostic output must still be confirmed in a new job.
+
+Diagnostic runs are not part of the three-repetition scaling benchmark. Exclude them from benchmark statistics.
+
+#### Development comparison evidence
+
+| Experiment | Job | Evidence |
+| --- | --- | --- |
+| PETSc correctness | 41141 | results/logs/validate_petsc_41141.log |
+| PETSc strong scaling | 42284 | results/logs/petsc_42284.log |
+| Hand-written MPI scaling | 32291 | results/logs/mpi_32291.log |
+
+The development comparison uses a 256^3 grid, 100 time steps and a reported serial reference of 1.593 seconds.
+
+The PETSc and MPI timings originate from separate jobs. Although the MPI library and launcher are consistent, differences in CPU allocation and neighbouring workloads may affect the comparison.
+
+A controlled comparison under equivalent allocation conditions is preferable for final conclusions.
+
+Detailed results are recorded in [results/petsc_vs_mpi_42284.md](results/petsc_vs_mpi_42284.md).
+
+#### Reproduce the PETSc comparison figure
+
+With matplotlib installed in the plotting environment:
+
+```bash
+~/plotenv/bin/python scripts/plot_petsc_vs_mpi.py
+```
+
+This generates results/plots/petsc_vs_mpi_256.png.
+
+The script reads the two development logs directly, selects the last three results per rank configuration and computes median execution and communication times.
+
+The communication percentage is calculated as median communication time divided by median total time.
+
+The serial reference and input log paths are currently hardcoded. Update them when producing the final frozen-revision figure.
+
+### Native and cache-blocked OpenMP performance experiments
+
+The native and cache-blocked OpenMP implementations are integrated into main through PR #19.
+
+Build the standard CPU executables:
+
+```bash
+source slurm/env.sh
+make
+```
+
+Build the native executable inside a compute-node allocation:
+
+```bash
+sbatch --nodelist=fortran slurm/build_native.sh
+```
+
+Wait for the native build job to complete successfully before submitting benchmarks.
+
+The N4 development experiments compared standard, native and cache-blocked OpenMP on fortran, using the same allowed CPUs, spread binding and three repetitions per configuration.
+
+The following commands reproduce the documented benchmark settings. Submit and complete the jobs sequentially to avoid exceeding the student CPU allocation limit.
+
+#### 256^3 experiments
+
+```bash
+N=256 STEPS=100 REPS=3 PLACES=cores BIND=spread EXE=./bin/heat_omp sbatch --nodelist=fortran --cpus-per-task=64 slurm/run_openmp.sh
+
+N=256 STEPS=100 REPS=3 PLACES=cores BIND=spread EXE=./bin_native/heat_omp sbatch --nodelist=fortran --cpus-per-task=64 slurm/run_openmp.sh
+
+N=256 STEPS=100 REPS=3 PLACES=cores BIND=spread BY=16 EXE=./bin/heat_omp_blocked sbatch --nodelist=fortran --cpus-per-task=64 slurm/run_openmp.sh
+```
+
+#### 512^3 experiments
+
+```bash
+N=512 STEPS=100 REPS=3 PLACES=cores BIND=spread EXE=./bin/heat_omp sbatch --nodelist=fortran --cpus-per-task=64 slurm/run_openmp.sh
+
+N=512 STEPS=100 REPS=3 PLACES=cores BIND=spread EXE=./bin_native/heat_omp sbatch --nodelist=fortran --cpus-per-task=64 slurm/run_openmp.sh
+
+N=512 STEPS=100 REPS=3 PLACES=cores BIND=spread BY=16 EXE=./bin/heat_omp_blocked sbatch --nodelist=fortran --cpus-per-task=64 slurm/run_openmp.sh
+```
+
+Before running the native executable on another node, verify CPU compatibility with the node on which it was compiled.
+
+#### Serial reference
+
+```bash
+SIZES="128 256 512" STEPS=100 REPS=3 sbatch --nodelist=fortran slurm/run_serial.sh
+```
+
+Development evidence:
+
+| Grid | Standard OpenMP | Native OpenMP | Blocked OpenMP |
+| --- | --- | --- | --- |
+| 256^3 | 42272 | 42273 | 42274 |
+| 512^3 | 42275 | 42276 | 42277 |
+
+Serial reference: job 42285.
+
+Detailed results are recorded in [results/andres_optimization.md](results/andres_optimization.md).
+
+These commands reproduce the documented settings, but Slurm may assign different CPU identifiers or neighbouring workloads. Inspect the job headers before comparing timings.
+
+#### Cache-blocking parameter
+
+The environment variable BY controls the number of Y rows per block. Its default value is 16.
 
 The development experiments evaluated BY values of 8, 16, 32 and 64 on a 512^3 grid.
 
@@ -462,21 +618,45 @@ The development experiments evaluated BY values of 8, 16, 32 and 64 on a 512^3 g
 | 32 | 16 |
 | 64 | 8 |
 
-When the number of OpenMP threads exceeds the number of available Y-blocks, some threads remain idle. Consequently, the block size affects both cache locality and available parallelism.
+When the number of OpenMP threads exceeds the number of available Y-blocks, some threads remain idle.
 
-The implementation prints the selected block size, number of blocks and thread count in the job log.
-
-The block size is not included in the structured RESULT line. Preserve the original logs and record the BY value alongside each benchmark when comparing different block sizes.
+The implementation prints the block size, number of blocks and thread count in the job log. BY is not included in the structured RESULT line, so preserve the original logs and record the block size when comparing benchmarks.
 
 Development evidence:
 
 - Job 41703: numerical correctness validation.
 - Job 41708: reference benchmark.
-- Jobs 41709–41712: BY parameter sweep.
+- Jobs 41709-41712: BY parameter sweep.
+- Jobs 42274 and 42277: final N4 development comparisons using BY=16.
 
-The benchmark command above is a reproduction example, not a claim that the original experiments used identical resource requests.
+### CPU profiling
 
-The final selected block size and performance comparison will be documented after the optimization results are finalized and merged.
+Build the standard CPU executables before submitting the profiling job:
+
+```bash
+source slurm/env.sh
+make
+sbatch slurm/profile.sh
+```
+
+The profiling script performs:
+
+- gprof analysis of the serial solver on a 256^3 grid over 100 steps.
+- Cachegrind analysis of the serial solver on a 256^3 grid over 5 steps.
+- Cachegrind analysis of standard OpenMP with one thread.
+- Cachegrind analysis of blocked OpenMP with one thread and BY=16.
+
+The script loads Valgrind/3.23.0-gompi-2023b and simulates a 32 MiB last-level cache with 16-way associativity and 64-byte cache lines.
+
+Hardware performance counters are restricted on SciTech. Cachegrind provides simulated cache statistics rather than direct hardware measurements.
+
+Profiling evidence: job 42279.
+
+The one-thread Cachegrind experiment did not demonstrate a reduction in last-level cache misses from blocking. Therefore, the observed parallel performance improvement should not be attributed to reduced cache misses without further evidence.
+
+Profiling outputs are written to results/profiling/. Preserve the profiling job log and do not include profiling runs in the performance benchmark dataset.
+
+All development performance results remain subject to frozen-revision verification.
 
 ### Extended-step OpenMP experiment
 

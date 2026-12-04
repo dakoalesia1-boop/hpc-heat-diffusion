@@ -13,4 +13,6 @@ results/logs/validate_petsc_41141.log
 GPU compiler:
 Compiler: NVIDIA nvc
 Required module: nvhpc/25.7
-Exact nvc --version output: pending GPU job evidence.
+Exact nvc --version output:
+nvc 25.7-0 64-bit target on x86-64 Linux -tp znver5
+Evidence: jobs 41685 and 41671.

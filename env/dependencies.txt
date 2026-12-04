@@ -8,6 +8,12 @@ Build and run (SciTech CPU cluster):
 - PETSc 3.22.5 (PETSc/3.22.5-foss-2023b)
 - PETSc is required only for the PETSc implementation
 
+CPU profiling:
+- GCC gprof support
+- Valgrind/3.23.0-gompi-2023b
+- Cachegrind for simulated cache statistics
+- Hardware performance counters are restricted on SciTech
+
 Analysis:
 - Python 3 standard library (scripts/collect.py)
 - matplotlib (scripts/plot.py)
@@ -25,4 +31,6 @@ GPU experiment:
 - NVIDIA GPU allocation through Slurm
 - nvidia-smi for GPU hardware identification
 - nsys for profiling, if available
-- Exact compiler version pending GPU experiment evidence
+- NVIDIA nvc 25.7-0 (jobs 41685 and 41671)
+- Nsight Systems confirmed available on haskell and julia
+- Current OpenACC build targets compute capability 8.9 (Ada)
