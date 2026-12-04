@@ -55,21 +55,17 @@ TODO: Add final section text.
 **Owner:** Alesia
 **Page budget:** 0.5
 
-Experiments were conducted on the SciTech HPC cluster using Slurm, GCC 13.2.0 and OpenMPI 4.1.6 through the foss/2023b module. Software versions, resource allocations and CPU identifiers are recorded in the experimental logs (job 41136).
+Experiments were conducted on the SciTech HPC cluster using Slurm, GCC 13.2.0 and OpenMPI 4.1.6 through foss/2023b (job 41136). PETSc 3.22.5 was loaded separately (job 42284). OpenACC development validation used NVIDIA nvc 25.7-0 and an RTX 6000 Ada GPU on haskell (job 41685).
 
-The standard workload evaluates cubic grids of 128^3, 256^3 and 512^3 cells over 100 time steps. The initial field contains a central hot cube with a temperature value of 100 and zero elsewhere. No external input dataset is required.
+The standard workload uses cubic grids of 128^3, 256^3 and 512^3 cells over 100 time steps, with a deterministic central hot cube initialized to 100 and zero elsewhere. No external dataset is required.
 
-Strong scaling varies the number of OpenMP threads or MPI ranks while maintaining a fixed workload. Standard CPU experiments use three repetitions per configuration and report median execution times. Speedup is calculated as S(p) = T_ref/T(p), and parallel efficiency as E(p) = S(p)/p, with the reference baseline explicitly identified.
+Strong scaling varies threads or ranks at fixed workload. CPU benchmarks use three repetitions and median execution times, with speedup S(p) = T_ref/T(p) and efficiency E(p) = S(p)/p. Weak scaling uses grids of 256 x 256 x (32p) over 100 steps across one or two nodes (jobs 42005 and 42006).
 
-Weak scaling maintains a constant nominal workload per MPI rank using grids of 256 x 256 x (32p), where p is the total number of ranks. Experiments use 100 time steps, three repetitions and the Slurm srun launcher, with ranks distributed evenly across one or two nodes (jobs 42005 and 42006).
+Extended OpenMP scaling uses a 128^3 grid, 1,000 steps and up to 64 threads with spread binding (job 41136). Standard, native and cache-blocked OpenMP were compared under matched CPU allocations on fortran (jobs 42272-42277), using a separate serial reference (job 42285).
 
-An extended OpenMP experiment evaluates a 128^3 grid over 1,000 time steps using up to 64 threads, OMP_PLACES=cores and OMP_PROC_BIND=spread (job 41136).
+Development correctness checks use an absolute tolerance of 10^-10 against serial (jobs 41133, 41141 and 41685). The student QoS limits allocations to 64 logical CPUs, preventing full-node experiments (job 41135). Shared-node workloads introduce timing variability; startup workload logging was demonstrated in job 42339.
 
-Correctness is assessed against the serial reference using an absolute tolerance of 10^-10. Development validation demonstrated agreement for OpenMP and MPI (job 41133) and PETSc (job 41141).
-
-The student QoS limits allocations to 64 logical CPUs per user, preventing the planned full-node experiments (job 41135). Results must therefore not be interpreted as full-node performance.
-
-TODO before final assembly: incorporate the final GPU experimental configuration and frozen-revision validation job IDs.
+TODO before final assembly: incorporate final GPU benchmark settings, updated OpenACC validation, revised multi-node measurements and frozen-revision job IDs.
 
 ## 4. Performance results
 
@@ -129,13 +125,11 @@ TODO: Add final comparison and technology matrix.
 **Owner:** Alesia
 **Page budget:** 0.25
 
-The source code, Makefile, Slurm submission scripts, environment documentation and experimental evidence are maintained in the project repository:
+Repository: https://github.com/dakoalesia1-boop/hpc-heat-diffusion
 
-https://github.com/dakoalesia1-boop/hpc-heat-diffusion
+REPRODUCE.md and env/ document software versions, compiler flags, build commands, Slurm resources, runtime variables, validation and benchmark procedures. Input fields are generated deterministically without external datasets.
 
-REPRODUCE.md documents the software modules, compiler flags, build commands, resource requests, runtime variables, validation procedures and benchmark execution commands. Input temperature fields are generated programmatically, eliminating external dataset dependencies.
-
-Experimental logs record the Slurm job ID, Git revision, compute node, resource allocation and common software environment. Raw logs and processed CSV files support traceability of the reported measurements.
+Raw job logs and processed CSV files provide traceability through job IDs, Git revisions, node placement, CPU allocations and software environments. The updated job header also records neighbouring workloads at startup (job 42339), although this is not continuous resource monitoring.
 
 TODO before final submission: insert the final Git tag, full commit SHA and fresh-clone verification job IDs after completing L3.
 
