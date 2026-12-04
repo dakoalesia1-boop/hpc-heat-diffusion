@@ -1,18 +1,87 @@
 Compiler flags (from the Makefile)
 
-All versions:  -O3 -std=c11 -Wall -Wextra   (link: -lm)
-OpenMP:        + -fopenmp
-MPI:           built with mpicc (wraps the same gcc and flags)
+Standard CPU builds:
+  Compiler: gcc
+  Flags: -O3 -std=c11 -Wall -Wextra
+  Link: -lm
+  Optional architecture flags: ARCH
 
-Optional:      make clean && make ARCH=-march=native
-               Tunes the code for the CPU of the machine that compiles (wider vector instructions).
-               Only safe if the login node has the same CPU as the compute nodes; otherwise the
-               program stops with "Illegal instruction". Comparing with and without it is a
-               cheap optimization / sensitivity experiment.
+OpenMP:
+  Additional flag: -fopenmp
 
--march=native as measured (N2, Andres):
-               Login node (rust) CPU: QEMU Virtual CPU version 2.5+
-               Compute nodes (env/lscpu.txt): AMD EPYC 9745 128-Core Processor -> not the same CPU.
-               So the native binary is built on julia inside a job: sbatch slurm/build_native.sh (job 41416)
-               gcc -O3 -march=native -std=c11 -Wall -Wextra -fopenmp -> bin_native/heat_omp
-               Run with: EXE=./bin_native/heat_omp sbatch ... slurm/run_openmp.sh
+MPI:
+  Compiler: mpicc (wraps GCC)
+  Uses the standard CPU compiler flags.
+
+Native OpenMP compilation (N2, Andres):
+  Architecture flag: -march=native
+
+  Tunes the executable for the CPU of the machine that
+  performs compilation. Building on a different CPU may
+  produce incompatible instructions or inappropriate
+  architecture-specific optimizations.
+
+  Login node (rust):
+    QEMU Virtual CPU version 2.5+
+
+  Compute nodes (env/lscpu.txt):
+    AMD EPYC 9745 128-Core Processor
+
+  The login and compute CPUs are not the same.
+  The native executable is therefore built inside a
+  compute-node allocation on julia.
+
+  Build submission:
+    sbatch slurm/build_native.sh
+
+  Development build evidence: job 41416
+
+  Compiler flags:
+    gcc -O3 -march=native -std=c11 -Wall -Wextra -fopenmp
+
+  Executable:
+    bin_native/heat_omp
+
+  Benchmark executable override:
+    EXE=./bin_native/heat_omp
+
+  Benchmark script:
+    slurm/run_openmp.sh
+
+PETSc:
+  Compiler: mpicc
+  Uses the standard CPU compiler flags.
+  Include path: -I$(EBROOTPETSC)/include
+  Library path: -L$(EBROOTPETSC)/lib
+  Runtime library path: -Wl,-rpath,$(EBROOTPETSC)/lib
+  Additional library: -lpetsc
+  Required module: PETSc/3.22.5-foss-2023b
+  Build command: make petsc
+
+Cache-blocked OpenMP:
+  Source: src/heat_omp_blocked.c
+  Build: make blocked
+  Also included in the default make target.
+  Compiler: gcc
+  Flags: -O3 -std=c11 -Wall -Wextra -fopenmp
+  Executable: bin/heat_omp_blocked
+  Runtime blocking parameter: BY (default 16)
+  Development validation: job 41703
+
+OpenACC GPU:
+  Source: src/heat_acc.c
+  Module: nvhpc/25.7
+  Compiler: nvc
+  Flags: -O3 -acc -gpu=cc89 -Minfo=accel
+  Naive variant additional flag: -DACC_NAIVE
+  Link: -lm
+  Build: make -B acc
+  Executables: bin/heat_acc and bin/heat_acc_naive
+  Build location: inside the GPU allocation
+  Submission script: slurm/run_gpu.sh
+
+  The -gpu=cc89 flag targets the NVIDIA RTX 6000 Ada
+  Generation GPU used on haskell.
+
+  OpenACC is not included in the default make target
+  because it requires the NVIDIA HPC SDK environment.

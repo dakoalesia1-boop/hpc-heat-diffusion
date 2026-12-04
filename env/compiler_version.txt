@@ -1,3 +1,18 @@
-gcc (GCC) 13.2.0
-gcc (GCC) 13.2.0
-mpirun (Open MPI) 4.1.6
+CPU compiler and library versions
+
+GCC: 13.2.0
+OpenMPI: 4.1.6
+CPU toolchain: foss/2023b
+PETSc: 3.22.5
+PETSc module: PETSc/3.22.5-foss-2023b
+
+Supporting evidence:
+results/logs/openmp_41136.log
+results/logs/validate_petsc_41141.log
+
+GPU compiler:
+Compiler: NVIDIA nvc
+Required module: nvhpc/25.7
+Exact nvc --version output:
+nvc 25.7-0 64-bit target on x86-64 Linux -tp znver5
+Evidence: jobs 41685 and 41671.

@@ -1,15 +1,36 @@
 Dependencies
 
-Build and run (cluster):
-- GCC with OpenMP support and OpenMPI, both from module foss/2023b (see slurm/env.sh)
+Build and run (SciTech CPU cluster):
+- foss/2023b module
+- GCC 13.2.0 with OpenMP support
+- OpenMPI 4.1.6
 - Slurm
+- PETSc 3.22.5 (PETSc/3.22.5-foss-2023b)
+- PETSc is required only for the PETSc implementation
+
+CPU profiling:
+- GCC gprof support
+- Valgrind/3.23.0-gompi-2023b
+- Cachegrind for simulated cache statistics
+- Hardware performance counters are restricted on SciTech
 
 Analysis:
 - Python 3 standard library (scripts/collect.py)
 - matplotlib (scripts/plot.py)
 
-Visualization (optional):
-- ParaView: open <dumpfile>.vtk written by any version when a dump file is given
+Matplotlib installation on the login node:
+- python3 -m venv ~/plotenv
+- ~/plotenv/bin/pip install matplotlib
 
-GPU experiment (planned):
-- NVHPC compiler (nvc) for OpenACC and/or CUDA toolkit (nvcc); availability checked with slurm/check_gpu.sh
+Visualization (optional):
+- ParaView for supported VTK field outputs
+
+GPU experiment:
+- NVIDIA HPC SDK module nvhpc/25.7
+- NVIDIA nvc compiler with OpenACC support
+- NVIDIA GPU allocation through Slurm
+- nvidia-smi for GPU hardware identification
+- nsys for profiling, if available
+- NVIDIA nvc 25.7-0 (jobs 41685 and 41671)
+- Nsight Systems confirmed available on haskell and julia
+- Current OpenACC build targets compute capability 8.9 (Ada)

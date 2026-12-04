@@ -1,0 +1,129 @@
+Runtime environment variables
+
+OpenMP:
+OMP_PLACES=cores
+OMP_PROC_BIND=close (default)
+OMP_PROC_BIND=spread (alternative binding)
+OMP_NUM_THREADS=set by the scaling script
+
+OpenMP submission overrides:
+PLACES=cores
+BIND=close or spread
+
+Extended-step OpenMP experiment (job 41136):
+N=128
+STEPS=1000
+REPS=3
+BIND=spread
+OMP_PLACES=cores
+OMP_PROC_BIND=spread
+OMP_NUM_THREADS=1,2,4,8,16,32,64
+
+General benchmark defaults:
+N=256 (parallel scaling)
+STEPS=100
+REPS=3
+SIZES="128 256 512" (serial benchmark)
+RANKS=automatic scaling up to allocated MPI tasks
+
+PETSc:
+EBROOTPETSC=provided by the PETSc module
+LD_LIBRARY_PATH="${EBROOTPETSC}/lib:${LD_LIBRARY_PATH}"
+
+MPI launcher:
+mpirun --mca plm ^slurm --bind-to none --mca pml ob1 --mca btl self,vader,tcp
+
+Native OpenMP compilation:
+ARCH=-march=native
+BIN=bin_native
+EXE=./bin/heat_omp (default)
+EXE=./bin_native/heat_omp (native build)
+Build node=julia
+Benchmark binding=spread
+Benchmark allocation=64 CPUs
+
+Multi-node MPI:
+N=256
+STEPS=100
+REPS=3
+RANKS="2 4 8 16 32"
+NN=SLURM_NNODES (default 2)
+PPN=total ranks divided by allocated nodes
+Launcher=srun
+MPI plugin=pmix
+CPU binding=none
+Default tasks per node=16
+Default CPUs per task=1
+
+PLANES=unset (default strong scaling)
+    Grid dimensions: N x N x N.
+
+PLANES=32 (development weak-scaling configuration)
+    Grid dimensions: N x N x (PLANES * total ranks).
+    Maintains a constant nominal grid volume per rank.
+
+Single-node weak scaling (job 42005):
+    N=256
+    PLANES=32
+    STEPS=100
+    REPS=3
+    RANKS="1 2 4 8 16"
+    Node=julia
+
+Two-node weak scaling (job 42006):
+    N=256
+    PLANES=32
+    STEPS=100
+    REPS=3
+    RANKS="16 32"
+    Nodes=fortran,julia
+
+Cache-blocked OpenMP:
+  BY=16
+    Default number of Y rows per cache block.
+    Development sweep: BY=8, 16, 32, 64.
+    Evidence: jobs 41709-41712.
+    The number of available Y-blocks limits the number
+    of threads that can perform useful work.
+    BY is printed in the raw log but is not included
+    in the structured RESULT line.
+
+  EXE=./bin/heat_omp_blocked
+    Selects the cache-blocked executable through the
+    OpenMP benchmark script after integration.
+
+Plotting:
+  PLOT_STEPS=100
+    Default time-step filter used by scripts/plot.py.
+    Prevents comparisons between different run lengths.
+
+  PLOT_STEPS=1000
+    Selects extended-step experiments.
+    Preserve standard figures before generating these
+    plots because filenames do not include step counts.
+
+OpenACC GPU:
+  GPU resources are requested through slurm/run_gpu.sh.
+  NVIDIA HPC SDK module: nvhpc/25.7.
+  Both OpenACC executables are built inside the GPU job.
+
+PETSc benchmark and diagnostics:
+- N=256
+- STEPS=100
+- REPS=3
+- RANKS="1 2 4 8 16 32 64" for the default 64-task allocation
+- SLURM_NTASKS determines the automatic rank sweep maximum.
+- Diagnostic options precede the grid dimensions.
+- DMDA diagnostic: -dm_view ::ascii
+- PETSc profiling diagnostic: -log_view :ascii
+- Development benchmark evidence: job 42284.
+- Successful diagnostic rerun remains to be confirmed.
+
+Shared-node workload logging:
+- Integrated through PR #20.
+- slurm/env.sh records allowed CPU identifiers.
+- Other jobs visible on the executing node are recorded at startup.
+- Evidence: job 42339.
+- This is a startup snapshot, not continuous utilization monitoring.
+- Job 42339 failed complete validation because heat_omp_blocked was missing.
+- Rebuild all required executables before validation and benchmarking.
