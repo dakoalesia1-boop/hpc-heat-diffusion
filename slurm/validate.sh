@@ -18,10 +18,12 @@ OUT=results/validation; mkdir -p $OUT
 
 ./bin/heat_serial $N $N $N $STEPS $ALPHA $OUT/serial.raw
 OMP_NUM_THREADS=4 ./bin/heat_omp $N $N $N $STEPS $ALPHA $OUT/omp.raw
+OMP_NUM_THREADS=4 ./bin/heat_omp_blocked $N $N $N $STEPS $ALPHA $OUT/blocked.raw
 $MPIRUN -np 4 ./bin/heat_mpi $N $N $N $STEPS $ALPHA $OUT/mpi.raw
 
 status=0
 ./bin/compare_fields $OUT/serial.raw $OUT/omp.raw || status=1
 ./bin/compare_fields $OUT/serial.raw $OUT/mpi.raw || status=1
+./bin/compare_fields $OUT/serial.raw $OUT/blocked.raw || status=1
 [ $status -eq 0 ] && echo "ALL VERSIONS MATCH SERIAL" || echo "MISMATCH - do not use these versions for measurements"
 exit $status

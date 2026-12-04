@@ -1,0 +1,93 @@
+=== job 41712 (openmp) on haskell at 2026-12-02T12:59:29+01:00
+=== git commit: 5ae5444
+=== partition: cpu  nodes: haskell  ntasks: 1  cpus_per_task: 64
+=== allowed cpus: 49-80,305-336
+=== gcc: gcc (GCC) 13.2.0
+=== 
+=== Currently Loaded Modules:
+===   1) GCCcore/13.2.0                    11) PMIx/4.2.6-GCCcore-13.2.0
+===   2) GCC/13.2.0                        12) UCC/1.2.0-GCCcore-13.2.0
+===   3) numactl/2.0.16-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+===   4) libxml2/2.11.5-GCCcore-13.2.0     14) OpenBLAS/0.3.24-GCC-13.2.0
+===   5) libpciaccess/0.17-GCCcore-13.2.0  15) FlexiBLAS/3.3.1-GCC-13.2.0
+===   6) hwloc/2.9.2-GCCcore-13.2.0        16) FFTW/3.3.10-GCC-13.2.0
+===   7) OpenSSL/1.1                       17) gompi/2023b
+===   8) libevent/2.1.12-GCCcore-13.2.0    18) FFTW.MPI/3.3.10-gompi-2023b
+===   9) UCX/1.15.0-GCCcore-13.2.0         19) ScaLAPACK/2.2.0-gompi-2023b-fb
+===  10) libfabric/1.19.0-GCCcore-13.2.0   20) foss/2023b
+=== 
+===  
+=== 
+=== max threads: 64  OMP_PLACES=cores  OMP_PROC_BIND=spread
+--- openmp N=512 threads=1 rep=1
+openmp-blocked: BY=64, 8 y-blocks, 1 threads
+RESULT,openmp-blocked,512,512,512,100,1,1,1,0,18.347148,18.347148,0.000000,2.0971520000e+08,1.0000000000e+02,723.01
+--- openmp N=512 threads=1 rep=2
+openmp-blocked: BY=64, 8 y-blocks, 1 threads
+RESULT,openmp-blocked,512,512,512,100,1,1,1,0,18.329008,18.329008,0.000000,2.0971520000e+08,1.0000000000e+02,723.72
+--- openmp N=512 threads=1 rep=3
+openmp-blocked: BY=64, 8 y-blocks, 1 threads
+RESULT,openmp-blocked,512,512,512,100,1,1,1,0,18.360989,18.360989,0.000000,2.0971520000e+08,1.0000000000e+02,722.46
+--- openmp N=512 threads=2 rep=1
+openmp-blocked: BY=64, 8 y-blocks, 2 threads
+RESULT,openmp-blocked,512,512,512,100,1,1,2,0,12.758649,12.758649,0.000000,2.0971520000e+08,1.0000000000e+02,1039.69
+--- openmp N=512 threads=2 rep=2
+openmp-blocked: BY=64, 8 y-blocks, 2 threads
+RESULT,openmp-blocked,512,512,512,100,1,1,2,0,12.815459,12.815459,0.000000,2.0971520000e+08,1.0000000000e+02,1035.09
+--- openmp N=512 threads=2 rep=3
+openmp-blocked: BY=64, 8 y-blocks, 2 threads
+RESULT,openmp-blocked,512,512,512,100,1,1,2,0,12.876865,12.876865,0.000000,2.0971520000e+08,1.0000000000e+02,1030.15
+--- openmp N=512 threads=4 rep=1
+openmp-blocked: BY=64, 8 y-blocks, 4 threads
+RESULT,openmp-blocked,512,512,512,100,1,1,4,0,8.019492,8.019492,0.000000,2.0971520000e+08,1.0000000000e+02,1654.11
+--- openmp N=512 threads=4 rep=2
+openmp-blocked: BY=64, 8 y-blocks, 4 threads
+RESULT,openmp-blocked,512,512,512,100,1,1,4,0,8.004825,8.004825,0.000000,2.0971520000e+08,1.0000000000e+02,1657.14
+--- openmp N=512 threads=4 rep=3
+openmp-blocked: BY=64, 8 y-blocks, 4 threads
+RESULT,openmp-blocked,512,512,512,100,1,1,4,0,7.938972,7.938972,0.000000,2.0971520000e+08,1.0000000000e+02,1670.88
+--- openmp N=512 threads=8 rep=1
+openmp-blocked: BY=64, 8 y-blocks, 8 threads
+RESULT,openmp-blocked,512,512,512,100,1,1,8,0,6.093910,6.093910,0.000000,2.0971520000e+08,1.0000000000e+02,2176.78
+--- openmp N=512 threads=8 rep=2
+openmp-blocked: BY=64, 8 y-blocks, 8 threads
+RESULT,openmp-blocked,512,512,512,100,1,1,8,0,6.123236,6.123236,0.000000,2.0971520000e+08,1.0000000000e+02,2166.35
+--- openmp N=512 threads=8 rep=3
+openmp-blocked: BY=64, 8 y-blocks, 8 threads
+RESULT,openmp-blocked,512,512,512,100,1,1,8,0,6.099622,6.099622,0.000000,2.0971520000e+08,1.0000000000e+02,2174.74
+--- openmp N=512 threads=16 rep=1
+openmp-blocked: BY=64, 8 y-blocks, 16 threads
+WARNING: fewer y-blocks (8) than threads (16): some threads stay idle
+RESULT,openmp-blocked,512,512,512,100,1,1,16,0,6.697715,6.697715,0.000000,2.0971520000e+08,1.0000000000e+02,1980.54
+--- openmp N=512 threads=16 rep=2
+openmp-blocked: BY=64, 8 y-blocks, 16 threads
+WARNING: fewer y-blocks (8) than threads (16): some threads stay idle
+RESULT,openmp-blocked,512,512,512,100,1,1,16,0,6.678632,6.678632,0.000000,2.0971520000e+08,1.0000000000e+02,1986.20
+--- openmp N=512 threads=16 rep=3
+openmp-blocked: BY=64, 8 y-blocks, 16 threads
+WARNING: fewer y-blocks (8) than threads (16): some threads stay idle
+RESULT,openmp-blocked,512,512,512,100,1,1,16,0,6.693609,6.693609,0.000000,2.0971520000e+08,1.0000000000e+02,1981.76
+--- openmp N=512 threads=32 rep=1
+openmp-blocked: BY=64, 8 y-blocks, 32 threads
+WARNING: fewer y-blocks (8) than threads (32): some threads stay idle
+RESULT,openmp-blocked,512,512,512,100,1,1,32,0,9.943678,9.943678,0.000000,2.0971520000e+08,1.0000000000e+02,1334.02
+--- openmp N=512 threads=32 rep=2
+openmp-blocked: BY=64, 8 y-blocks, 32 threads
+WARNING: fewer y-blocks (8) than threads (32): some threads stay idle
+RESULT,openmp-blocked,512,512,512,100,1,1,32,0,9.988315,9.988315,0.000000,2.0971520000e+08,1.0000000000e+02,1328.06
+--- openmp N=512 threads=32 rep=3
+openmp-blocked: BY=64, 8 y-blocks, 32 threads
+WARNING: fewer y-blocks (8) than threads (32): some threads stay idle
+RESULT,openmp-blocked,512,512,512,100,1,1,32,0,9.931067,9.931067,0.000000,2.0971520000e+08,1.0000000000e+02,1335.72
+--- openmp N=512 threads=64 rep=1
+openmp-blocked: BY=64, 8 y-blocks, 64 threads
+WARNING: fewer y-blocks (8) than threads (64): some threads stay idle
+RESULT,openmp-blocked,512,512,512,100,1,1,64,0,11.146444,11.146444,0.000000,2.0971520000e+08,1.0000000000e+02,1190.07
+--- openmp N=512 threads=64 rep=2
+openmp-blocked: BY=64, 8 y-blocks, 64 threads
+WARNING: fewer y-blocks (8) than threads (64): some threads stay idle
+RESULT,openmp-blocked,512,512,512,100,1,1,64,0,11.148579,11.148579,0.000000,2.0971520000e+08,1.0000000000e+02,1189.85
+--- openmp N=512 threads=64 rep=3
+openmp-blocked: BY=64, 8 y-blocks, 64 threads
+WARNING: fewer y-blocks (8) than threads (64): some threads stay idle
+RESULT,openmp-blocked,512,512,512,100,1,1,64,0,11.114845,11.114845,0.000000,2.0971520000e+08,1.0000000000e+02,1193.46
