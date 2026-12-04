@@ -1,6 +1,6 @@
 #!/bin/bash
 # Checks that a GPU can be allocated and which GPU compilers exist (for the OpenACC/CUDA experiment).
-# Submit from the repository root:  sbatch slurm/check_gpu.sh
+# Submit from the repository root:  sbatch slurm/check_nvhpc.sh
 #SBATCH --job-name=gpucheck
 #SBATCH --output=results/logs/%x_%j.log
 #SBATCH --partition=gpu
