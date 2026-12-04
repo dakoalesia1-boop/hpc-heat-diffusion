@@ -1,0 +1,59 @@
+=== job 41685 (gpu_acc) on haskell at 2026-12-03T11:57:49+01:00
+=== git commit: 2be2b48
+=== partition: gpu  nodes: haskell  ntasks: 1  cpus_per_task: 2
+=== allowed cpus: 128,384
+=== gcc: gcc (GCC) 13.2.0
+=== 
+=== Currently Loaded Modules:
+===   1) GCCcore/13.2.0                    11) PMIx/4.2.6-GCCcore-13.2.0
+===   2) GCC/13.2.0                        12) UCC/1.2.0-GCCcore-13.2.0
+===   3) numactl/2.0.16-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+===   4) libxml2/2.11.5-GCCcore-13.2.0     14) OpenBLAS/0.3.24-GCC-13.2.0
+===   5) libpciaccess/0.17-GCCcore-13.2.0  15) FlexiBLAS/3.3.1-GCC-13.2.0
+===   6) hwloc/2.9.2-GCCcore-13.2.0        16) FFTW/3.3.10-GCC-13.2.0
+===   7) OpenSSL/1.1                       17) gompi/2023b
+===   8) libevent/2.1.12-GCCcore-13.2.0    18) FFTW.MPI/3.3.10-gompi-2023b
+===   9) UCX/1.15.0-GCCcore-13.2.0         19) ScaLAPACK/2.2.0-gompi-2023b-fb
+===  10) libfabric/1.19.0-GCCcore-13.2.0   20) foss/2023b
+=== 
+===  
+=== 
+NVIDIA RTX 6000 Ada Generation, 49140 MiB
+
+nvc 25.7-0 64-bit target on x86-64 Linux -tp znver5 
+NVIDIA Compilers and Tools
+Copyright (c) 2025, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+/data/software/tools/nvhpc/Linux_x86_64/25.7/compilers/bin/nsys
+--- build (make -B acc, -Minfo=accel output below):
+mkdir -p bin
+nvc -O3 -acc -Minfo=accel -o bin/heat_acc src/heat_acc.c src/heat3d.c -lm
+src/heat_acc.c:
+main:
+     58, Generating copy(a[:n],b[:n]) [if not already present]
+acc_step:
+     21, Generating present(in[:n],out[:n])
+         Generating implicit firstprivate(nx,ny,nz,z)
+         Generating NVIDIA GPU code
+         28, #pragma acc loop gang, vector(128) collapse(3) /* blockIdx.x threadIdx.x */
+         29,   /* blockIdx.x threadIdx.x collapsed */
+         30,   /* blockIdx.x threadIdx.x collapsed */
+     30, Generating implicit firstprivate(sz,sy,alpha)
+src/heat3d.c:
+nvc -O3 -acc -Minfo=accel -DACC_NAIVE -o bin/heat_acc_naive src/heat_acc.c src/heat3d.c -lm
+src/heat_acc.c:
+acc_step:
+     21, Generating copyin(in[:n]) [if not already present]
+         Generating copy(out[:n]) [if not already present]
+         Generating implicit firstprivate(nx,ny,nz,z)
+         Generating NVIDIA GPU code
+         28, #pragma acc loop gang, vector(128) collapse(3) /* blockIdx.x threadIdx.x */
+         29,   /* blockIdx.x threadIdx.x collapsed */
+         30,   /* blockIdx.x threadIdx.x collapsed */
+     30, Generating implicit firstprivate(sz,sy,alpha)
+src/heat3d.c:
+--- validation: 64^3, 200 steps, against the gcc-built serial binary
+RESULT,serial,64,64,64,200,1,1,1,0,0.031927,0.031927,0.000000,4.0954787628e+05,4.9885221043e+01,1492.94
+RESULT,openacc-naive,64,64,64,200,1,1,1,1,0.235571,0.235571,0.000000,4.0954787628e+05,4.9885221043e+01,202.34
+RESULT,openacc,64,64,64,200,1,1,1,1,0.133513,0.133513,0.000000,4.0954787628e+05,4.9885221043e+01,357.01
+PASS  cells=262144  max_abs_diff=2.132e-14  (tolerance 1.0e-10, max value 49.885)  results/validation/serial.raw vs results/validation/acc_naive.raw
+PASS  cells=262144  max_abs_diff=2.132e-14  (tolerance 1.0e-10, max value 49.885)  results/validation/serial.raw vs results/validation/acc.raw
