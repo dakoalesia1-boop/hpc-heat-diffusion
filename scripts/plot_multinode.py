@@ -45,10 +45,12 @@ def panel(ax, kind, title):
         ax.plot(ranks, total, marker, color=color, label=f"{label} total")
         ax.plot(ranks, comm, "x--" if len(ranks) > 1 else "x", color=color, label=f"{label} comm")
         for r, t, c in zip(ranks, total, comm):
-            print(f"  {name:18s} ranks={r:3d}  total={t:.3f} s  comm={c:.3f} s  ({100 * c / t:.0f}% comm)")
+            ts = [x for x, _ in runs[(name, r)]]
+            print(f"  {name:18s} ranks={r:3d}  total={t:.3f} s (min {min(ts):.3f}, max {max(ts):.3f}, n={len(ts)})"
+                  f"  comm={c:.3f} s  ({100 * c / t:.0f}% comm)")
     ax.set_xscale("log", base=2)
     ax.set_xlabel("MPI ranks")
-    ax.set_ylabel("time (s), median of 3")
+    ax.set_ylabel("time (s), median of repetitions")
     ax.set_title(title)
     ax.grid(True, which="both", alpha=0.3)
     ax.legend(fontsize=7)

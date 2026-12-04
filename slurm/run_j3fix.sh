@@ -16,17 +16,14 @@ source slurm/env.sh
 
 N=${N:-256}
 STEPS=${STEPS:-100}
-REPS=${REPS:-3}
+REPS=${REPS:-5}   # 5 instead of 3: the nodes are shared with other jobs, 3 runs spread up to 80% (42544)
 PLANES=${PLANES:-32}
-
-echo "--- CPUs of this job on each node (the same for every case below):"
-srun -N 2 --ntasks-per-node=1 bash -c 'echo "$(hostname): $(grep Cpus_allowed_list /proc/self/status)"'
 
 # run CASE NODES RANKS NZ: REPS srun steps, ranks spread evenly over the nodes
 run() {
   local case=$1 nodes=$2 ranks=$3 nz=$4
   local ppn=$((ranks / nodes))
-  echo "--- case=$case on: $(srun -N $nodes -n $nodes --ntasks-per-node=1 hostname | sort | tr '\n' ' ')"
+  echo "--- case=$case cpus: $(srun -N $nodes -n $ranks --ntasks-per-node=$ppn --cpu-bind=none bash -c 'echo "$(hostname):$(grep Cpus_allowed_list /proc/self/status | cut -f2)"' | sort -u | tr '\n' ' ')"  
   for r in $(seq $REPS); do
     echo "--- case=$case nodes=$nodes ranks=$ranks nz=$nz rep=$r"
     srun -N $nodes -n $ranks --ntasks-per-node=$ppn --cpu-bind=none ./bin/heat_mpi $N $N $nz $STEPS
