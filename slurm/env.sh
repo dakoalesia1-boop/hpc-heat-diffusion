@@ -14,5 +14,6 @@ echo "=== job ${SLURM_JOB_ID:-local} (${SLURM_JOB_NAME:-}) on $(hostname) at $(d
 echo "=== git commit: $(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
 echo "=== partition: ${SLURM_JOB_PARTITION:-n/a}  nodes: ${SLURM_JOB_NODELIST:-n/a}  ntasks: ${SLURM_NTASKS:-n/a}  cpus_per_task: ${SLURM_CPUS_PER_TASK:-n/a}"
 echo "=== allowed cpus: $(taskset -cp $$ 2>/dev/null | sed 's/.*: //')"
+echo "=== other jobs on this node at start: $(squeue -h -w "$(hostname -s)" -o '%u:%C' 2>/dev/null | tr '\n' ' ')"
 echo "=== gcc: $(gcc --version | head -1)"
 module list 2>&1 | sed 's/^/=== /'
