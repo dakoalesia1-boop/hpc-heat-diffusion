@@ -55,3 +55,7 @@ Datasheet: NVIDIA RTX 6000 Ada Generation, memory bandwidth 960 GB/s, 48 GB GDDR
 - [serial job ID]: add the job IDs of the serial medians (0.188 / 1.593 / 12.307 s).
 - Check the derived best-CPU times against results/csv/results.csv.
 - Confirm the 960 GB/s figure in NVIDIA's own datasheet PDF (link above).
+
+## Note on the CPU comparison (brief update, Fri 4 Dec)
+
+The STREAM figure of 89.5 GB/s (job 32293, julia) was measured in a different job from the runs it bounds. On a clean fortran node, OpenMP alone reached 186 GB/s effective (job 42272), with a plateau of about 10x instead of 4.66x. The "best CPU" column above uses the julia runs of 18 Nov (jobs 32290, 32321, 32322), so the GPU-vs-best-CPU factors (1.06x, 5.67x, 7.49x) are upper estimates. They will be updated against the final baseline (STREAM measured in the same job, per node) after the freeze. The GPU numbers themselves (job 42286) do not depend on this.
