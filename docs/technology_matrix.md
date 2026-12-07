@@ -7,16 +7,18 @@
 
 | Technology | Tested | Used in final application | Main observation | Evidence (jobs) |
 | --- | --- | --- | --- | --- |
-| Slurm (`sbatch`, one script per experiment) | Yes | Yes | Every result comes from a batch job with a logged commit. The QoS limit of 64 CPUs per user blocked whole-node jobs. | all logs; 41135 |
-| OpenMP | Yes | Yes | 4.66× at 16 threads (`spread`), 86% of the STREAM ceiling. `spread` beats `close` up to 16 threads; no gain beyond 16. | 32289, 32290, 32293 |
-| MPI, single node | Yes | Yes | 4.38× at 16 ranks; beyond that communication dominates (59% → 94% of run time). | 32291 |
+| Slurm (`sbatch`, one script per experiment) | Yes | Yes | Every result comes from a batch job with a logged commit. The QoS limit of 64 Slurm CPUs per user (32 physical cores with hyperthreads; confirmed by the instructor, 7 Dec) blocked whole-node jobs. | all logs; 41135 |
+| OpenMP | Yes | Yes | 4.66× at 16 threads (`spread`) on julia in November; 9.8× at 16 threads on fortran in a later job (0.141 s against serial 1.388 s). `spread` beats `close` up to 16 threads; no gain beyond 16. Final numbers from the same-job baseline after the freeze. | 32289, 32290, 42272, 42285 |
+| MPI, single node | Yes | Yes | 4.38× at 16 ranks; beyond that comm + wait (slowest rank) dominates (59% → 94% of the total time). Ranks are not pinned (`--bind-to none`). | 32291 |
 | MPI, multi-node | Yes | TODO Jose Miguel | TODO | TODO |
 | PETSc (DMDA) | Yes | TODO Alejandro | TODO | 41141 |
 | OpenACC (GPU) | TODO Kohana | TODO | TODO | TODO |
 | CUDA | No | No | We chose OpenACC: the same C code, which keeps the CPU–GPU comparison fair. | — |
 | Hybrid MPI + OpenMP | No | No | Replaced by the PETSc library version after the 24 Nov feedback. | — |
 | gprof | Yes | Profiling | 93.9% of serial time in the stencil loop. | 32297 |
-| Valgrind cachegrind | Yes | Profiling | 20.9% of writes miss the last-level cache: output goes to main memory. | 32297 |
-| STREAM | Yes | Reference | 89.5 GB/s Triad; sets the 5.44× ceiling at 256³. | 32293 |
+| Valgrind cachegrind | Yes | Profiling | 20.9% of writes miss the last-level cache (simulation): output goes to main memory, most likely with write-allocate, so about 24 B per update rather than 16 B. | 32297 |
+| STREAM | Yes | Reference | Julia, separate job: 89.5 GB/s Triad, 121.4 GB/s Copy. Not a ceiling for runs in other jobs: a fortran OpenMP run reached an effective 186 GB/s (16 B per update). The final limit is measured in the same job as the runs (`slurm/run_baseline_job.sh`, `make stream`). | 32293, 42272 |
+| Cache blocking (`heat_omp_blocked`, `BY` rows per block) | Yes | Yes (optimised version) | 1.21× faster than plain OpenMP at 256³ (0.141 → 0.117 s, 16 threads) and 1.35× at 512³ (best plain 1.580 s → best blocked 1.173 s). Rows with fewer blocks than threads are re-measured. | 42272–42277 |
+| `-march=native` | Yes | No | 1.21× at 256³ and 1.23× at 512³ on 1 thread, but about no gain at 16 threads (0.141 vs 0.138 s), where memory bandwidth limits. | 42272–42277 |
 | perf / PAPI | Tried | No | Blocked on SciTech (`perf_event_paranoid = 4`): unsuccessful attempt. | — |
 | Nsight Systems / `NV_ACC_TIME` | TODO Kohana | TODO | TODO | TODO |
