@@ -54,10 +54,35 @@ This builds:
 
 - `bin/heat_serial`
 - `bin/heat_omp`
+- `bin/heat_omp_blocked`
 - `bin/heat_mpi`
 - `bin/compare_fields`
 
 The default compiler flags are `-O3 -std=c11 -Wall -Wextra`, with `-fopenmp` added for OpenMP. MPI is compiled using `mpicc`.
+
+### STREAM memory-bandwidth benchmark
+
+Build STREAM separately from the standard CPU executables:
+
+```bash
+source slurm/env.sh
+make stream
+```
+
+The resulting executable is `bin/stream`.
+
+The Makefile uses the following compiler flags:
+
+```text
+-O3 -fopenmp -mcmodel=medium -DSTREAM_ARRAY_SIZE=200000000 -DNTIMES=20
+```
+
+STREAM uses three arrays of 200 million double-precision
+elements, approximately 4.8 GB in total.
+
+For controlled comparisons, measure STREAM bandwidth within
+the same Slurm allocation as the solver benchmarks using
+`slurm/run_baseline_job.sh`.
 
 ### PETSc implementation
 
@@ -78,7 +103,7 @@ Compiler flags are recorded in `env/compiler_flags.txt`.
 
 The SciTech login node and compute nodes expose different CPU architectures. The login node (rust) exposes a QEMU virtual CPU, whereas the compute nodes use AMD EPYC 9745 processors.
 
-To avoid compiling architecture-specific instructions for the wrong CPU, the native OpenMP executable is built directly on the julia compute node.
+To avoid compiling architecture-specific instructions for the wrong CPU, build the native OpenMP executable directly on a compute node. The script defaults to julia; the submission command below overrides this to fortran.
 
 Submit the native build:
 
@@ -95,7 +120,7 @@ make BIN=bin_native ARCH=-march=native omp
 | Resource | Configuration |
 | --- | --- |
 | Partition | cpu |
-| Node | julia |
+| Node | julia by default; fortran with the override above |
 | Tasks | 1 |
 | CPUs per task | 4 |
 | Memory | 2G |
@@ -152,7 +177,7 @@ source slurm/env.sh
 make
 ```
 
-The GPU executables are compiled inside the GPU allocation by `slurm/run_gpu.sh`, using:
+The GPU executables are compiled inside the GPU allocation by `slurm/run_gpu.sh` or `slurm/run_gpu_measure.sh`, using:
 
 ```bash
 module load nvhpc/25.7
@@ -177,7 +202,7 @@ sbatch slurm/run_gpu.sh
 
 Do not run the GPU executables directly on the login node.
 
-GPU jobs 41685 and 41671 confirm NVIDIA nvc 25.7-0, the nvhpc/25.7 module and the availability of Nsight Systems (nsys).
+GPU jobs 42286 and 41671 confirm NVIDIA nvc 25.7-0, the nvhpc/25.7 module and the availability of Nsight Systems (nsys).
 
 ## 4. Command line (same for every version)
 
@@ -203,13 +228,19 @@ There is no randomness; results are deterministic.
 
 Build the standard CPU executables before submitting validation jobs.
 
-### Serial, OpenMP and MPI validation
+### Serial, OpenMP, blocked OpenMP and MPI validation
 
 ```bash
 sbatch slurm/validate.sh
 ```
 
-The validation uses a 64^3 grid, 200 time steps and alpha=0.1. The OpenMP and MPI temperature fields are compared against the serial reference using an absolute tolerance of 1e-10.
+The validation uses a 64^3 grid, 200 time steps and alpha=0.1. The OpenMP, cache-blocked OpenMP and MPI temperature fields
+are compared against the serial reference using an absolute
+tolerance of 1e-10.
+
+The validation script checks that all required CPU executables
+and the comparison tool exist before running. If an executable
+is missing, rebuild with `make` before resubmitting.
 
 Expected output:
 
@@ -242,6 +273,8 @@ Run the two validation jobs sequentially because both scripts write to the same 
 | OpenMP and MPI against serial | [41133](results/logs/validate_41133.log) | 0.000e+00 | PASS |
 | PETSc, one MPI rank | [41141](results/logs/validate_petsc_41141.log) | 0.000e+00 | PASS |
 | PETSc, four MPI ranks | [41141](results/logs/validate_petsc_41141.log) | 0.000e+00 | PASS |
+| Cache-blocked OpenMP | [41703](results/logs/validate_41703.log) | 0.000e+00 | PASS |
+| OpenMP, blocked OpenMP and MPI | [43537](results/logs/validate_43537.log) | 0.000e+00 for all three comparisons | PASS |
 
 These are development-stage validation results.
 
@@ -271,7 +304,13 @@ results/validation/blocked.raw
 
 The blocked temperature field is compared against the serial reference using `bin/compare_fields`.
 
-Development validation job 41703 reported a maximum absolute difference of zero between the blocked OpenMP and serial implementations.
+Development validation job 41703 reported a maximum absolute
+difference of zero between the blocked OpenMP and serial
+implementations.
+
+Updated validation job 43537 also passed all three comparisons
+(OpenMP, blocked OpenMP and MPI) with zero maximum absolute
+difference.
 
 The validation must be repeated after integration at the frozen Git revision.
 
@@ -284,7 +323,7 @@ The validation must be repeated after integration at the frozen Git revision.
 | Compiler | nvc 25.7-0 | nvc 25.7-0 |
 | Module | nvhpc/25.7 | nvhpc/25.7 |
 | Nsight Systems | Available | Available |
-| Evidence job | 41685 | 41671 |
+| Evidence job | 42286 | 41671 |
 
 The course CUDA container provides CUDA 12.8 but did not provide the nvc OpenACC compiler in job 41671. Use the NVIDIA HPC SDK module for OpenACC compilation.
 
@@ -300,18 +339,21 @@ The cc89 target is appropriate for the Ada GPU on haskell. Verify GPU architectu
 
 The current implementation initializes the NVIDIA accelerator before starting the timer. Host-device data transfers remain included in the measured execution time.
 
-Development validation job 41685 used revision 2be2b48 and preceded the GPU initialization and explicit architecture-target changes merged through PR #16.
+Development validation job 41685 preceded the GPU initialization
+and explicit architecture-target changes merged through PR #16.
 
-Both OpenACC variants passed the development validation:
+The updated implementation was validated in job 42286,
+at Git revision `6ca9e12`, before performance measurements.
 
 | Implementation | Maximum absolute difference | Tolerance | Job |
 | --- | --- | --- | --- |
-| OpenACC naive | 2.132e-14 | 1.0e-10 | 41685 |
-| OpenACC persistent data region | 2.132e-14 | 1.0e-10 | 41685 |
+| OpenACC naive | 2.132e-14 | 1.0e-10 | 42286 |
+| OpenACC persistent data region | 2.132e-14 | 1.0e-10 | 42286 |
 
-These are numerical correctness results, not final GPU performance measurements.
+Both comparisons passed at 64^3 and 200 time steps.
 
-Revalidate the updated implementation before accepting final performance results. The K3 measurement and profiling experiments will be documented after their scripts and evidence are merged.
+These are development-stage results. Validation and performance
+measurements must be repeated at the frozen revision.
 
 ### OpenACC correctness validation
 
@@ -359,7 +401,70 @@ Both field comparisons must pass. A successful Slurm job exit status alone is no
 
 Run CPU, PETSc and OpenACC validation jobs sequentially because they share the serial reference output path.
 
-The current GPU script performs compilation and correctness validation. GPU performance benchmarking instructions and verified job IDs will be added when the corresponding experiments are available.
+The `run_gpu.sh` script performs compilation and correctness
+validation. Use the separate measurement script for performance
+experiments and profiling.
+
+### OpenACC performance measurements and profiling
+
+Build the standard CPU executables before submitting:
+
+```bash
+source slurm/env.sh
+make
+sbatch slurm/run_gpu_measure.sh
+```
+
+The measurement script requests:
+
+| Resource | Value |
+| --- | --- |
+| Partition | gpu |
+| Compute node | haskell |
+| GPUs | 1 |
+| Tasks | 1 |
+| CPUs per task | 2 |
+| Memory | 8G |
+| Time limit | 20 minutes |
+
+The script builds both GPU variants and validates them against
+the serial reference at 64^3, 200 time steps and alpha 0.1.
+
+Both comparisons must pass before measurements begin.
+
+The benchmark configuration is:
+
+- 128^3, 256^3 and 512^3 with 100 time steps.
+- 256^3 with 1000 time steps.
+- Three repetitions for each implementation and workload.
+- Nsight Systems profiling at 256^3 and 100 time steps.
+
+Inspect the completed benchmark log:
+
+```bash
+cat results/logs/gpu_measure_JOBID.log
+```
+
+Replace JOBID with the submitted Slurm job ID.
+
+Profiling summaries are written to:
+
+- `results/profiling/acc_naive_256_stats.txt`
+- `results/profiling/acc_256_stats.txt`
+
+Preserve existing profiling evidence before rerunning the script,
+because it overwrites the profiling files.
+
+Development evidence is available in
+`results/logs/gpu_measure_42286.log` and `results/kohana_gpu.md`
+(PR #24).
+
+The historical CPU comparisons in the development analysis are
+provisional. Final CPU-versus-GPU comparisons must use the
+updated controlled CPU baseline experiments.
+
+Run validation and measurement jobs sequentially when they
+share the serial reference output path.
 
 
 ## 6. Experiments through Slurm
@@ -371,20 +476,24 @@ The current GPU script performs compilation and correctness validation. GPU perf
 | OpenMP scaling | `sbatch slurm/run_openmp.sh` | 256^3, 1–16 threads |
 | MPI scaling | `sbatch slurm/run_mpi.sh` | 256^3, 1–16 ranks |
 | PETSc scaling | `sbatch slurm/run_petsc.sh` | 256^3, 1–64 ranks |
-| Native OpenMP build | `sbatch --nodelist=fortran slurm/build_native.sh` | Architecture-specific build on julia |
+| Native OpenMP build | `sbatch --nodelist=fortran slurm/build_native.sh` | Architecture-specific build on fortran; script defaults to julia |
+| Controlled baseline | `sbatch -w julia slurm/run_baseline_job.sh` | STREAM, serial, OpenMP and MPI in one allocation |
+| Controlled PETSc versus MPI | `sbatch slurm/run_petsc_vs_mpi.sh` | 256^3, 1–64 ranks, alternating implementations |
+| PETSc diagnostics | `sbatch slurm/test_petsc_diag.sh` | 64^3, four MPI ranks |
 | Multi-node MPI strong scaling | `sbatch slurm/run_mpi_multinode.sh` | 256^3, 2 nodes, 2–32 ranks |
 | Multi-node MPI weak scaling | `PLANES=32 RANKS="16 32" sbatch slurm/run_mpi_multinode.sh` | 256 x 256 x (32 * ranks), 2 nodes |
 | Multi-node availability | `sbatch slurm/check_multinode.sh` | Two-node check |
 | GPU availability | `sbatch slurm/check_gpu.sh` | GPU and compiler check |
 | NVIDIA compiler verification | `sbatch slurm/check_nvhpc.sh` | GPU and NVIDIA HPC SDK verification |
 | OpenACC build and validation | `sbatch slurm/run_gpu.sh` | 64^3, 200 steps, 1 GPU |
+| OpenACC performance and profiling | `sbatch slurm/run_gpu_measure.sh` | Three grid sizes, extended-step experiment, 1 GPU |
 | Cache-blocked OpenMP | `EXE=./bin/heat_omp_blocked sbatch slurm/run_openmp.sh` | 256^3, 1–16 threads, BY=16 |
 
 The native build and cache-blocked OpenMP implementations are integrated into the main branch (PR #19).
 
 The multi-node MPI strong- and weak-scaling implementations and development evidence have been merged through PR #9 and PR #14.
 
-The OpenACC implementation and validation script have been merged. Development validation passed in job 41685. Revalidation of the updated implementation and GPU performance measurements remain outstanding.
+The OpenACC implementation, validation script and performance measurement script have been merged. Updated development validation, measurements and profiling completed in job 42286 (PR #24). Frozen-revision measurements remain pending.
 
 The default benchmark configuration uses 100 time steps and three repetitions.
 
@@ -396,15 +505,64 @@ The default benchmark configuration uses 100 time steps and three repetitions.
 | OpenMP | 1 | 1 | 16 | 4G | 30 min |
 | MPI | 1 | 16 | 1 | 8G | 30 min |
 | PETSc | 1 | 64 | 1 | 8G | 60 min |
+| Controlled baseline | 1 | 64 | 1 | 8G | 40 min |
+| Controlled PETSc versus MPI | 1 | 64 | 1 | 8G | 90 min |
+| PETSc diagnostics | 1 | 4 | 1 | 2G | 10 min |
 | Native OpenMP build | 1 | 1 | 4 | 2G | 5 min |
 | Multi-node MPI | 2 | 32 | 1 | 8G | 30 min |
 | Cache-blocked OpenMP | 1 | 1 | 16 | 4G | 30 min |
 | NVIDIA compiler verification | 1 | 1 | 2 | 4G | 5 min |
 | OpenACC build and validation | 1 | 1 | 2 | 4G | 10 min |
+| OpenACC performance and profiling | 1 | 1 | 2 | 8G | 20 min |
 
-The NVIDIA compiler verification and OpenACC validation jobs additionally request one GPU each. Both scripts currently default to haskell. Development hardware-check job 41671 ran on julia.
+The NVIDIA compiler verification, OpenACC validation and OpenACC measurement jobs additionally request one GPU each. These scripts currently default to haskell. Development hardware-check job 41671 ran on julia.
 
 These defaults can be overridden using Slurm submission arguments, subject to cluster allocation limits.
+
+### Controlled baseline experiments
+
+Build the required CPU and STREAM executables:
+
+```bash
+source slurm/env.sh
+make
+make stream
+```
+
+Submit the controlled baseline on julia:
+
+```bash
+sbatch -w julia slurm/run_baseline_job.sh
+```
+
+After completion, repeat on fortran:
+
+```bash
+sbatch -w fortran slurm/run_baseline_job.sh
+```
+
+Each job requests 64 Slurm CPUs on one node and records:
+
+- STREAM Copy and Triad bandwidth across worker counts.
+- Serial measurements at 128^3, 256^3 and 512^3.
+- OpenMP close and spread binding at 256^3.
+- OpenMP spread binding at 128^3 and 512^3.
+- MPI scaling at 256^3.
+
+Solver measurements use 100 time steps and three repetitions
+by default. The OpenMP and MPI binding policies differ:
+OpenMP uses explicit placement, while the MPI launcher
+disables CPU binding.
+
+A short functional test is available:
+
+```bash
+N_TEST=64 REPS=1 sbatch slurm/run_baseline_job.sh
+```
+
+Development job 43539 confirms that the controlled baseline
+script was tested successfully. It is not a final performance
+baseline.
 
 ### MPI launcher
 
@@ -459,9 +617,9 @@ The header now records:
 - Other jobs visible on the executing node at startup, including usernames and CPU counts.
 - GCC version and loaded modules.
 
-Development job 42339 demonstrates that the neighbouring-job information is recorded successfully.
-
-However, job 42339 did not pass complete numerical validation because the cache-blocked OpenMP executable was missing. It is evidence of the logging functionality, not successful correctness validation.
+Updated development validation job 43537 passed all three
+CPU numerical comparisons. Use this successful validation
+as the current development correctness evidence.
 
 Always rebuild the required executables after updating the repository and before submitting validation or performance jobs.
 
@@ -493,21 +651,57 @@ It also records the MPI launcher and linked MPI/PETSc libraries using which and 
 
 #### PETSc diagnostics
 
-The benchmark script performs two diagnostic launches using four MPI ranks before the timed scaling sweep.
-
-The diagnostic options must appear before the grid arguments. Explicit viewer specifications prevent PETSc from consuming the grid dimension as a viewer name.
-
-Inside an appropriate Slurm allocation, after loading the required environment, the diagnostic commands are:
+Submit the dedicated diagnostic job:
 
 ```bash
-$MPIRUN -np 4 ./bin/heat_petsc -dm_view ::ascii 256 256 256 100
-
-$MPIRUN -np 4 ./bin/heat_petsc -log_view :ascii 256 256 256 100
+sbatch slurm/test_petsc_diag.sh
 ```
 
-The original diagnostic launches in job 42284 failed because of argument placement. The script has subsequently been corrected, but successful diagnostic output must still be confirmed in a new job.
+The diagnostic script uses four MPI ranks and reports the
+DMDA process grid and PETSc timing information.
 
-Diagnostic runs are not part of the three-repetition scaling benchmark. Exclude them from benchmark statistics.
+PETSc options are passed through the PETSC_OPTIONS environment
+variable rather than inserted into the solver's positional
+grid arguments.
+
+Inside the appropriate Slurm allocation, with PETSc loaded
+and the executable built, the diagnostic commands are:
+
+```bash
+PETSC_OPTIONS="-dm_view -options_left 0" $MPIRUN -x PETSC_OPTIONS -np 4 ./bin/heat_petsc 64 64 64 100
+
+PETSC_OPTIONS="-log_view -options_left 0" $MPIRUN -x PETSC_OPTIONS -np 4 ./bin/heat_petsc 64 64 64 100
+```
+
+Successful diagnostic evidence is available in job 43540.
+
+Diagnostic runs must be excluded from timed scaling statistics.
+
+#### Controlled PETSc versus MPI comparison
+
+Submit the controlled comparison:
+
+```bash
+sbatch slurm/run_petsc_vs_mpi.sh
+```
+
+The script requests 64 Slurm CPUs on julia and alternates
+hand-written MPI and PETSc measurements for each rank count
+and repetition within the same allocation.
+
+The default configuration is a 256^3 grid, 100 time steps,
+three repetitions and rank counts from 1 to 64 in powers
+of two.
+
+A short functional test is available:
+
+```bash
+N=64 REPS=1 sbatch slurm/run_petsc_vs_mpi.sh
+```
+
+Development job 43544 provides successful functional-test
+evidence. The final 256^3 comparison will be performed at
+the frozen revision.
 
 #### Development comparison evidence
 
@@ -537,7 +731,14 @@ This generates results/plots/petsc_vs_mpi_256.png.
 
 The script reads the two development logs directly, selects the last three results per rank configuration and computes median execution and communication times.
 
-The communication percentage is calculated as median communication time divided by median total time.
+The reported communication metric includes communication
+and waiting time on the slowest rank. It is not a direct
+measurement of network-transfer time alone.
+
+Compute and communication times are separate maxima across
+ranks and need not sum to the reported total execution time.
+Any communication-plus-wait ratio must therefore be interpreted
+with this limitation.
 
 The serial reference and input log paths are currently hardcoded. Update them when producing the final frozen-revision figure.
 
@@ -837,9 +1038,13 @@ sacctmgr show assoc where user=$USER format=User,Account,Partition,QOS,MaxTRES,G
 sacctmgr show qos format=Name,MaxTRESPU,MaxTRESPJ,GrpTRES
 ```
 
-During the extended-step experiments, the student QoS limited the account to 64 allocated CPUs per user.
+The student QoS limits the account to 64 allocated Slurm CPUs per user.
 
-A 256-CPU OpenMP submission, job 41135, was blocked by `QOSMaxCpuPerUserLimit` and subsequently cancelled. Experiments exceeding this limit require an authorized allocation increase.
+On 7 December 2026, the course professor confirmed that the team should proceed with the available results and explicitly document this restriction. A full-node allocation was not confirmed.
+
+A 256-CPU OpenMP submission, job 41135, was blocked by `QOSMaxCpuPerUserLimit` and subsequently cancelled.
+
+Final experiments must remain within the 64-CPU limit. Full-node experiments and two-node experiments requesting 64 CPUs per node are outside the permitted allocation.
 
 Allocated logical CPUs must not automatically be interpreted as distinct physical cores. The CPU affinity recorded in each job log should be considered when interpreting scaling results.
 
@@ -876,6 +1081,12 @@ python3 scripts/collect.py
 ```
 
 This extracts RESULT records into `results/csv/results.csv`.
+STREAM measurements are collected separately into
+`results/csv/stream.csv`.
+
+Retain the original Slurm logs as the primary experimental
+evidence. Generated CSV files and figures must remain
+traceable to their source job IDs.
 
 To collect a specific experiment separately:
 
@@ -896,13 +1107,41 @@ python3 -m venv ~/plotenv
 
 ### Generate plots
 
+Collect the benchmark records before generating figures:
+
 ```bash
-~/plotenv/bin/python scripts/plot.py 256
+python3 scripts/collect.py
 ```
 
-Plots are written to `results/plots/`.
+The plotting script requires explicit benchmark job IDs
+to prevent unrelated experimental allocations from being
+combined accidentally.
 
-Alternatively, copy the collected CSV to a local computer with Python and matplotlib installed.
+For example, reproduce the historical 256^3 OpenMP
+development experiment:
+
+```bash
+~/plotenv/bin/python scripts/plot.py --jobs 32290 --n 256
+```
+
+For the final controlled baseline, replace the example
+job ID with the corresponding frozen-revision job ID.
+
+Generate separate figures for each compute node. Do not
+combine results from different nodes into a single
+scaling series.
+
+The script filters records by grid size and time-step
+count and calculates median performance values.
+
+Plots are written to `results/plots/`. Filenames include
+the grid size and selected job IDs.
+
+The `--all-jobs` option is intended for exploratory
+analysis, not controlled final performance comparisons.
+
+Alternatively, copy the collected CSV files to a local
+computer with Python and matplotlib installed.
 
 ### Generate multi-node MPI plots
 
@@ -940,55 +1179,78 @@ The `PLOT_STEPS` variable applies to `scripts/plot.py`, not to `scripts/plot_mul
 
 ### Time-step filtering and interpretation of speedup
 
-The plotting script filters experimental records using the `PLOT_STEPS` environment variable.
+The plotting script filters experimental records using
+the `PLOT_STEPS` environment variable.
 
-By default, only experiments with 100 time steps are included:
+By default, only experiments with 100 time steps are
+included.
 
-```bash
-PLOT_STEPS=100 ~/plotenv/bin/python scripts/plot.py 256
-```
-
-This prevents validation runs and extended-step experiments from being mixed with standard performance measurements.
-
-To generate plots for the extended-step workload:
+To reproduce the extended-step OpenMP development
+experiment from job 41136:
 
 ```bash
-PLOT_STEPS=1000 ~/plotenv/bin/python scripts/plot.py 128
+PLOT_STEPS=1000 ~/plotenv/bin/python scripts/plot.py --jobs 41136 --n 128
 ```
 
-Plot filenames do not include the number of time steps. Preserve existing figures before generating plots for a different workload.
+This prevents validation runs and extended-step experiments
+from being mixed with standard performance measurements.
 
-The plotting correction was introduced in commit `800801a` and merged through PR #12.
+When a matching serial reference is available in the
+selected records, speedup is calculated relative to that
+serial reference.
 
-Independent verification of the development dataset confirmed:
+Otherwise, the corresponding implementation's one-worker
+measurement is used as the reference and must be identified
+as such.
 
-- 114 records with 100 time steps.
-- 9 records with 200 time steps.
-- 21 records with 1,000 time steps.
+For job 41136, speedup is relative to the one-thread
+OpenMP median, not the serial implementation.
 
-These record counts describe the development dataset at revision `12176e6` and will change as additional experiments are collected.
+Plot filenames include job IDs and grid size but do not
+include the number of time steps. Preserve existing
+figures before plotting another time-step configuration
+from the same job.
 
-### Measured speedup and memory-bandwidth ceiling
+MPI communication timings include waiting time and must
+be described as communication plus wait on the slowest
+rank, rather than pure network communication.
 
-Measured speedup must be distinguished from the estimated memory-bandwidth ceiling.
+### Measured speedup and memory-bandwidth model
 
-For the development-stage 256^3 workload:
+Memory bandwidth must be measured on each compute node within
+the same Slurm job as the corresponding solver benchmarks
+using the controlled baseline experiment (V4).
 
-- Serial baseline: 1.592622 seconds.
-- Best measured speedup: 4.66x, using 16 OpenMP threads with spread binding (job 32290).
-- STREAM Triad bandwidth: 89.5 GB/s (job 32293).
-- Estimated memory traffic: 16 bytes per cell update.
-- Estimated memory-bandwidth speedup ceiling: 5.44x.
+The baseline script records STREAM Copy and Triad bandwidth
+alongside serial, OpenMP and MPI performance measurements.
 
-The measured speedup achieves approximately 86% of the estimated ceiling, supporting the interpretation that memory bandwidth limits further scaling.
+The plotting script uses the measured STREAM Copy bandwidth
+from the selected benchmark job or jobs.
 
-The 5.44x value is a model-based estimate, not an experimentally achieved speedup.
+A lower-bound memory traffic model assumes 16 bytes per
+interior cell update: one double-precision read and one
+double-precision write under ideal data reuse.
 
-These development-stage values must be confirmed or updated using the final frozen-revision results.
+Actual memory traffic may be higher. Write allocation can
+increase the estimated traffic to approximately 24 bytes
+per update.
+
+Effective bandwidth calculated using 16 bytes per update
+is therefore a model-based estimate, not a direct hardware
+measurement.
+
+Any bandwidth-derived speedup reference is specific to the
+selected workload, node and measurement conditions. It must
+not be interpreted as a universal performance ceiling.
+
+Final bandwidth and speedup values will be obtained from
+the frozen-revision controlled baseline experiments.
 
 ## 8. Final results and reproducibility
 
-The final report will use the frozen revision identified by Git tag `v1.0-final`, once created by the team.
+Final performance experiments must record the frozen experimental Git revision.
+
+The final submission will additionally be identified by the Git tag `v1.0-final`, once created by the team. The submission revision may include documentation, experimental logs and report updates committed after the experimental freeze.
 
 Final experiments must record:
 
