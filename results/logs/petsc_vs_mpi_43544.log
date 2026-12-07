@@ -1,0 +1,71 @@
+=== job 43544 (petsc_vs_mpi) on julia at 2026-12-07T16:53:02+01:00
+=== git commit: e706711
+=== partition: cpu  nodes: julia  ntasks: 64  cpus_per_task: 1
+=== allowed cpus: 0-15,130-141,144-147,256-271,386-397,400-403
+=== other jobs on this node at start: hpca45:64 rsanchez:16 
+=== gcc: gcc (GCC) 13.2.0
+=== 
+=== Currently Loaded Modules:
+===   1) GCCcore/13.2.0                    11) PMIx/4.2.6-GCCcore-13.2.0
+===   2) GCC/13.2.0                        12) UCC/1.2.0-GCCcore-13.2.0
+===   3) numactl/2.0.16-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+===   4) libxml2/2.11.5-GCCcore-13.2.0     14) OpenBLAS/0.3.24-GCC-13.2.0
+===   5) libpciaccess/0.17-GCCcore-13.2.0  15) FlexiBLAS/3.3.1-GCC-13.2.0
+===   6) hwloc/2.9.2-GCCcore-13.2.0        16) FFTW/3.3.10-GCC-13.2.0
+===   7) OpenSSL/1.1                       17) gompi/2023b
+===   8) libevent/2.1.12-GCCcore-13.2.0    18) FFTW.MPI/3.3.10-gompi-2023b
+===   9) UCX/1.15.0-GCCcore-13.2.0         19) ScaLAPACK/2.2.0-gompi-2023b-fb
+===  10) libfabric/1.19.0-GCCcore-13.2.0   20) foss/2023b
+=== 
+===  
+=== 
+gcc -O3  -std=c11 -Wall -Wextra -fopenmp -o bin/heat_omp_blocked src/heat_omp_blocked.c src/heat3d.c -lm
+make: Nothing to be done for 'petsc'.
+=== which mpirun: /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/bin/mpirun
+=== MPIRUN=mpirun --mca plm ^slurm --bind-to none --mca pml ob1 --mca btl self,vader,tcp
+	libpetsc.so.3.22 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/PETSc/3.22.5-foss-2023b/lib/libpetsc.so.3.22 (0x00007c371bc00000)
+	libmpi.so.40 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/lib/libmpi.so.40 (0x00007c371bad6000)
+	libscalapack.so => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/ScaLAPACK/2.2.0-gompi-2023b-fb/lib/../lib64/libscalapack.so (0x00007c371a800000)
+	libfftw3_mpi.so.3 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/FFTW.MPI/3.3.10-gompi-2023b/lib/../lib64/libfftw3_mpi.so.3 (0x00007c371b095000)
+	libfftw3.so.3 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/FFTW.MPI/3.3.10-gompi-2023b/lib/../lib64/libfftw3.so.3 (0x00007c3719c00000)
+	libmpi_usempif08.so.40 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/lib/../lib64/libmpi_usempif08.so.40 (0x00007c371a357000)
+	libmpi_usempi_ignore_tkr.so.40 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/lib/../lib64/libmpi_usempi_ignore_tkr.so.40 (0x00007c371b088000)
+	libmpi_mpifh.so.40 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/lib/../lib64/libmpi_mpifh.so.40 (0x00007c371a2f4000)
+	libopen-rte.so.40 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/lib/libopen-rte.so.40 (0x00007c3719eae000)
+	libopen-pal.so.40 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/lib/libopen-pal.so.40 (0x00007c3719b51000)
+--- mpi N=64 ranks=1 rep=1
+RESULT,mpi,64,64,64,100,1,1,1,0,0.018786,0.018779,0.000007,4.0959996694e+05,7.9116383766e+01,1268.62
+--- petsc N=64 ranks=1 rep=1
+=== DMDA process grid: 1 x 1 x 1 ranks over global 64 x 64 x 64
+RESULT,petsc,64,64,64,100,1,1,1,0,0.052829,0.048762,0.004067,4.0959996694e+05,7.9116383766e+01,451.13
+--- mpi N=64 ranks=2 rep=1
+RESULT,mpi,64,64,64,100,1,2,1,0,0.019079,0.018398,0.000712,4.0959996694e+05,7.9116383766e+01,1249.17
+--- petsc N=64 ranks=2 rep=1
+=== DMDA process grid: 1 x 1 x 2 ranks over global 64 x 64 x 64
+RESULT,petsc,64,64,64,100,1,2,1,0,0.028112,0.025370,0.002957,4.0959996694e+05,7.9116383766e+01,847.77
+--- mpi N=64 ranks=4 rep=1
+RESULT,mpi,64,64,64,100,1,4,1,0,0.009262,0.008389,0.004505,4.0959996694e+05,7.9116383766e+01,2573.06
+--- petsc N=64 ranks=4 rep=1
+=== DMDA process grid: 1 x 2 x 2 ranks over global 64 x 64 x 64
+RESULT,petsc,64,64,64,100,1,4,1,0,0.027925,0.024624,0.015406,4.0959996694e+05,7.9116383766e+01,853.46
+--- mpi N=64 ranks=8 rep=1
+RESULT,mpi,64,64,64,100,1,8,1,0,0.005973,0.004248,0.003863,4.0959996694e+05,7.9116383766e+01,3990.38
+--- petsc N=64 ranks=8 rep=1
+=== DMDA process grid: 2 x 2 x 2 ranks over global 64 x 64 x 64
+RESULT,petsc,64,64,64,100,1,8,1,0,0.016837,0.012924,0.010322,4.0959996694e+05,7.9116383766e+01,1415.49
+--- mpi N=64 ranks=16 rep=1
+RESULT,mpi,64,64,64,100,1,16,1,0,0.005746,0.003263,0.004542,4.0959996694e+05,7.9116383766e+01,4147.55
+--- petsc N=64 ranks=16 rep=1
+=== DMDA process grid: 2 x 2 x 4 ranks over global 64 x 64 x 64
+RESULT,petsc,64,64,64,100,1,16,1,0,0.008942,0.006488,0.005811,4.0959996694e+05,7.9116383766e+01,2665.13
+--- mpi N=64 ranks=32 rep=1
+RESULT,mpi,64,64,64,100,1,32,1,0,0.006109,0.003155,0.005390,4.0959996694e+05,7.9116383766e+01,3901.20
+--- petsc N=64 ranks=32 rep=1
+=== DMDA process grid: 4 x 2 x 4 ranks over global 64 x 64 x 64
+RESULT,petsc,64,64,64,100,1,32,1,0,0.006878,0.003145,0.005247,4.0959996694e+05,7.9116383766e+01,3464.86
+--- mpi N=64 ranks=64 rep=1
+RESULT,mpi,64,64,64,100,1,64,1,0,0.180416,0.001072,0.179949,4.0959996694e+05,7.9116383766e+01,132.10
+--- petsc N=64 ranks=64 rep=1
+=== DMDA process grid: 4 x 4 x 4 ranks over global 64 x 64 x 64
+RESULT,petsc,64,64,64,100,1,64,1,0,0.253896,0.001650,0.252564,4.0959996694e+05,7.9116383766e+01,93.87
+=== petsc_vs_mpi done
