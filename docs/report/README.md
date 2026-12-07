@@ -55,17 +55,29 @@ TODO: Add final section text.
 **Owner:** Alesia
 **Page budget:** 0.5
 
-Experiments were conducted on the SciTech HPC cluster using Slurm, GCC 13.2.0 and OpenMPI 4.1.6 through foss/2023b (job 41136). PETSc 3.22.5 was loaded separately (job 42284). OpenACC development validation used NVIDIA nvc 25.7-0 and an RTX 6000 Ada GPU on haskell (job 41685).
+Experiments were conducted on the SciTech HPC cluster using Slurm, GCC 13.2.0 and OpenMPI 4.1.6 through foss/2023b (job 41136). PETSc 3.22.5 was loaded separately (job 42284). OpenACC experiments used NVIDIA nvc 25.7-0 and an RTX 6000 Ada GPU on haskell (job 42286).
 
 The standard workload uses cubic grids of 128^3, 256^3 and 512^3 cells over 100 time steps, with a deterministic central hot cube initialized to 100 and zero elsewhere. No external dataset is required.
 
-Strong scaling varies threads or ranks at fixed workload. CPU benchmarks use three repetitions and median execution times, with speedup S(p) = T_ref/T(p) and efficiency E(p) = S(p)/p. Weak scaling uses grids of 256 x 256 x (32p) over 100 steps across one or two nodes (jobs 42005 and 42006).
+Strong scaling varies threads or ranks at fixed workload. Benchmarks use three repetitions and median execution times, with speedup S(p) = T_ref/T(p) and efficiency E(p) = S(p)/p. Reference timings are identified explicitly for each experiment. Weak scaling varies the workload with the number of MPI ranks.
 
-Extended OpenMP scaling uses a 128^3 grid, 1,000 steps and up to 64 threads with spread binding (job 41136). Standard, native and cache-blocked OpenMP were compared under matched CPU allocations on fortran (jobs 42272-42277), using a separate serial reference (job 42285).
+Controlled baseline experiments measure STREAM Copy and Triad bandwidth alongside solver performance within the same Slurm allocation (functional test job 43539). The 16-byte-per-update bandwidth model is a lower-bound traffic estimate, not a universal performance ceiling.
 
-Development correctness checks use an absolute tolerance of 10^-10 against serial (jobs 41133, 41141 and 41685). The student QoS limits allocations to 64 logical CPUs, preventing full-node experiments (job 41135). Shared-node workloads introduce timing variability; startup workload logging was demonstrated in job 42339.
+Extended OpenMP scaling uses a 128^3 grid, 1,000 steps and up to 64 threads with spread binding (development job 41136). The controlled CPU optimization and PETSc comparisons will use matched allocations at the frozen revision.
 
-TODO before final assembly: incorporate final GPU benchmark settings, updated OpenACC validation, revised multi-node measurements and frozen-revision job IDs.
+Correctness is checked against serial with an absolute tolerance of 10^-10. Updated CPU validation passed all three comparisons with zero maximum absolute difference (job 43537). Both OpenACC implementations passed with a maximum absolute difference of 2.132e-14 (job 42286). PETSc development validation also passed (job 41141).
+
+### Experimental limitations
+
+The student QoS restricts allocations to 64 Slurm CPUs per user, as confirmed by the course professor on 7 December 2026. Consequently, full-node experiments and two-node experiments requesting 64 CPUs per node were excluded. The attempted 256-CPU allocation was cancelled after encountering QOSMaxCpuPerUserLimit (job 41135).
+
+A Slurm CPU corresponds to a logical hardware thread on the observed allocations, not necessarily a distinct physical core. The 64-CPU allocation in job 41136 corresponds to 32 physical cores with simultaneous multithreading. Scaling results must therefore distinguish logical workers from physical cores.
+
+Multi-node MPI experiments involving haskell encountered UCX failures (jobs 41359 and 41363). These failures were reported to the instructor, who is escalating them to the cluster administrators. The final multi-node experiments use fortran and julia. Network diagnostics reported heterogeneous transport capabilities (job 42003), but do not establish the precise cause of the failures.
+
+Shared-node workloads may introduce timing variability. Startup workload snapshots, CPU affinity records and repeated measurements support interpretation but do not provide continuous resource-utilization measurements.
+
+TODO before final assembly: insert frozen-revision validation and benchmark job IDs, controlled comparison results and revised multi-node measurements. Condense this section to the allocated page budget during report assembly.
 
 ## 4. Performance results
 
@@ -91,7 +103,7 @@ The median execution time decreased from 1.719539 s with one thread to 0.065345 
 
 Superlinear speedup was observed at two, four and eight threads, potentially reflecting improved cache utilization. However, this explanation has not been independently confirmed through profiling. Increasing the thread count from 32 to 64 reduced execution time by only 2.07%, indicating diminishing returns at higher thread counts (job 41136).
 
-The planned full-node experiments could not be completed because the student QoS restricts allocations to 64 logical CPUs per user. The attempted 256-CPU allocation remained pending with QOSMaxCpuPerUserLimit and was subsequently cancelled (job 41135). This is an experimental resource limitation rather than an implementation failure.
+The planned full-node experiments could not be completed because of the 64-Slurm-CPU restriction confirmed by the instructor on 7 December 2026. The attempted 256-CPU allocation was cancelled (job 41135). The extended-step experiment therefore measures scaling within the permitted allocation, not full-node scaling.
 
 Detailed measurements are provided in Appendix B. These development-stage results must be replaced or confirmed using the frozen revision before final submission.
 
@@ -129,9 +141,9 @@ Repository: https://github.com/dakoalesia1-boop/hpc-heat-diffusion
 
 REPRODUCE.md and env/ document software versions, compiler flags, build commands, Slurm resources, runtime variables, validation and benchmark procedures. Input fields are generated deterministically without external datasets.
 
-Raw job logs and processed CSV files provide traceability through job IDs, Git revisions, node placement, CPU allocations and software environments. The updated job header also records neighbouring workloads at startup (job 42339), although this is not continuous resource monitoring.
+Raw job logs and processed CSV files provide traceability through job IDs, Git revisions, node placement, CPU allocations and software environments. Successful updated CPU validation is recorded in job 43537. Job headers also record neighbouring workloads at startup, although this is not continuous resource monitoring.
 
-TODO before final submission: insert the final Git tag, full commit SHA and fresh-clone verification job IDs after completing L3.
+TODO before final submission: insert the frozen experimental commit SHA, final submission tag and commit SHA, and successful fresh-clone verification job IDs after completing L5.
 
 ## 8. EuroHPC scale-up plan
 
