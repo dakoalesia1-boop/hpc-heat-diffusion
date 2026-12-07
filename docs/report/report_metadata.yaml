@@ -1,0 +1,18 @@
+title: "3D Heat Diffusion"
+subtitle: "High Performance Computing — Group 05 — Part 2"
+author:
+  - "Alesia Dako"
+  - "Andrés Befeler Mizrahi"
+  - "Kohana Rakipi"
+  - "Jose Miguel Reyes Alegria"
+  - "Viktoriia Stepanenko"
+  - "Alejandro Zapata Pinto"
+documentclass: article
+papersize: a4
+fontsize: 11pt
+geometry:
+  - margin=2cm
+colorlinks: true
+linkcolor: blue
+urlcolor: blue
+lang: en-GB
