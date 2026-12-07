@@ -4,6 +4,7 @@
 #   make omp        -> bin/heat_omp
 #   make mpi        -> bin/heat_mpi      (needs mpicc: module load OpenMPI/...)
 #   make petsc      -> bin/heat_petsc    (needs: module load PETSc/3.22.5-foss-2023b)
+#   make stream     -> bin/stream        (STREAM memory-bandwidth benchmark, tools/stream.c)
 #   make clean
 #   make ARCH=-march=native   -> tune for the CPU that compiles (only if login and compute nodes have the same CPU)
 # Record any flag change in env/compiler_flags.txt.
@@ -18,7 +19,7 @@ LDLIBS  = -lm
 BIN  = bin
 CORE = src/heat3d.c src/heat3d.h
 
-.PHONY: all serial omp mpi petsc tools clean
+.PHONY: all serial omp mpi petsc tools stream clean
 
 all: serial omp blocked mpi tools
 
@@ -28,6 +29,7 @@ blocked: $(BIN)/heat_omp_blocked
 mpi:    $(BIN)/heat_mpi
 petsc:  $(BIN)/heat_petsc
 tools:  $(BIN)/compare_fields
+stream: $(BIN)/stream
 
 $(BIN):
 	mkdir -p $(BIN)
@@ -49,6 +51,13 @@ $(BIN)/heat_petsc: src/heat_petsc.c $(CORE) | $(BIN)
 
 $(BIN)/compare_fields: tools/compare_fields.c | $(BIN)
 	$(CC) $(CFLAGS) -o $@ tools/compare_fields.c $(LDLIBS)
+
+# STREAM: 200M-element arrays (3 x 1.6 GB, far larger than any cache; the size that job 32293's timings imply).
+# -mcmodel=medium is needed for static arrays above 2 GB. Best of 20 repetitions per kernel.
+STREAMFLAGS = -O3 $(OMPFLAG) -mcmodel=medium -DSTREAM_ARRAY_SIZE=200000000 -DNTIMES=20
+
+$(BIN)/stream: tools/stream.c | $(BIN)
+	$(CC) $(STREAMFLAGS) -o $@ tools/stream.c
 
 clean:
 	rm -rf $(BIN)
