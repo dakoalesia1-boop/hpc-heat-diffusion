@@ -1,0 +1,94 @@
+=== job 42286 (gpu_measure) on haskell at 2026-12-04T14:43:02+01:00
+=== git commit: 6ca9e12
+=== partition: gpu  nodes: haskell  ntasks: 1  cpus_per_task: 2
+=== allowed cpus: 176,432
+=== gcc: gcc (GCC) 13.2.0
+=== 
+=== Currently Loaded Modules:
+===   1) GCCcore/13.2.0                    11) PMIx/4.2.6-GCCcore-13.2.0
+===   2) GCC/13.2.0                        12) UCC/1.2.0-GCCcore-13.2.0
+===   3) numactl/2.0.16-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+===   4) libxml2/2.11.5-GCCcore-13.2.0     14) OpenBLAS/0.3.24-GCC-13.2.0
+===   5) libpciaccess/0.17-GCCcore-13.2.0  15) FlexiBLAS/3.3.1-GCC-13.2.0
+===   6) hwloc/2.9.2-GCCcore-13.2.0        16) FFTW/3.3.10-GCC-13.2.0
+===   7) OpenSSL/1.1                       17) gompi/2023b
+===   8) libevent/2.1.12-GCCcore-13.2.0    18) FFTW.MPI/3.3.10-gompi-2023b
+===   9) UCX/1.15.0-GCCcore-13.2.0         19) ScaLAPACK/2.2.0-gompi-2023b-fb
+===  10) libfabric/1.19.0-GCCcore-13.2.0   20) foss/2023b
+=== 
+===  
+=== 
+NVIDIA RTX 6000 Ada Generation, 49140 MiB
+
+nvc 25.7-0 64-bit target on x86-64 Linux -tp znver5 
+NVIDIA Compilers and Tools
+Copyright (c) 2025, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+--- build (make -B acc):
+mkdir -p bin
+nvc -O3 -acc -gpu=cc89 -Minfo=accel -o bin/heat_acc src/heat_acc.c src/heat3d.c -lm
+src/heat_acc.c:
+main:
+     60, Generating copy(a[:n],b[:n]) [if not already present]
+acc_step:
+     22, Generating present(in[:n],out[:n])
+         Generating implicit firstprivate(nx,ny,nz,z)
+         Generating NVIDIA GPU code
+         29, #pragma acc loop gang, vector(128) collapse(3) /* blockIdx.x threadIdx.x */
+         30,   /* blockIdx.x threadIdx.x collapsed */
+         31,   /* blockIdx.x threadIdx.x collapsed */
+     31, Generating implicit firstprivate(sz,sy,alpha)
+src/heat3d.c:
+nvc -O3 -acc -gpu=cc89 -Minfo=accel -DACC_NAIVE -o bin/heat_acc_naive src/heat_acc.c src/heat3d.c -lm
+src/heat_acc.c:
+acc_step:
+     22, Generating copyin(in[:n]) [if not already present]
+         Generating copy(out[:n]) [if not already present]
+         Generating implicit firstprivate(nx,ny,nz,z)
+         Generating NVIDIA GPU code
+         29, #pragma acc loop gang, vector(128) collapse(3) /* blockIdx.x threadIdx.x */
+         30,   /* blockIdx.x threadIdx.x collapsed */
+         31,   /* blockIdx.x threadIdx.x collapsed */
+     31, Generating implicit firstprivate(sz,sy,alpha)
+src/heat3d.c:
+--- validation: 64^3, 200 steps (must PASS before any measurement)
+RESULT,serial,64,64,64,200,1,1,1,0,0.031897,0.031897,0.000000,4.0954787628e+05,4.9885221043e+01,1494.36
+RESULT,openacc-naive,64,64,64,200,1,1,1,1,0.079512,0.079512,0.000000,4.0954787628e+05,4.9885221043e+01,599.48
+RESULT,openacc,64,64,64,200,1,1,1,1,0.002706,0.002706,0.000000,4.0954787628e+05,4.9885221043e+01,17614.28
+PASS  cells=262144  max_abs_diff=2.132e-14  (tolerance 1.0e-10, max value 49.885)  results/validation/serial.raw vs results/validation/acc_naive.raw
+PASS  cells=262144  max_abs_diff=2.132e-14  (tolerance 1.0e-10, max value 49.885)  results/validation/serial.raw vs results/validation/acc.raw
+--- measurements: 100 steps, 3 repetitions, v1 (naive) and v2
+RESULT,openacc-naive,128,128,128,100,1,1,1,1,0.255218,0.255218,0.000000,3.2768000000e+06,9.9878539348e+01,783.79
+RESULT,openacc,128,128,128,100,1,1,1,1,0.007027,0.007027,0.000000,3.2768000000e+06,9.9878539348e+01,28468.03
+RESULT,openacc-naive,256,256,256,100,1,1,1,1,2.030807,2.030807,0.000000,2.6214400000e+07,9.9999999999e+01,806.92
+RESULT,openacc,256,256,256,100,1,1,1,1,0.060320,0.060320,0.000000,2.6214400000e+07,9.9999999999e+01,27167.08
+RESULT,openacc-naive,512,512,512,100,1,1,1,1,16.488222,16.488222,0.000000,2.0971520000e+08,1.0000000000e+02,804.52
+RESULT,openacc,512,512,512,100,1,1,1,1,0.462569,0.462569,0.000000,2.0971520000e+08,1.0000000000e+02,28677.01
+RESULT,openacc-naive,128,128,128,100,1,1,1,1,0.254492,0.254492,0.000000,3.2768000000e+06,9.9878539348e+01,786.03
+RESULT,openacc,128,128,128,100,1,1,1,1,0.006993,0.006993,0.000000,3.2768000000e+06,9.9878539348e+01,28604.97
+RESULT,openacc-naive,256,256,256,100,1,1,1,1,2.035778,2.035778,0.000000,2.6214400000e+07,9.9999999999e+01,804.95
+RESULT,openacc,256,256,256,100,1,1,1,1,0.060376,0.060376,0.000000,2.6214400000e+07,9.9999999999e+01,27141.53
+RESULT,openacc-naive,512,512,512,100,1,1,1,1,16.496284,16.496284,0.000000,2.0971520000e+08,1.0000000000e+02,804.13
+RESULT,openacc,512,512,512,100,1,1,1,1,0.462691,0.462691,0.000000,2.0971520000e+08,1.0000000000e+02,28669.43
+RESULT,openacc-naive,128,128,128,100,1,1,1,1,0.255744,0.255744,0.000000,3.2768000000e+06,9.9878539348e+01,782.18
+RESULT,openacc,128,128,128,100,1,1,1,1,0.007022,0.007022,0.000000,3.2768000000e+06,9.9878539348e+01,28488.12
+RESULT,openacc-naive,256,256,256,100,1,1,1,1,2.006253,2.006253,0.000000,2.6214400000e+07,9.9999999999e+01,816.80
+RESULT,openacc,256,256,256,100,1,1,1,1,0.060162,0.060162,0.000000,2.6214400000e+07,9.9999999999e+01,27238.37
+RESULT,openacc-naive,512,512,512,100,1,1,1,1,16.550433,16.550433,0.000000,2.0971520000e+08,1.0000000000e+02,801.50
+RESULT,openacc,512,512,512,100,1,1,1,1,0.463979,0.463979,0.000000,2.0971520000e+08,1.0000000000e+02,28589.87
+--- 256^3, 1000 steps, 3 repetitions (one-time copy of v2 amortised)
+RESULT,openacc-naive,256,256,256,1000,1,1,1,1,20.099884,20.099884,0.000000,2.6214400000e+07,9.3045910266e+01,815.28
+RESULT,openacc,256,256,256,1000,1,1,1,1,0.369626,0.369626,0.000000,2.6214400000e+07,9.3045910266e+01,44334.20
+RESULT,openacc-naive,256,256,256,1000,1,1,1,1,20.089634,20.089634,0.000000,2.6214400000e+07,9.3045910266e+01,815.70
+RESULT,openacc,256,256,256,1000,1,1,1,1,0.369450,0.369450,0.000000,2.6214400000e+07,9.3045910266e+01,44355.25
+RESULT,openacc-naive,256,256,256,1000,1,1,1,1,19.952453,19.952453,0.000000,2.6214400000e+07,9.3045910266e+01,821.31
+RESULT,openacc,256,256,256,1000,1,1,1,1,0.369428,0.369428,0.000000,2.6214400000e+07,9.3045910266e+01,44357.99
+--- nsys profiles at 256^3, 100 steps (written to results/profiling/, kept out of this log)
+total 1344
+-rw-rw-r-- 1 hpca36 Domain Users  784908 Dec  4 14:45 acc_256.nsys-rep
+-rw-r--r-- 1 hpca36 Domain Users 1257472 Dec  4 14:45 acc_256.sqlite
+-rw-r--r-- 1 hpca36 Domain Users   13014 Dec  4 14:45 acc_256_stats.txt
+-rw-rw-r-- 1 hpca36 Domain Users  803247 Dec  4 14:45 acc_naive_256.nsys-rep
+-rw-r--r-- 1 hpca36 Domain Users 1351680 Dec  4 14:45 acc_naive_256.sqlite
+-rw-r--r-- 1 hpca36 Domain Users   14244 Dec  4 14:45 acc_naive_256_stats.txt
+-rw-r--r-- 1 hpca36 Domain Users     941 Dec  1 13:29 gprof_serial_256.txt
+=== done
