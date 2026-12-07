@@ -13,6 +13,17 @@
 cd "$SLURM_SUBMIT_DIR"
 source slurm/env.sh
 
+# Stop before running anything if a program is missing (job 42339 reported MISMATCH only
+# because bin/heat_omp_blocked had not been built).
+missing=0
+for b in bin/heat_serial bin/heat_omp bin/heat_omp_blocked bin/heat_mpi bin/compare_fields; do
+  if [ ! -x "$b" ]; then echo "MISSING PROGRAM: $b"; missing=1; fi
+done
+if [ $missing -ne 0 ]; then
+  echo "run make first (source slurm/env.sh && make), then resubmit - nothing was validated"
+  exit 1
+fi
+
 N=64; STEPS=200; ALPHA=0.1
 OUT=results/validation; mkdir -p $OUT
 
