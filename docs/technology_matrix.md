@@ -8,7 +8,7 @@
 | Technology | Tested | Used in final application | Main observation | Evidence (jobs) |
 | --- | --- | --- | --- | --- |
 | Slurm (`sbatch`, one script per experiment) | Yes | Yes | Every result comes from a batch job with a logged commit. The QoS limit of 64 Slurm CPUs per user (32 physical cores with hyperthreads; confirmed by the instructor, 7 Dec) blocked whole-node jobs. | all logs; 41135 |
-| OpenMP | Yes | Yes | 4.66× at 16 threads (`spread`) on julia in November; 9.8× at 16 threads on fortran in a later job (0.141 s against serial 1.388 s). `spread` beats `close` up to 16 threads; no gain beyond 16. Final numbers from the same-job baseline after the freeze. | 32289, 32290, 42272, 42285 |
+| OpenMP | Yes | Yes | 4.66× at 16 threads (`spread`) on julia in November; 9.8× at 16 threads on fortran in a later job (0.141 s against serial 1.388 s). `spread` beats `close` up to 16 threads; no gain beyond 16. Final numbers from the same-job baseline after the freeze. Extended-step development experiment at 128³ and 1,000 steps achieved 26.31× speedup at 64 threads relative to its one-thread OpenMP baseline; only 2.07% execution-time reduction from 32 to 64 threads. | 32289, 32290, 42272, 42285, 41136 |
 | MPI, single node | Yes | Yes | 4.38× at 16 ranks; beyond that comm + wait (slowest rank) dominates (59% → 94% of the total time). Ranks are not pinned (`--bind-to none`). | 32291 |
 | MPI, multi-node | Yes | TODO Jose Miguel | TODO | TODO |
 | PETSc (DMDA) | Yes | TODO Alejandro | TODO | 41141 |
