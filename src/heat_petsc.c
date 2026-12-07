@@ -32,6 +32,19 @@ int main(int argc, char **argv) {
     PetscCall(DMSetFromOptions(da));
     PetscCall(DMSetUp(da));
 
+    /* Always print the DMDA process grid (fallback if -dm_view is silent). */
+    {
+        PetscInt dim, M, N, P, m, n, p, dof, s;
+        DMBoundaryType bx, by, bz;
+        DMDAStencilType st;
+        int r0 = 0;
+        MPI_Comm_rank(PETSC_COMM_WORLD, &r0);
+        PetscCall(DMDAGetInfo(da, &dim, &M, &N, &P, &m, &n, &p, &dof, &s, &bx, &by, &bz, &st));
+        if (r0 == 0)
+            printf("=== DMDA process grid: %d x %d x %d ranks over global %d x %d x %d\n",
+                   (int)m, (int)n, (int)p, (int)M, (int)N, (int)P);
+    }
+
     Vec u, unew, ul;
     PetscCall(DMCreateGlobalVector(da, &u));
     PetscCall(VecDuplicate(u, &unew));

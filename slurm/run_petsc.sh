@@ -34,14 +34,16 @@ if [ -z "$RANKS" ]; then
   RANKS="$RANKS $MAXP"
 fi
 
-# PETSc options MUST come before nx/ny/nz/... — otherwise heat_parse_args
-# reads them as alpha (job 42284: "got 0" and early exit).
-# Explicit ::ascii so PETSc does not consume the following "256" as a viewer name.
-echo "--- petsc N=$N ranks=4 dm_view"
-$MPIRUN -np 4 ./bin/heat_petsc -dm_view ::ascii $N $N $N $STEPS
+# Diagnostics via PETSC_OPTIONS only (never argv — job 42284 / heat_parse_args).
+# -options_left 0: unused PETSc options must not abort PetscFinalize.
+# Process grid also printed by heat_petsc via DMDAGetInfo on every run.
+echo "--- petsc N=$N ranks=4 dm_view (PETSC_OPTIONS)"
+PETSC_OPTIONS="-dm_view -options_left 0" \
+  $MPIRUN -x PETSC_OPTIONS -np 4 ./bin/heat_petsc $N $N $N $STEPS
 
-echo "--- petsc N=$N ranks=4 log_view"
-$MPIRUN -np 4 ./bin/heat_petsc -log_view :ascii $N $N $N $STEPS
+echo "--- petsc N=$N ranks=4 log_view (PETSC_OPTIONS)"
+PETSC_OPTIONS="-log_view -options_left 0" \
+  $MPIRUN -x PETSC_OPTIONS -np 4 ./bin/heat_petsc $N $N $N $STEPS
 
 for P in $RANKS; do
   for r in $(seq $REPS); do
