@@ -1,0 +1,100 @@
+=== job 43539 (baseline) on julia at 2026-12-07T16:45:13+01:00
+=== git commit: 1961347
+=== partition: cpu  nodes: julia  ntasks: 64  cpus_per_task: 1
+=== allowed cpus: 0-15,130-141,144-147,256-271,386-397,400-403
+=== other jobs on this node at start: hpca42:64 rsanchez:16 
+=== gcc: gcc (GCC) 13.2.0
+=== 
+=== Currently Loaded Modules:
+===   1) GCCcore/13.2.0                    11) PMIx/4.2.6-GCCcore-13.2.0
+===   2) GCC/13.2.0                        12) UCC/1.2.0-GCCcore-13.2.0
+===   3) numactl/2.0.16-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+===   4) libxml2/2.11.5-GCCcore-13.2.0     14) OpenBLAS/0.3.24-GCC-13.2.0
+===   5) libpciaccess/0.17-GCCcore-13.2.0  15) FlexiBLAS/3.3.1-GCC-13.2.0
+===   6) hwloc/2.9.2-GCCcore-13.2.0        16) FFTW/3.3.10-GCC-13.2.0
+===   7) OpenSSL/1.1                       17) gompi/2023b
+===   8) libevent/2.1.12-GCCcore-13.2.0    18) FFTW.MPI/3.3.10-gompi-2023b
+===   9) UCX/1.15.0-GCCcore-13.2.0         19) ScaLAPACK/2.2.0-gompi-2023b-fb
+===  10) libfabric/1.19.0-GCCcore-13.2.0   20) foss/2023b
+=== 
+===  
+=== 
+=== baseline: workers: 1 2 4 8 16 32 64  sizes: 64  main size: 64  steps: 100  reps: 1
+=== section stream  OMP_PLACES=cores OMP_PROC_BIND=spread
+--- stream threads=1
+Copy:           53065.4     0.061647     0.060303     0.078542
+Triad:          47195.8     0.117157     0.101704     0.133895
+Solution Validates: avg error less than 1.000000e-13 on all three arrays
+--- stream threads=2
+Copy:          102017.8     0.037595     0.031367     0.065985
+Triad:          84336.2     0.069307     0.056915     0.103700
+Solution Validates: avg error less than 1.000000e-13 on all three arrays
+--- stream threads=4
+Copy:          155211.7     0.023731     0.020617     0.046750
+Triad:         111249.8     0.046008     0.043146     0.059157
+Solution Validates: avg error less than 1.000000e-13 on all three arrays
+--- stream threads=8
+Copy:          167424.8     0.019315     0.019113     0.021639
+Triad:         115493.2     0.042511     0.041561     0.050003
+Solution Validates: avg error less than 1.000000e-13 on all three arrays
+--- stream threads=16
+Copy:          165195.1     0.019632     0.019371     0.023550
+Triad:         117047.6     0.041214     0.041009     0.042432
+Solution Validates: avg error less than 1.000000e-13 on all three arrays
+--- stream threads=32
+Copy:          162124.2     0.019794     0.019738     0.020116
+Triad:         117173.0     0.041332     0.040965     0.044437
+Solution Validates: avg error less than 1.000000e-13 on all three arrays
+--- stream threads=64
+Copy:          106178.2     0.030341     0.030138     0.033047
+Triad:         116380.5     0.041353     0.041244     0.041506
+Solution Validates: avg error less than 1.000000e-13 on all three arrays
+=== section serial  OMP_PROC_BIND=none
+--- serial N=64 steps=100 rep=1
+RESULT,serial,64,64,64,100,1,1,1,0,0.017989,0.017989,0.000000,4.0959996694e+05,7.9116383766e+01,1324.84
+=== section openmp  OMP_PLACES=cores OMP_PROC_BIND=close  N=64
+--- openmp N=64 threads=1 rep=1
+RESULT,openmp,64,64,64,100,1,1,1,0,0.018396,0.018396,0.000000,4.0959996694e+05,7.9116383766e+01,1295.55
+--- openmp N=64 threads=2 rep=1
+RESULT,openmp,64,64,64,100,1,1,2,0,0.009108,0.009108,0.000000,4.0959996694e+05,7.9116383766e+01,2616.62
+--- openmp N=64 threads=4 rep=1
+RESULT,openmp,64,64,64,100,1,1,4,0,0.004617,0.004617,0.000000,4.0959996694e+05,7.9116383766e+01,5162.42
+--- openmp N=64 threads=8 rep=1
+RESULT,openmp,64,64,64,100,1,1,8,0,0.002398,0.002398,0.000000,4.0959996694e+05,7.9116383766e+01,9936.57
+--- openmp N=64 threads=16 rep=1
+RESULT,openmp,64,64,64,100,1,1,16,0,0.002390,0.002390,0.000000,4.0959996694e+05,7.9116383766e+01,9973.01
+--- openmp N=64 threads=32 rep=1
+RESULT,openmp,64,64,64,100,1,1,32,0,0.002201,0.002201,0.000000,4.0959996694e+05,7.9116383766e+01,10827.22
+--- openmp N=64 threads=64 rep=1
+RESULT,openmp,64,64,64,100,1,1,64,0,0.002522,0.002522,0.000000,4.0959996694e+05,7.9116383766e+01,9450.18
+=== section openmp  OMP_PLACES=cores OMP_PROC_BIND=spread  N=64
+--- openmp N=64 threads=1 rep=1
+RESULT,openmp,64,64,64,100,1,1,1,0,0.019126,0.019126,0.000000,4.0959996694e+05,7.9116383766e+01,1246.12
+--- openmp N=64 threads=2 rep=1
+RESULT,openmp,64,64,64,100,1,1,2,0,0.009834,0.009834,0.000000,4.0959996694e+05,7.9116383766e+01,2423.56
+--- openmp N=64 threads=4 rep=1
+RESULT,openmp,64,64,64,100,1,1,4,0,0.005769,0.005769,0.000000,4.0959996694e+05,7.9116383766e+01,4131.06
+--- openmp N=64 threads=8 rep=1
+RESULT,openmp,64,64,64,100,1,1,8,0,0.003302,0.003302,0.000000,4.0959996694e+05,7.9116383766e+01,7216.63
+--- openmp N=64 threads=16 rep=1
+RESULT,openmp,64,64,64,100,1,1,16,0,0.002297,0.002297,0.000000,4.0959996694e+05,7.9116383766e+01,10376.55
+--- openmp N=64 threads=32 rep=1
+RESULT,openmp,64,64,64,100,1,1,32,0,0.002270,0.002270,0.000000,4.0959996694e+05,7.9116383766e+01,10498.63
+--- openmp N=64 threads=64 rep=1
+RESULT,openmp,64,64,64,100,1,1,64,0,0.002632,0.002632,0.000000,4.0959996694e+05,7.9116383766e+01,9054.01
+=== section mpi  OMP_PROC_BIND=none  MPIRUN=mpirun --mca plm ^slurm --bind-to none --mca pml ob1 --mca btl self,vader,tcp
+--- mpi N=64 ranks=1 rep=1
+RESULT,mpi,64,64,64,100,1,1,1,0,0.018503,0.018494,0.000008,4.0959996694e+05,7.9116383766e+01,1288.07
+--- mpi N=64 ranks=2 rep=1
+RESULT,mpi,64,64,64,100,1,2,1,0,0.011039,0.009793,0.001507,4.0959996694e+05,7.9116383766e+01,2158.94
+--- mpi N=64 ranks=4 rep=1
+RESULT,mpi,64,64,64,100,1,4,1,0,0.009589,0.008120,0.004176,4.0959996694e+05,7.9116383766e+01,2485.45
+--- mpi N=64 ranks=8 rep=1
+RESULT,mpi,64,64,64,100,1,8,1,0,0.007335,0.005308,0.005187,4.0959996694e+05,7.9116383766e+01,3249.33
+--- mpi N=64 ranks=16 rep=1
+RESULT,mpi,64,64,64,100,1,16,1,0,0.004361,0.002656,0.003407,4.0959996694e+05,7.9116383766e+01,5465.06
+--- mpi N=64 ranks=32 rep=1
+RESULT,mpi,64,64,64,100,1,32,1,0,0.006797,0.003429,0.006219,4.0959996694e+05,7.9116383766e+01,3506.36
+--- mpi N=64 ranks=64 rep=1
+RESULT,mpi,64,64,64,100,1,64,1,0,0.107112,0.001131,0.106615,4.0959996694e+05,7.9116383766e+01,222.50
+=== baseline done
