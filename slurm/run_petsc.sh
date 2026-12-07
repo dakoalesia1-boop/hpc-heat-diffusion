@@ -34,13 +34,16 @@ if [ -z "$RANKS" ]; then
   RANKS="$RANKS $MAXP"
 fi
 
-# Diagnostics via PETSC_OPTIONS (not argv): heat_parse_args would otherwise
-# treat -dm_view/-log_view as nx or alpha (job 42284). -x forwards the env to ranks.
+# Diagnostics via PETSC_OPTIONS only (never argv — job 42284 / heat_parse_args).
+# -options_left 0: unused PETSc options must not abort PetscFinalize.
+# Process grid also printed by heat_petsc via DMDAGetInfo on every run.
 echo "--- petsc N=$N ranks=4 dm_view (PETSC_OPTIONS)"
-PETSC_OPTIONS="-dm_view" $MPIRUN -x PETSC_OPTIONS -np 4 ./bin/heat_petsc $N $N $N $STEPS
+PETSC_OPTIONS="-dm_view -options_left 0" \
+  $MPIRUN -x PETSC_OPTIONS -np 4 ./bin/heat_petsc $N $N $N $STEPS
 
 echo "--- petsc N=$N ranks=4 log_view (PETSC_OPTIONS)"
-PETSC_OPTIONS="-log_view" $MPIRUN -x PETSC_OPTIONS -np 4 ./bin/heat_petsc $N $N $N $STEPS
+PETSC_OPTIONS="-log_view -options_left 0" \
+  $MPIRUN -x PETSC_OPTIONS -np 4 ./bin/heat_petsc $N $N $N $STEPS
 
 for P in $RANKS; do
   for r in $(seq $REPS); do
