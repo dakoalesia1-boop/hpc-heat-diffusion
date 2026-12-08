@@ -42,11 +42,12 @@ run weak-1node 1 16 $((PLANES * 16))
 run weak-2node 2 16 $((PLANES * 16))
 run weak-2node 2 32 $((PLANES * 32))
 
-# Network-setting test: the same 1-node 16-rank cases with the MPI transport settings that
-# $MPIRUN passes on its command line (ob1 + TCP/shared memory instead of Open MPI's default UCX).
+# Transport-setting test: the same 1-node 16-rank cases with the MPI settings that $MPIRUN passes
+# on its command line (pml ob1, btl self,vader,tcp) instead of Open MPI's default (UCX). On ONE node
+# the ranks talk through shared memory (vader), so this does NOT test the network.
 (
   export OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader,tcp
-  echo "--- network settings: $(env | grep '^OMPI_MCA_' | tr '\n' ' ')"
+  echo "--- MPI transport settings: $(env | grep '^OMPI_MCA_' | tr '\n' ' ')"
   run strong-1node-ob1 1 16 $N
   run weak-1node-ob1   1 16 $((PLANES * 16))
 )
