@@ -1,0 +1,198 @@
+=== job 43989 (compare_blocked) on fortran at 2026-12-09T00:24:14+01:00
+=== git commit: 09d1def
+=== partition: cpu  nodes: fortran  ntasks: 1  cpus_per_task: 64
+=== allowed cpus: 34-65,290-321
+=== other jobs on this node at start: hpca05:64 hpca02:34 hpca35:18 rsanchez:16 rsanchez:16 
+=== gcc: gcc (GCC) 13.2.0
+=== 
+=== Currently Loaded Modules:
+===   1) GCCcore/13.2.0                    11) PMIx/4.2.6-GCCcore-13.2.0
+===   2) GCC/13.2.0                        12) UCC/1.2.0-GCCcore-13.2.0
+===   3) numactl/2.0.16-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+===   4) libxml2/2.11.5-GCCcore-13.2.0     14) OpenBLAS/0.3.24-GCC-13.2.0
+===   5) libpciaccess/0.17-GCCcore-13.2.0  15) FlexiBLAS/3.3.1-GCC-13.2.0
+===   6) hwloc/2.9.2-GCCcore-13.2.0        16) FFTW/3.3.10-GCC-13.2.0
+===   7) OpenSSL/1.1                       17) gompi/2023b
+===   8) libevent/2.1.12-GCCcore-13.2.0    18) FFTW.MPI/3.3.10-gompi-2023b
+===   9) UCX/1.15.0-GCCcore-13.2.0         19) ScaLAPACK/2.2.0-gompi-2023b-fb
+===  10) libfabric/1.19.0-GCCcore-13.2.0   20) foss/2023b
+=== 
+===  
+=== 
+make: Nothing to be done for 'all'.
+gcc -O3 -fopenmp -mcmodel=medium -DSTREAM_ARRAY_SIZE=200000000 -DNTIMES=20 -o bin/stream tools/stream.c
+make: Nothing to be done for 'omp'.
+--- stream threads=1
+Copy:           48157.3     0.075341     0.066449     0.091905
+Triad:          44935.0     0.124877     0.106821     0.141117
+--- stream threads=2
+Copy:           92640.6     0.038557     0.034542     0.060175
+Triad:          84760.9     0.068591     0.056630     0.092686
+--- stream threads=4
+Copy:          157333.1     0.021781     0.020339     0.029836
+Triad:         130540.8     0.044288     0.036770     0.067440
+--- stream threads=8
+Copy:          179685.3     0.019449     0.017809     0.029553
+Triad:         132596.5     0.039316     0.036200     0.047299
+--- stream threads=16
+Copy:          184939.1     0.017876     0.017303     0.018654
+Triad:         143219.6     0.034646     0.033515     0.037348
+--- stream threads=32
+Copy:          185099.8     0.018117     0.017288     0.019694
+Triad:         142908.5     0.034269     0.033588     0.034974
+--- stream threads=64
+Copy:          142519.5     0.022731     0.022453     0.023110
+Triad:         143194.1     0.034164     0.033521     0.034675
+--- serial N=256 rep=1
+RESULT,serial,256,256,256,100,1,1,1,0,1.714337,1.714337,0.000000,2.6214400000e+07,9.9999999999e+01,955.88
+--- serial N=256 rep=2
+RESULT,serial,256,256,256,100,1,1,1,0,1.533501,1.533501,0.000000,2.6214400000e+07,9.9999999999e+01,1068.60
+--- serial N=256 rep=3
+RESULT,serial,256,256,256,100,1,1,1,0,1.658307,1.658307,0.000000,2.6214400000e+07,9.9999999999e+01,988.18
+--- openmp N=256 threads=1 rep=1
+RESULT,openmp,256,256,256,100,1,1,1,0,1.557694,1.557694,0.000000,2.6214400000e+07,9.9999999999e+01,1052.01
+--- openmp-native N=256 threads=1 rep=1
+RESULT,openmp-native,256,256,256,100,1,1,1,0,1.340907,1.340907,0.000000,2.6214400000e+07,9.9999999999e+01,1222.09
+--- openmp-blocked N=256 BY=4 threads=1 rep=1
+openmp-blocked: BY=4, 64 y-blocks, 1 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,1,0,1.781804,1.781804,0.000000,2.6214400000e+07,9.9999999999e+01,919.69
+--- openmp N=256 threads=1 rep=2
+RESULT,openmp,256,256,256,100,1,1,1,0,1.666705,1.666705,0.000000,2.6214400000e+07,9.9999999999e+01,983.20
+--- openmp-native N=256 threads=1 rep=2
+RESULT,openmp-native,256,256,256,100,1,1,1,0,1.358508,1.358508,0.000000,2.6214400000e+07,9.9999999999e+01,1206.25
+--- openmp-blocked N=256 BY=4 threads=1 rep=2
+openmp-blocked: BY=4, 64 y-blocks, 1 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,1,0,1.740516,1.740516,0.000000,2.6214400000e+07,9.9999999999e+01,941.51
+--- openmp N=256 threads=1 rep=3
+RESULT,openmp,256,256,256,100,1,1,1,0,1.614536,1.614536,0.000000,2.6214400000e+07,9.9999999999e+01,1014.97
+--- openmp-native N=256 threads=1 rep=3
+RESULT,openmp-native,256,256,256,100,1,1,1,0,1.350990,1.350990,0.000000,2.6214400000e+07,9.9999999999e+01,1212.97
+--- openmp-blocked N=256 BY=4 threads=1 rep=3
+openmp-blocked: BY=4, 64 y-blocks, 1 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,1,0,1.705803,1.705803,0.000000,2.6214400000e+07,9.9999999999e+01,960.67
+--- openmp N=256 threads=2 rep=1
+RESULT,openmp,256,256,256,100,1,1,2,0,0.788828,0.788828,0.000000,2.6214400000e+07,9.9999999999e+01,2077.39
+--- openmp-native N=256 threads=2 rep=1
+RESULT,openmp-native,256,256,256,100,1,1,2,0,0.701517,0.701517,0.000000,2.6214400000e+07,9.9999999999e+01,2335.95
+--- openmp-blocked N=256 BY=4 threads=2 rep=1
+openmp-blocked: BY=4, 64 y-blocks, 2 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,2,0,0.899254,0.899254,0.000000,2.6214400000e+07,9.9999999999e+01,1822.29
+--- openmp N=256 threads=2 rep=2
+RESULT,openmp,256,256,256,100,1,1,2,0,0.867355,0.867355,0.000000,2.6214400000e+07,9.9999999999e+01,1889.32
+--- openmp-native N=256 threads=2 rep=2
+RESULT,openmp-native,256,256,256,100,1,1,2,0,0.688416,0.688416,0.000000,2.6214400000e+07,9.9999999999e+01,2380.40
+--- openmp-blocked N=256 BY=4 threads=2 rep=2
+openmp-blocked: BY=4, 64 y-blocks, 2 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,2,0,0.898134,0.898134,0.000000,2.6214400000e+07,9.9999999999e+01,1824.57
+--- openmp N=256 threads=2 rep=3
+RESULT,openmp,256,256,256,100,1,1,2,0,0.873081,0.873081,0.000000,2.6214400000e+07,9.9999999999e+01,1876.92
+--- openmp-native N=256 threads=2 rep=3
+RESULT,openmp-native,256,256,256,100,1,1,2,0,0.691775,0.691775,0.000000,2.6214400000e+07,9.9999999999e+01,2368.84
+--- openmp-blocked N=256 BY=4 threads=2 rep=3
+openmp-blocked: BY=4, 64 y-blocks, 2 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,2,0,0.885711,0.885711,0.000000,2.6214400000e+07,9.9999999999e+01,1850.16
+--- openmp N=256 threads=4 rep=1
+RESULT,openmp,256,256,256,100,1,1,4,0,0.450879,0.450879,0.000000,2.6214400000e+07,9.9999999999e+01,3634.47
+--- openmp-native N=256 threads=4 rep=1
+RESULT,openmp-native,256,256,256,100,1,1,4,0,0.352625,0.352625,0.000000,2.6214400000e+07,9.9999999999e+01,4647.16
+--- openmp-blocked N=256 BY=4 threads=4 rep=1
+openmp-blocked: BY=4, 64 y-blocks, 4 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,4,0,0.490674,0.490674,0.000000,2.6214400000e+07,9.9999999999e+01,3339.71
+--- openmp N=256 threads=4 rep=2
+RESULT,openmp,256,256,256,100,1,1,4,0,0.457867,0.457867,0.000000,2.6214400000e+07,9.9999999999e+01,3579.00
+--- openmp-native N=256 threads=4 rep=2
+RESULT,openmp-native,256,256,256,100,1,1,4,0,0.362283,0.362283,0.000000,2.6214400000e+07,9.9999999999e+01,4523.27
+--- openmp-blocked N=256 BY=4 threads=4 rep=2
+openmp-blocked: BY=4, 64 y-blocks, 4 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,4,0,0.508348,0.508348,0.000000,2.6214400000e+07,9.9999999999e+01,3223.59
+--- openmp N=256 threads=4 rep=3
+RESULT,openmp,256,256,256,100,1,1,4,0,0.462838,0.462838,0.000000,2.6214400000e+07,9.9999999999e+01,3540.56
+--- openmp-native N=256 threads=4 rep=3
+RESULT,openmp-native,256,256,256,100,1,1,4,0,0.355983,0.355983,0.000000,2.6214400000e+07,9.9999999999e+01,4603.33
+--- openmp-blocked N=256 BY=4 threads=4 rep=3
+openmp-blocked: BY=4, 64 y-blocks, 4 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,4,0,0.496055,0.496055,0.000000,2.6214400000e+07,9.9999999999e+01,3303.48
+--- openmp N=256 threads=8 rep=1
+RESULT,openmp,256,256,256,100,1,1,8,0,0.273258,0.273258,0.000000,2.6214400000e+07,9.9999999999e+01,5996.92
+--- openmp-native N=256 threads=8 rep=1
+RESULT,openmp-native,256,256,256,100,1,1,8,0,0.216660,0.216660,0.000000,2.6214400000e+07,9.9999999999e+01,7563.48
+--- openmp-blocked N=256 BY=4 threads=8 rep=1
+openmp-blocked: BY=4, 64 y-blocks, 8 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,8,0,0.279521,0.279521,0.000000,2.6214400000e+07,9.9999999999e+01,5862.56
+--- openmp N=256 threads=8 rep=2
+RESULT,openmp,256,256,256,100,1,1,8,0,0.268072,0.268072,0.000000,2.6214400000e+07,9.9999999999e+01,6112.94
+--- openmp-native N=256 threads=8 rep=2
+RESULT,openmp-native,256,256,256,100,1,1,8,0,0.215339,0.215339,0.000000,2.6214400000e+07,9.9999999999e+01,7609.88
+--- openmp-blocked N=256 BY=4 threads=8 rep=2
+openmp-blocked: BY=4, 64 y-blocks, 8 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,8,0,0.298141,0.298141,0.000000,2.6214400000e+07,9.9999999999e+01,5496.41
+--- openmp N=256 threads=8 rep=3
+RESULT,openmp,256,256,256,100,1,1,8,0,0.268042,0.268042,0.000000,2.6214400000e+07,9.9999999999e+01,6113.61
+--- openmp-native N=256 threads=8 rep=3
+RESULT,openmp-native,256,256,256,100,1,1,8,0,0.232339,0.232339,0.000000,2.6214400000e+07,9.9999999999e+01,7053.08
+--- openmp-blocked N=256 BY=4 threads=8 rep=3
+openmp-blocked: BY=4, 64 y-blocks, 8 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,8,0,0.307945,0.307945,0.000000,2.6214400000e+07,9.9999999999e+01,5321.42
+--- openmp N=256 threads=16 rep=1
+RESULT,openmp,256,256,256,100,1,1,16,0,0.200345,0.200345,0.000000,2.6214400000e+07,9.9999999999e+01,8179.40
+--- openmp-native N=256 threads=16 rep=1
+RESULT,openmp-native,256,256,256,100,1,1,16,0,0.192225,0.192225,0.000000,2.6214400000e+07,9.9999999999e+01,8524.92
+--- openmp-blocked N=256 BY=4 threads=16 rep=1
+openmp-blocked: BY=4, 64 y-blocks, 16 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,16,0,0.181228,0.181228,0.000000,2.6214400000e+07,9.9999999999e+01,9042.22
+--- openmp N=256 threads=16 rep=2
+RESULT,openmp,256,256,256,100,1,1,16,0,0.203032,0.203032,0.000000,2.6214400000e+07,9.9999999999e+01,8071.19
+--- openmp-native N=256 threads=16 rep=2
+RESULT,openmp-native,256,256,256,100,1,1,16,0,0.196988,0.196988,0.000000,2.6214400000e+07,9.9999999999e+01,8318.81
+--- openmp-blocked N=256 BY=4 threads=16 rep=2
+openmp-blocked: BY=4, 64 y-blocks, 16 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,16,0,0.183784,0.183784,0.000000,2.6214400000e+07,9.9999999999e+01,8916.47
+--- openmp N=256 threads=16 rep=3
+RESULT,openmp,256,256,256,100,1,1,16,0,0.217455,0.217455,0.000000,2.6214400000e+07,9.9999999999e+01,7535.83
+--- openmp-native N=256 threads=16 rep=3
+RESULT,openmp-native,256,256,256,100,1,1,16,0,0.195708,0.195708,0.000000,2.6214400000e+07,9.9999999999e+01,8373.23
+--- openmp-blocked N=256 BY=4 threads=16 rep=3
+openmp-blocked: BY=4, 64 y-blocks, 16 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,16,0,0.183887,0.183887,0.000000,2.6214400000e+07,9.9999999999e+01,8911.48
+--- openmp N=256 threads=32 rep=1
+RESULT,openmp,256,256,256,100,1,1,32,0,0.202440,0.202440,0.000000,2.6214400000e+07,9.9999999999e+01,8094.79
+--- openmp-native N=256 threads=32 rep=1
+RESULT,openmp-native,256,256,256,100,1,1,32,0,0.196309,0.196309,0.000000,2.6214400000e+07,9.9999999999e+01,8347.57
+--- openmp-blocked N=256 BY=4 threads=32 rep=1
+openmp-blocked: BY=4, 64 y-blocks, 32 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,32,0,0.144819,0.144819,0.000000,2.6214400000e+07,9.9999999999e+01,11315.52
+--- openmp N=256 threads=32 rep=2
+RESULT,openmp,256,256,256,100,1,1,32,0,0.201610,0.201610,0.000000,2.6214400000e+07,9.9999999999e+01,8128.12
+--- openmp-native N=256 threads=32 rep=2
+RESULT,openmp-native,256,256,256,100,1,1,32,0,0.193652,0.193652,0.000000,2.6214400000e+07,9.9999999999e+01,8462.12
+--- openmp-blocked N=256 BY=4 threads=32 rep=2
+openmp-blocked: BY=4, 64 y-blocks, 32 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,32,0,0.145950,0.145950,0.000000,2.6214400000e+07,9.9999999999e+01,11227.87
+--- openmp N=256 threads=32 rep=3
+RESULT,openmp,256,256,256,100,1,1,32,0,0.201910,0.201910,0.000000,2.6214400000e+07,9.9999999999e+01,8116.02
+--- openmp-native N=256 threads=32 rep=3
+RESULT,openmp-native,256,256,256,100,1,1,32,0,0.199578,0.199578,0.000000,2.6214400000e+07,9.9999999999e+01,8210.87
+--- openmp-blocked N=256 BY=4 threads=32 rep=3
+openmp-blocked: BY=4, 64 y-blocks, 32 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,32,0,0.144280,0.144280,0.000000,2.6214400000e+07,9.9999999999e+01,11357.79
+--- openmp N=256 threads=64 rep=1
+RESULT,openmp,256,256,256,100,1,1,64,0,0.228589,0.228589,0.000000,2.6214400000e+07,9.9999999999e+01,7168.80
+--- openmp-native N=256 threads=64 rep=1
+RESULT,openmp-native,256,256,256,100,1,1,64,0,0.232902,0.232902,0.000000,2.6214400000e+07,9.9999999999e+01,7036.04
+--- openmp-blocked N=256 BY=4 threads=64 rep=1
+openmp-blocked: BY=4, 64 y-blocks, 64 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,64,0,0.127944,0.127944,0.000000,2.6214400000e+07,9.9999999999e+01,12808.03
+--- openmp N=256 threads=64 rep=2
+RESULT,openmp,256,256,256,100,1,1,64,0,0.223941,0.223941,0.000000,2.6214400000e+07,9.9999999999e+01,7317.59
+--- openmp-native N=256 threads=64 rep=2
+RESULT,openmp-native,256,256,256,100,1,1,64,0,0.225513,0.225513,0.000000,2.6214400000e+07,9.9999999999e+01,7266.56
+--- openmp-blocked N=256 BY=4 threads=64 rep=2
+openmp-blocked: BY=4, 64 y-blocks, 64 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,64,0,0.124988,0.124988,0.000000,2.6214400000e+07,9.9999999999e+01,13110.94
+--- openmp N=256 threads=64 rep=3
+RESULT,openmp,256,256,256,100,1,1,64,0,0.221968,0.221968,0.000000,2.6214400000e+07,9.9999999999e+01,7382.62
+--- openmp-native N=256 threads=64 rep=3
+RESULT,openmp-native,256,256,256,100,1,1,64,0,0.226370,0.226370,0.000000,2.6214400000e+07,9.9999999999e+01,7239.06
+--- openmp-blocked N=256 BY=4 threads=64 rep=3
+openmp-blocked: BY=4, 64 y-blocks, 64 threads
+RESULT,openmp-blocked,256,256,256,100,1,1,64,0,0.124829,0.124829,0.000000,2.6214400000e+07,9.9999999999e+01,13127.64
