@@ -18,7 +18,7 @@ source slurm/env.sh
 N=${N:-256}
 STEPS=${STEPS:-100}
 EXE=${EXE:-./bin/heat_omp}
-EXE=${EXE:-./bin/heat_omp}
+echo "=== binary: $EXE"
 REPS=${REPS:-3}
 MAXT=${SLURM_CPUS_PER_TASK:-4}
 export OMP_PLACES=${PLACES:-cores}
