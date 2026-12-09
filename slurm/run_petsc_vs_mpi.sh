@@ -1,5 +1,7 @@
 #!/bin/bash
 # Z2: fair PETSc vs hand-written MPI — both take turns in ONE job on the same CPUs.
+# Z3: the serial reference runs first in the same job, so every speedup uses a time
+#     measured on the same node, CPUs and moment as the MPI and PETSc runs.
 # Full run:  sbatch slurm/run_petsc_vs_mpi.sh
 # Test:      N=64 REPS=1 sbatch slurm/run_petsc_vs_mpi.sh
 #SBATCH --job-name=petsc_vs_mpi
@@ -28,6 +30,12 @@ RANKS=${RANKS:-"1 2 4 8 16 32 64"}
 echo "=== which mpirun: $(which mpirun)"
 echo "=== MPIRUN=$MPIRUN"
 ldd bin/heat_petsc | grep -Ei 'mpi|petsc' || true
+
+# Serial reference (Z3), same job
+for r in $(seq $REPS); do
+  echo "--- serial N=$N rep=$r"
+  ./bin/heat_serial $N $N $N $STEPS
+done
 
 for P in $RANKS; do
   for r in $(seq $REPS); do
