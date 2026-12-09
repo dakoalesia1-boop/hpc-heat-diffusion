@@ -480,8 +480,7 @@ share the serial reference output path.
 | Controlled baseline | `sbatch -w julia slurm/run_baseline_job.sh` | STREAM, serial, OpenMP and MPI in one allocation |
 | Controlled PETSc versus MPI | `sbatch slurm/run_petsc_vs_mpi.sh` | 256^3, 1–64 ranks, alternating implementations |
 | PETSc diagnostics | `sbatch slurm/test_petsc_diag.sh` | 64^3, four MPI ranks |
-| Multi-node MPI strong scaling | `sbatch slurm/run_mpi_multinode.sh` | 256^3, 2 nodes, 2–32 ranks |
-| Multi-node MPI weak scaling | `PLANES=32 RANKS="16 32" sbatch slurm/run_mpi_multinode.sh` | 256 x 256 x (32 * ranks), 2 nodes |
+| Controlled multi-node MPI | `sbatch -w julia,fortran slurm/run_j3fix.sh` | Strong and weak scaling within one two-node job, five repetitions |
 | Multi-node availability | `sbatch slurm/check_multinode.sh` | Two-node check |
 | GPU availability | `sbatch slurm/check_gpu.sh` | GPU and compiler check |
 | NVIDIA compiler verification | `sbatch slurm/check_nvhpc.sh` | GPU and NVIDIA HPC SDK verification |
@@ -491,11 +490,11 @@ share the serial reference output path.
 
 The native build and cache-blocked OpenMP implementations are integrated into the main branch (PR #19).
 
-The multi-node MPI strong- and weak-scaling implementations and development evidence have been merged through PR #9 and PR #14.
+The initial multi-node experiments were merged through PR #9 and PR #14. The revised controlled comparison was merged through PR #23 and supersedes the earlier multi-node performance comparison.
 
 The OpenACC implementation, validation script and performance measurement script have been merged. Updated development validation, measurements and profiling completed in job 42286 (PR #24). Frozen-revision measurements remain pending.
 
-The default benchmark configuration uses 100 time steps and three repetitions.
+The standard benchmark configuration uses 100 time steps and three repetitions. The controlled multi-node J3-fix experiment uses five repetitions per configuration.
 
 ### Default benchmark resource requests
 
@@ -509,7 +508,7 @@ The default benchmark configuration uses 100 time steps and three repetitions.
 | Controlled PETSc versus MPI | 1 | 64 | 1 | 8G | 90 min |
 | PETSc diagnostics | 1 | 4 | 1 | 2G | 10 min |
 | Native OpenMP build | 1 | 1 | 4 | 2G | 5 min |
-| Multi-node MPI | 2 | 32 | 1 | 8G | 30 min |
+| Controlled multi-node MPI (J3-fix) | 2 | 32 | 1 | 8G | 30 min |
 | Cache-blocked OpenMP | 1 | 1 | 16 | 4G | 30 min |
 | NVIDIA compiler verification | 1 | 1 | 2 | 4G | 5 min |
 | OpenACC build and validation | 1 | 1 | 2 | 4G | 10 min |
@@ -582,14 +581,14 @@ Subsequent multi-node experiments demonstrated that direct execution through `sr
 | --- | --- | --- |
 | `N` | 256 | Grid dimension for parallel scaling |
 | `STEPS` | 100 | Number of time steps |
-| `REPS` | 3 | Repetitions per configuration |
+| `REPS` | 3 (5 for J3-fix) | Repetitions per configuration |
 | `SIZES` | 128 256 512 | Serial benchmark grid dimensions |
 | `RANKS` | Automatic powers of two up to the allocated task count, including the maximum | MPI and PETSc rank configurations |
 | `PLACES` | cores | Sets `OMP_PLACES` |
 | `BIND` | close | Sets `OMP_PROC_BIND` |
 | `EXE` | `./bin/heat_omp` | Selects the standard, native or alternative OpenMP executable |
-| `RANKS` (multi-node) | 2 4 8 16 32 | MPI rank configurations for the multi-node script |
-| `PLANES` | Unset | Enables weak scaling when set; Z dimension equals PLANES multiplied by total MPI ranks |
+| `RANKS` (historical multi-node script) | 2 4 8 16 32 | Historical rank configurations; J3-fix defines its cases internally |
+| `PLANES` | 32 for J3-fix | Z planes per MPI rank in weak scaling; unset by default in the historical script |
 | `BY` | 16 | Number of Y rows per cache block in the blocked OpenMP implementation |
 | `PLOT_STEPS` | 100 | Time-step filter used when generating performance plots |
 
@@ -885,128 +884,128 @@ Supporting evidence:
 
 ### Multi-node MPI experiments
 
-Multi-node MPI experiments use `slurm/run_mpi_multinode.sh` with the Slurm `srun` launcher.
+The recommended reproduction procedure is
+`slurm/run_j3fix.sh`, merged through PR #23.
 
-The existing single-node MPI script uses `mpirun`, whereas the multi-node script uses Slurm's PMIx integration.
+The revised experiment executes single-node and two-node
+cases as sequential Slurm steps within one two-node allocation,
+reducing differences associated with separate batch jobs.
 
-The multi-node launcher is constructed as:
+The historical `slurm/run_mpi_multinode.sh` script and its
+logs remain available for provenance but are not the
+recommended final comparison.
+
+#### Build and submit
+
+From the repository root:
 
 ```bash
-srun -n "$P" --ntasks-per-node="$PPN" --cpu-bind=none
+source slurm/env.sh
+make
+sbatch -w julia,fortran slurm/run_j3fix.sh
 ```
-
-Here, `P` is the total number of MPI ranks and `PPN` is the number of ranks per node.
-
-Ranks are distributed evenly across the allocated nodes. Rank configurations that are not divisible by the number of nodes are skipped.
 
 #### Default resource configuration
 
 | Resource | Configuration |
 | --- | --- |
 | Partition | cpu |
+| Compute nodes | julia and fortran |
 | Nodes | 2 |
 | Tasks per node | 16 |
+| Total allocated Slurm CPUs | 32 |
 | CPUs per task | 1 |
 | Memory per node | 8G |
 | Time limit | 30 minutes |
-| Grid size | 256^3 |
-| Time steps | 100 |
-| Repetitions | 3 |
-| Default ranks | 2, 4, 8, 16, 32 |
+| N | 256 |
+| STEPS | 100 |
+| REPS | 5 |
+| PLANES | 32 |
 
-#### Two-node strong scaling
+Five repetitions are used because shared-node timing
+variability was observed during development (job 42544).
 
-```bash
-N=256 sbatch slurm/run_mpi_multinode.sh
-```
+#### Strong and weak scaling configurations
 
-```bash
-N=512 sbatch slurm/run_mpi_multinode.sh
-```
+The strong-scaling workload remains fixed at N x N x N.
+For weak scaling, the Z dimension is PLANES multiplied by
+the number of MPI ranks.
 
-#### Single-node baseline using the same launcher
+| Nodes used | MPI ranks | Strong-scaling grid | Weak-scaling grid |
+| --- | ---: | --- | --- |
+| 1 | 1 | 256 x 256 x 256 | 256 x 256 x 32 |
+| 1 | 16 | 256 x 256 x 256 | 256 x 256 x 512 |
+| 2 | 16 | 256 x 256 x 256 | 256 x 256 x 512 |
+| 2 | 32 | 256 x 256 x 256 | 256 x 256 x 1024 |
 
-```bash
-N=256 RANKS="2 4 8 16" sbatch --nodes=1 slurm/run_mpi_multinode.sh
-```
+The script also repeats both single-node 16-rank cases
+using the ob1/vader MPI settings.
 
-Using the same launcher for single-node and multi-node measurements helps separate the effects of distributed execution from launcher-related performance differences.
+All configurations use the Slurm srun launcher with ranks
+distributed evenly across the participating nodes and
+CPU binding disabled.
 
-#### Three-node scaling
+The 16-rank comparison in job 42570 uses the same number
+of physical cores within the same job. The recorded CPU
+affinities are consistent with eight physical cores and
+their SMT siblings, distributed differently between the
+one-node and two-node cases.
 
-```bash
-N=256 RANKS="3 6 12 24 48" sbatch --nodes=3 slurm/run_mpi_multinode.sh
-```
+This does not mean that identical physical CPUs are used,
+or that competing workloads remain constant throughout
+the experiment.
 
-All submissions must respect the account's CPU allocation limit.
+#### MPI transport settings and timing interpretation
 
-#### Weak scaling
-
-The `PLANES` environment variable enables weak scaling by increasing the Z dimension proportionally to the number of MPI ranks.
-
-When `PLANES` is unset, the workload remains a fixed cubic grid of N x N x N cells.
-
-When `PLANES` is set, the workload becomes:
-
-- X dimension: N.
-- Y dimension: N.
-- Z dimension: PLANES multiplied by the number of MPI ranks.
-
-The development weak-scaling experiments used N=256, PLANES=32, 100 time steps and three repetitions per configuration.
-
-Single-node weak scaling, corresponding to job 42005:
+The additional single-node comparison uses:
 
 ```bash
-N=256 PLANES=32 STEPS=100 REPS=3 RANKS="1 2 4 8 16" sbatch --nodes=1 --nodelist=julia slurm/run_mpi_multinode.sh
+OMPI_MCA_pml=ob1
+OMPI_MCA_btl=self,vader,tcp
 ```
 
-Two-node weak scaling, corresponding to job 42006:
+These are the corresponding transport settings from
+the MPIRUN configuration. On one node, vader provides
+shared-memory communication; this is not a test of the
+inter-node TCP network.
 
-```bash
-N=256 PLANES=32 STEPS=100 REPS=3 RANKS="16 32" sbatch --nodes=2 --nodelist=fortran,julia slurm/run_mpi_multinode.sh
-```
+The reported communication metric is
+**comm + wait (slowest rank)**, not pure network transfer time.
 
-These commands reconstruct the configurations recorded in the development logs.
+Compute and communication measurements can be maxima
+from different ranks and must not be interpreted as
+additive components of total execution time.
 
-| MPI ranks | Grid dimensions |
-| --- | --- |
-| 1 | 256 x 256 x 32 |
-| 2 | 256 x 256 x 64 |
-| 4 | 256 x 256 x 128 |
-| 8 | 256 x 256 x 256 |
-| 16 | 256 x 256 x 512 |
-| 32 | 256 x 256 x 1024 |
-
-Each rank receives 32 Z planes, keeping the nominal grid volume per rank constant.
-
-Ideal weak scaling would maintain approximately constant execution time as the total workload and number of MPI ranks increase proportionally.
-
-The development logs show increasing execution times as rank counts increase.
-
-Job 42005 records Git revision `600ba03`, which predates the committed weak-scaling script modification. Job 42006 records revision `31212ab`. Both experiments must therefore be treated as development-stage evidence rather than frozen-revision results.
+Reported timing ratios use the median of the individual
+per-run ratios.
 
 #### Development evidence
 
 | Job ID | Experiment |
 | --- | --- |
-| 41287 | Initial two-node MPI verification |
-| 41329 | Two-node srun launcher verification |
-| 41335 | Two-node scaling, 256^3 |
-| 41338 | Two-node scaling, 512^3 |
-| 41339 | Single-node baseline using srun |
-| 41358 | Single-node mpirun comparison |
-| 41359 | Multi-node experiment with observed UCX failures |
-| 41363 | Multi-node experiment with observed UCX failures |
-| 41376 | Single-node comparison for investigating the failures |
+| 42544 | Initial controlled comparison and timing variability investigation |
+| 42570 | Revised strong and weak scaling, five repetitions per configuration |
 | 42003 | Network transport and RDMA device investigation |
-| 42005 | Single-node weak scaling on julia |
-| 42006 | Two-node weak scaling on fortran and julia |
+| 41359, 41363 | Multi-node configurations with UCX failures |
 
-Some multi-node configurations involving the haskell node experienced UCX failures. Comparable rank configurations completed on one node, suggesting a possible cluster communication or runtime issue. The exact cause has not been conclusively established.
+The current development figure is based on job 42570,
+recorded at Git revision `578978c`.
+
+Raw evidence:
+[results/logs/j3fix_42570.log](results/logs/j3fix_42570.log).
+
+Earlier strong-scaling jobs 41335, 41339 and 41359,
+and weak-scaling jobs 42005 and 42006, are retained as
+historical evidence. They are superseded by the controlled
+same-job comparison.
+
+Final measurements must be repeated at the frozen
+experimental revision.
 
 #### Network configuration and limitations
 
-The network investigation in job 42003 reported different communication capabilities across the compute nodes:
+Network diagnostics in job 42003 reported heterogeneous
+transport capabilities:
 
 | Node | Reported network transport capabilities |
 | --- | --- |
@@ -1014,17 +1013,29 @@ The network investigation in job 42003 reported different communication capabili
 | julia | TCP; no RDMA transport reported |
 | haskell | TCP and ud_verbs; RDMA devices irdma0 through irdma3 |
 
-These observations indicate heterogeneous network capabilities across the cluster.
+The diagnostic also recorded exit code 2 for the julia
+task when checking the unavailable `/sys/class/infiniband`
+path.
 
-The network investigation also recorded an exit code of 2 for the julia task when checking the unavailable `/sys/class/infiniband` path.
+The revised multi-node experiment therefore uses fortran
+and julia, whose reported inter-node transport is TCP.
+The diagnostic does not establish the precise cause of
+the earlier UCX failures.
 
-The network configuration provides context for interpreting multi-node communication overhead and the observed UCX failures. However, the available evidence does not conclusively establish the exact cause of those failures.
+Three-node experiments involving haskell encountered
+UCX failures (jobs 41359 and 41363). These failures were
+reported to the professor, who is escalating them to
+the cluster administrators.
 
-See `results/logs/netcheck_42003.log` for the original diagnostic output.
+Three-node scaling is excluded from the final performance
+comparison. Failed or incomplete configurations must not
+be presented as successful performance measurements.
 
-Incomplete or failed configurations must not be presented as successful performance measurements.
+See [network diagnostics](results/logs/netcheck_42003.log)
+for the original output.
 
-The multi-node experiment script is integrated into the main branch. Final measurements must be repeated or confirmed at the frozen revision.
+Shared-node workloads and differences in CPU placement
+remain potential sources of timing variability.
 
 ### Cluster resource restrictions
 
@@ -1145,37 +1156,42 @@ computer with Python and matplotlib installed.
 
 ### Generate multi-node MPI plots
 
-The dedicated multi-node plotting script reads the original experimental logs directly rather than using the collected CSV.
+The dedicated plotting script reads one controlled
+J3-fix experiment log directly rather than using the
+collected CSV.
 
-From the repository root, using the matplotlib environment:
+To reproduce the development figure:
 
 ```bash
-~/plotenv/bin/python scripts/plot_multinode.py
+~/plotenv/bin/python scripts/plot_multinode.py results/logs/j3fix_42570.log
 ```
 
-The output figure is:
+The output is:
 
 `results/plots/multinode_scaling.png`
 
 The figure contains two panels:
 
-- Strong scaling: 256^3 grid, 100 time steps, across one, two and three nodes.
-- Weak scaling: 256 x 256 x (32 * ranks), 100 time steps, across one and two nodes.
+- Strong scaling: 256^3 grid, 100 time steps, one and two nodes.
+- Weak scaling: 256 x 256 x (32 * ranks), 100 time steps, one and two nodes.
 
-Both panels show median total execution time and median communication time.
+Both panels report median total execution time and
+comm + wait (slowest rank), including the single-node
+ob1/vader comparison.
 
-The development figure uses the following experimental logs:
+For the final figure, replace the log argument with
+the frozen-revision J3-fix job log.
 
-| Experiment | Job IDs |
-| --- | --- |
-| Strong scaling | 41339, 41335, 41359 |
-| Weak scaling | 42005, 42006 |
+The current plotting script labels the default grid
+dimensions and time-step count explicitly. Use the
+default experiment configuration to avoid incorrect
+figure labels.
 
-The three-node strong-scaling series is incomplete because some configurations failed.
+The output filename is fixed. Preserve existing figures
+before generating a replacement.
 
-The script uses explicitly listed log filenames. To generate final frozen-revision figures, these references must be updated to the corresponding final experimental logs.
-
-The `PLOT_STEPS` variable applies to `scripts/plot.py`, not to `scripts/plot_multinode.py`.
+The PLOT_STEPS variable applies to scripts/plot.py,
+not to scripts/plot_multinode.py.
 
 ### Time-step filtering and interpretation of speedup
 
