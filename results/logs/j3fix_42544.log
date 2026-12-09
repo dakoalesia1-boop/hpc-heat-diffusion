@@ -1,0 +1,94 @@
+=== job 42544 (j3fix) on fortran at 2026-12-04T23:10:08+01:00
+=== git commit: df909d0
+=== partition: cpu  nodes: fortran,julia  ntasks: 32  cpus_per_task: 1
+=== allowed cpus: 13-20,269-276
+=== gcc: gcc (GCC) 13.2.0
+=== 
+=== Currently Loaded Modules:
+===   1) GCCcore/13.2.0                    11) PMIx/4.2.6-GCCcore-13.2.0
+===   2) GCC/13.2.0                        12) UCC/1.2.0-GCCcore-13.2.0
+===   3) numactl/2.0.16-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+===   4) libxml2/2.11.5-GCCcore-13.2.0     14) OpenBLAS/0.3.24-GCC-13.2.0
+===   5) libpciaccess/0.17-GCCcore-13.2.0  15) FlexiBLAS/3.3.1-GCC-13.2.0
+===   6) hwloc/2.9.2-GCCcore-13.2.0        16) FFTW/3.3.10-GCC-13.2.0
+===   7) OpenSSL/1.1                       17) gompi/2023b
+===   8) libevent/2.1.12-GCCcore-13.2.0    18) FFTW.MPI/3.3.10-gompi-2023b
+===   9) UCX/1.15.0-GCCcore-13.2.0         19) ScaLAPACK/2.2.0-gompi-2023b-fb
+===  10) libfabric/1.19.0-GCCcore-13.2.0   20) foss/2023b
+=== 
+===  
+=== 
+--- CPUs of this job on each node (the same for every case below):
+fortran: Cpus_allowed_list:	13,269
+julia: Cpus_allowed_list:	0,256
+--- case=strong-1node on: fortran 
+--- case=strong-1node nodes=1 ranks=1 nz=256 rep=1
+RESULT,mpi,256,256,256,100,1,1,1,0,3.431480,3.431389,0.000091,2.6214400000e+07,9.9999999999e+01,477.55
+--- case=strong-1node nodes=1 ranks=1 nz=256 rep=2
+RESULT,mpi,256,256,256,100,1,1,1,0,1.903344,1.903288,0.000056,2.6214400000e+07,9.9999999999e+01,860.96
+--- case=strong-1node nodes=1 ranks=1 nz=256 rep=3
+RESULT,mpi,256,256,256,100,1,1,1,0,3.272904,3.272817,0.000087,2.6214400000e+07,9.9999999999e+01,500.69
+--- case=strong-1node on: fortran 
+--- case=strong-1node nodes=1 ranks=16 nz=256 rep=1
+RESULT,mpi,256,256,256,100,1,16,1,0,1.580888,1.472010,0.204193,2.6214400000e+07,9.9999999999e+01,1036.57
+--- case=strong-1node nodes=1 ranks=16 nz=256 rep=2
+RESULT,mpi,256,256,256,100,1,16,1,0,5.592949,0.378789,5.370703,2.6214400000e+07,9.9999999999e+01,293.00
+--- case=strong-1node nodes=1 ranks=16 nz=256 rep=3
+RESULT,mpi,256,256,256,100,1,16,1,0,1.707965,1.590151,0.249409,2.6214400000e+07,9.9999999999e+01,959.45
+--- case=strong-2node on: fortran julia 
+--- case=strong-2node nodes=2 ranks=16 nz=256 rep=1
+RESULT,mpi,256,256,256,100,2,16,1,0,1.081487,0.514000,0.902664,2.6214400000e+07,9.9999999999e+01,1515.23
+--- case=strong-2node nodes=2 ranks=16 nz=256 rep=2
+RESULT,mpi,256,256,256,100,2,16,1,0,1.212491,0.543410,1.030486,2.6214400000e+07,9.9999999999e+01,1351.52
+--- case=strong-2node nodes=2 ranks=16 nz=256 rep=3
+RESULT,mpi,256,256,256,100,2,16,1,0,1.680678,0.410807,1.470132,2.6214400000e+07,9.9999999999e+01,975.03
+--- case=strong-2node on: fortran julia 
+--- case=strong-2node nodes=2 ranks=32 nz=256 rep=1
+RESULT,mpi,256,256,256,100,2,32,1,0,0.733755,0.460002,0.618486,2.6214400000e+07,9.9999999999e+01,2233.31
+--- case=strong-2node nodes=2 ranks=32 nz=256 rep=2
+RESULT,mpi,256,256,256,100,2,32,1,0,0.719071,0.423977,0.612756,2.6214400000e+07,9.9999999999e+01,2278.92
+--- case=strong-2node nodes=2 ranks=32 nz=256 rep=3
+RESULT,mpi,256,256,256,100,2,32,1,0,1.232225,0.383870,1.128507,2.6214400000e+07,9.9999999999e+01,1329.88
+--- case=weak-1node on: fortran 
+--- case=weak-1node nodes=1 ranks=1 nz=32 rep=1
+RESULT,mpi,256,256,32,100,1,1,1,0,0.355874,0.355810,0.000064,3.2643570753e+06,6.2778970267e+01,543.87
+--- case=weak-1node nodes=1 ranks=1 nz=32 rep=2
+RESULT,mpi,256,256,32,100,1,1,1,0,0.259501,0.259436,0.000065,3.2643570753e+06,6.2778970267e+01,745.85
+--- case=weak-1node nodes=1 ranks=1 nz=32 rep=3
+RESULT,mpi,256,256,32,100,1,1,1,0,0.327108,0.327042,0.000065,3.2643570753e+06,6.2778970267e+01,591.70
+--- case=weak-1node on: fortran 
+--- case=weak-1node nodes=1 ranks=16 nz=512 rep=1
+RESULT,mpi,256,256,512,100,1,16,1,0,3.321076,3.174832,0.264378,5.2428800000e+07,9.9999999999e+01,990.74
+--- case=weak-1node nodes=1 ranks=16 nz=512 rep=2
+RESULT,mpi,256,256,512,100,1,16,1,0,2.079850,1.464878,1.585637,5.2428800000e+07,9.9999999999e+01,1582.00
+--- case=weak-1node nodes=1 ranks=16 nz=512 rep=3
+RESULT,mpi,256,256,512,100,1,16,1,0,3.428384,3.231923,0.361211,5.2428800000e+07,9.9999999999e+01,959.73
+--- case=weak-2node on: fortran julia 
+--- case=weak-2node nodes=2 ranks=16 nz=512 rep=1
+RESULT,mpi,256,256,512,100,2,16,1,0,1.524598,1.215288,1.117055,5.2428800000e+07,9.9999999999e+01,2158.15
+--- case=weak-2node nodes=2 ranks=16 nz=512 rep=2
+RESULT,mpi,256,256,512,100,2,16,1,0,1.672601,1.222699,1.295136,5.2428800000e+07,9.9999999999e+01,1967.19
+--- case=weak-2node nodes=2 ranks=16 nz=512 rep=3
+RESULT,mpi,256,256,512,100,2,16,1,0,2.408587,1.983447,1.998307,5.2428800000e+07,9.9999999999e+01,1366.08
+--- case=weak-2node on: fortran julia 
+--- case=weak-2node nodes=2 ranks=32 nz=1024 rep=1
+RESULT,mpi,256,256,1024,100,2,32,1,0,4.113017,3.679068,3.608904,1.0485760000e+08,9.9999999999e+01,1603.09
+--- case=weak-2node nodes=2 ranks=32 nz=1024 rep=2
+RESULT,mpi,256,256,1024,100,2,32,1,0,4.591665,4.202811,4.150295,1.0485760000e+08,9.9999999999e+01,1435.98
+--- case=weak-2node nodes=2 ranks=32 nz=1024 rep=3
+RESULT,mpi,256,256,1024,100,2,32,1,0,4.613936,4.120496,4.177409,1.0485760000e+08,9.9999999999e+01,1429.05
+--- network settings: OMPI_MCA_btl=self,vader,tcp OMPI_MCA_pml=ob1 OMPI_MCA_hwloc_base_use_hwthreads_as_cpus=1 OMPI_MCA_plm_slurm_args=--external-launcher 
+--- case=strong-1node-ob1 on: fortran 
+--- case=strong-1node-ob1 nodes=1 ranks=16 nz=256 rep=1
+RESULT,mpi,256,256,256,100,1,16,1,0,2.269758,2.055837,0.360877,2.6214400000e+07,9.9999999999e+01,721.97
+--- case=strong-1node-ob1 nodes=1 ranks=16 nz=256 rep=2
+RESULT,mpi,256,256,256,100,1,16,1,0,0.835931,0.742002,0.607761,2.6214400000e+07,9.9999999999e+01,1960.34
+--- case=strong-1node-ob1 nodes=1 ranks=16 nz=256 rep=3
+RESULT,mpi,256,256,256,100,1,16,1,0,2.000464,1.845561,0.268926,2.6214400000e+07,9.9999999999e+01,819.16
+--- case=weak-1node-ob1 on: fortran 
+--- case=weak-1node-ob1 nodes=1 ranks=16 nz=512 rep=1
+RESULT,mpi,256,256,512,100,1,16,1,0,4.583194,4.320884,0.571092,5.2428800000e+07,9.9999999999e+01,717.91
+--- case=weak-1node-ob1 nodes=1 ranks=16 nz=512 rep=2
+RESULT,mpi,256,256,512,100,1,16,1,0,1.974568,1.877448,1.499576,5.2428800000e+07,9.9999999999e+01,1666.35
+--- case=weak-1node-ob1 nodes=1 ranks=16 nz=512 rep=3
+RESULT,mpi,256,256,512,100,1,16,1,0,4.184561,3.943475,0.415477,5.2428800000e+07,9.9999999999e+01,786.30
