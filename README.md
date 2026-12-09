@@ -1,7 +1,7 @@
 # 3D Heat Diffusion HPC Project
 
 ## Project Overview
-This repository contains our group project for the High-Level Computing course.  
+This repository contains our group project for the High Performance Computing course.
 We are developing a 3D heat diffusion application that simulates temperature spread over a volume using finite difference stencil updates.
 
 The main goal is to study how different HPC techniques affect performance, scalability, and resource usage on the SciTech HPC cluster.
@@ -9,12 +9,12 @@ The main goal is to study how different HPC techniques affect performance, scala
 ## Group Members and Responsibilities
 | Member | Main responsibilities |
 | --- | --- |
-| Alesia Dako | Extended-step OpenMP experiments, reproducibility, documentation, report assembly and final video integration |
-| Andrés Befeler Mizrahi | Profiling, performance bottleneck analysis and CPU optimization |
-| Kohana Rakipi | GPU acceleration, OpenACC experiments and optimization analysis |
-| Jose Miguel Reyes Alegria | Multi-node MPI experiments, scalability analysis and EuroHPC scale-up plan |
-| Viktoriia Stepanenko | Core implementation, baseline experiments, performance analysis and integration |
-| Alejandro Zapata Pinto | PETSc implementation, performance evaluation and technology comparison |
+| [Alesia Dako](https://github.com/dakoalesia1-boop) | Extended-step OpenMP experiments, reproducibility, documentation, report assembly and final video integration |
+| [Andrés Befeler Mizrahi](https://github.com/Toby2200) | Profiling, performance bottleneck analysis and CPU optimization |
+| [Kohana Rakipi](https://github.com/krakipii) | GPU acceleration, OpenACC experiments and optimization analysis |
+| [Jose Miguel Reyes Alegria](https://github.com/JoseReyes999) | Multi-node MPI experiments, scalability analysis and EuroHPC scale-up plan |
+| [Viktoriia Stepanenko](https://github.com/viktoriiastepp) | Core implementation, baseline experiments, performance analysis and integration |
+| [Alejandro Zapata Pinto](https://github.com/TheAleZap) | PETSc implementation, performance evaluation and technology comparison |
 
 All members contribute to experimental analysis, correctness verification, documentation and the final presentation.
 
@@ -38,10 +38,10 @@ All members contribute to experimental analysis, correctness verification, docum
 | C | Shared computational core and serial reference | Implemented |
 | OpenMP | Shared-memory CPU parallelism | Implemented and validated |
 | MPI | Distributed-memory parallelism | Implemented and validated |
-| PETSc | Structured-grid parallel computation using DMDA | Implemented, validated and benchmarked |
-| OpenACC | GPU acceleration using naive and persistent data-region implementations | Implemented; development validation passed, updated version awaiting revalidation |
+| PETSc | Structured-grid parallel computation using DMDA | Implemented and validated; controlled MPI comparison script merged |
+| OpenACC | GPU acceleration using naive and persistent data-region implementations | Implemented, validated and benchmarked in development job 42286 |
 | Cache-blocked OpenMP | CPU cache locality and parallel first-touch optimization | Implemented, merged and experimentally evaluated |
-| Multi-node MPI | Distributed-memory strong and weak scaling across compute nodes | Implemented; development experiments merged |
+| Multi-node MPI | Distributed-memory strong and weak scaling across compute nodes | Controlled same-job comparison merged (PR #23, job 42570) |
 | Slurm | HPC resource allocation and experiment execution | In use |
 | Python | Result collection and performance visualization | In use |
 
@@ -68,7 +68,7 @@ All members contribute to experimental analysis, correctness verification, docum
 - [x] MPI implementation with slab decomposition and halo exchange.
 - [x] PETSc implementation using DMDA.
 - [x] Naive and optimized OpenACC implementations merged.
-- [x] Multi-node MPI strong- and weak-scaling experiments merged.
+- [x] Controlled multi-node MPI strong- and weak-scaling experiment merged (PR #23, job 42570).
 - [x] Multi-node network investigation and performance visualization.
 - [x] Extended-step plotting filter to separate different workload lengths.
 - [x] Serial, OpenMP and MPI correctness validation on SciTech.
@@ -82,19 +82,29 @@ All members contribute to experimental analysis, correctness verification, docum
 
 ### In progress
 
-- [ ] Final CPU optimization experiments.
-- [x] Development OpenACC correctness validation (job 41685).
-- [ ] Revalidation after GPU initialization and compiler changes, performance measurements and profiling.
+- [x] Development CPU optimization experiments completed.
+- [ ] Controlled frozen-revision CPU optimization comparison.
+- [x] Updated OpenACC correctness validation, performance measurements and profiling (job 42286, PR #24).
+- [ ] Frozen-revision GPU measurements and validation.
 - [x] Integration of cache-blocked and native OpenMP optimizations (PR #19).
+- [x] Controlled baseline benchmark script implemented and tested (job 43539).
+- [x] PETSc diagnostic experiment completed (job 43540).
+- [x] Controlled PETSc versus MPI comparison script tested at 64^3 (job 43544).
+- [x] Job-specific performance plotting implemented.
+- [x] EuroHPC scale-up plan merged (PR #33).
+- [x] Final report PDF generation infrastructure merged (PR #30).
+- [ ] Frozen-revision multi-node MPI measurements.
 - [ ] Final reproducibility documentation.
 - [ ] Final frozen-revision experiments.
 - [ ] Fresh-clone reproducibility verification.
-- [ ] Final report and EuroHPC scale-up plan.
+- [ ] Final report assembly and EuroHPC plan review.
 - [ ] Final presentation and video.
 
 ### Resource-constrained experiments
 
-The planned full-node experiments exceeding 64 allocated CPUs could not be performed because of the student QoS restriction.
+The planned full-node experiments exceeding 64 allocated logical CPUs could not be performed because of the student QoS restriction.
+
+On 7 December 2026, the course professor confirmed that the team should proceed with the available results and explicitly document the 64 Slurm CPU limit. A full-node allocation was not confirmed.
 
 The extended-step OpenMP experiment was completed within the permitted allocation, and the resource limitation is documented in `results/alesia_fullnode.md`.
 
@@ -106,6 +116,9 @@ All parallel implementations are evaluated against the serial reference temperat
 | --- | --- | --- |
 | Serial, OpenMP and MPI | [41133](results/logs/validate_41133.log) | All versions match serial |
 | PETSc with one and four MPI ranks | [41141](results/logs/validate_petsc_41141.log) | Both configurations match serial |
+| Development blocked OpenMP validation | [41703](results/logs/validate_41703.log) | Matches serial |
+| Updated CPU validation including blocked OpenMP | [43537](results/logs/validate_43537.log) | All versions match serial |
+| Naive and optimized OpenACC | [42286](results/logs/gpu_measure_42286.log) | Both PASS; maximum absolute difference 2.132e-14 |
 
 These are development-stage validation results. Final validation will be repeated at the frozen revision.
 
@@ -132,7 +145,11 @@ During the extended-step OpenMP experiments, the student QoS restricted the acco
 
 The extended-step experiment completed successfully using 64 allocated CPUs on the julia node (job 41136).
 
-A larger 256-CPU submission was blocked by the QoS limit and cancelled (job 41135). Full-node experiments exceeding the authorized allocation require an increased CPU allowance.
+A larger 256-CPU submission was blocked by the QoS limit and cancelled (job 41135). The professor confirmed on 7 December 2026 that the team should proceed with the available results under the existing 64 Slurm CPU limit.
+
+A Slurm CPU represents a logical hardware thread on this cluster and must not automatically be interpreted as a distinct physical core.
+
+Multi-node MPI experiments involving haskell encountered UCX failures in jobs 41359 and 41363. These failures were reported to the professor, who is escalating them to the cluster administrators. The exact cause remains unconfirmed. Three-node scaling is therefore excluded from the final performance comparison. The revised multi-node experiments use fortran and julia, for which network diagnostics reported TCP and no RDMA transport (job 42003).
 
 See [extended-step experiment findings](results/alesia_fullnode.md) for the experimental configuration, results and limitations.
 
@@ -154,11 +171,12 @@ No external input dataset is required. The initial temperature field is generate
 
 Run the following commands on SciTech from the repository root.
 
-### Build standard CPU implementations
+### Build standard CPU implementations and STREAM
 
 ```bash
 source slurm/env.sh
 make
+make stream
 ```
 
 ### Validate correctness
@@ -190,14 +208,86 @@ Inspect both numerical comparison results in the completed GPU log before accept
 Run CPU, PETSc and OpenACC validation jobs sequentially because they write to the same serial reference file.
 
 
-### Run performance experiments
+### OpenACC performance measurements and profiling
+
+After building the standard CPU executables, submit:
+
+```bash
+sbatch slurm/run_gpu_measure.sh
+```
+
+This script requests one GPU on haskell, builds both OpenACC
+variants, validates them against serial and performs measurements
+only after both numerical comparisons pass.
+
+It measures 128^3, 256^3 and 512^3 grids for 100 time steps,
+plus 256^3 for 1000 time steps, with three repetitions per point.
+
+Nsight Systems profiles are generated for both variants at
+256^3 and 100 time steps.
+
+Development evidence: [job 42286](results/logs/gpu_measure_42286.log).
+Final measurements will be repeated at the frozen revision.
+
+### Controlled baseline experiments
+
+The baseline script measures STREAM memory bandwidth, serial execution,
+OpenMP scaling and MPI scaling within one Slurm allocation.
+
+Build the required executables first, as described above.
+
+```bash
+sbatch -w julia slurm/run_baseline_job.sh
+```
+
+After completion, repeat on fortran:
+
+```bash
+sbatch -w fortran slurm/run_baseline_job.sh
+```
+
+Each job requests 64 logical CPUs on one node. The default configuration
+uses 100 time steps and three repetitions for solver measurements.
+
+A short functional test is available:
+
+```bash
+N_TEST=64 REPS=1 sbatch slurm/run_baseline_job.sh
+```
+
+Development test evidence: job 43539. This is not a final baseline measurement.
+
+### Controlled PETSc versus MPI comparison
+
+```bash
+sbatch slurm/run_petsc_vs_mpi.sh
+```
+
+The script alternates hand-written MPI and PETSc measurements for each
+rank count and repetition within the same Slurm allocation.
+
+The default workload is 256^3, 100 time steps and three repetitions,
+using up to 64 MPI ranks.
+
+Development test evidence: job 43544, using a 64^3 grid.
+
+### PETSc diagnostics
+
+```bash
+sbatch slurm/test_petsc_diag.sh
+```
+
+The diagnostic script reports the DMDA process grid and PETSc timing
+information using PETSC_OPTIONS. Development evidence: job 43540.
+
+### Run individual performance experiments
 
 ```bash
 sbatch slurm/run_serial.sh
 sbatch slurm/run_openmp.sh
 sbatch slurm/run_mpi.sh
 sbatch slurm/run_petsc.sh
-sbatch slurm/run_mpi_multinode.sh
+sbatch -w julia,fortran slurm/run_j3fix.sh
 ```
 
 Monitor submitted jobs:
@@ -224,40 +314,68 @@ python3 -m venv ~/plotenv
 Generate the performance plots:
 
 ```bash
-~/plotenv/bin/python scripts/plot.py 256
+~/plotenv/bin/python scripts/plot.py --jobs JOBID --n 256
 ```
 
-The plotting script uses `PLOT_STEPS=100` by default to prevent comparisons between different workload lengths.
+Replace JOBID with the actual baseline experiment job ID.
+
+The plotting script requires explicitly selected job IDs and rejects
+jobs from different nodes unless exploration mode is requested.
+
+For final report figures, prefer measurements from a single controlled
+baseline job. The `--all-jobs` option is for exploration only.
+
+The plotting script uses `PLOT_STEPS=100` by default to prevent
+comparisons between different workload lengths.
 
 For extended-step experiments, use:
 
 ```bash
-PLOT_STEPS=1000 ~/plotenv/bin/python scripts/plot.py 128
+PLOT_STEPS=1000 ~/plotenv/bin/python scripts/plot.py --jobs 41136 --n 128
 ```
 
-Preserve existing plots before changing the time-step filter because plot filenames do not include the number of time steps.
+Plot filenames include the selected job IDs but not the number of
+time steps. Preserve existing figures when changing the time-step
+filter for the same job and grid size.
 
 ### Multi-node MPI experiments
 
-The multi-node MPI script supports both strong and weak scaling using the Slurm `srun` launcher.
+The controlled multi-node experiment uses `slurm/run_j3fix.sh`
+(PR #23). Single-node and two-node cases execute as sequential
+`srun` steps within one two-node Slurm allocation.
 
-For weak scaling across two nodes:
+Build the CPU executables and submit:
 
 ```bash
-N=256 PLANES=32 RANKS="16 32" sbatch --nodes=2 --nodelist=fortran,julia slurm/run_mpi_multinode.sh
+source slurm/env.sh
+make
+sbatch -w julia,fortran slurm/run_j3fix.sh
 ```
 
-To regenerate the multi-node development figure:
+The default configuration measures strong scaling at 256^3
+and weak scaling at 256 x 256 x (32 * ranks), using 100 time
+steps and five repetitions per configuration.
+
+At 16 ranks, the development experiment compares the same
+number of physical cores within the same job, rather than
+identical CPU IDs across nodes (job 42570).
+
+To regenerate the development figure:
 
 ```bash
-~/plotenv/bin/python scripts/plot_multinode.py
+~/plotenv/bin/python scripts/plot_multinode.py results/logs/j3fix_42570.log
 ```
 
 The figure is saved to `results/plots/multinode_scaling.png`.
+Replace the log argument with the frozen-revision job log
+when generating the final figure.
 
-The plotting script reads the original experimental logs directly. See [REPRODUCE.md](REPRODUCE.md) for the complete experimental configurations, job IDs and network limitations.
+The figure reports median total execution time and
+comm + wait (slowest rank). The single-node ob1/vader
+comparison uses shared memory and is not a network test.
 
-For additional build instructions, resource requests, environment variables and experiment configurations, see [REPRODUCE.md](REPRODUCE.md).
+See [REPRODUCE.md](REPRODUCE.md) for resource requests,
+experimental configurations and network limitations.
 
 ## Code Layout
 
@@ -267,21 +385,28 @@ For additional build instructions, resource requests, environment variables and 
 | `src/heat3d.c` | Grid initialization, stencil operations, timing and result reporting |
 | `src/heat_serial.c` | Serial reference solver |
 | `src/heat_omp.c` | OpenMP shared-memory solver |
+| `src/heat_omp_blocked.c` | Cache-blocked OpenMP solver |
+| `tools/stream.c` | STREAM memory-bandwidth benchmark |
 | `src/heat_mpi.c` | MPI solver using slab decomposition and halo exchange |
 | `src/heat_petsc.c` | PETSc solver using distributed structured grids |
 | `src/heat_acc.c` | Naive and optimized OpenACC GPU implementations |
-| `slurm/run_mpi_multinode.sh` | Multi-node MPI strong- and weak-scaling experiments |
+| `slurm/run_j3fix.sh` | Controlled single-node and two-node MPI strong- and weak-scaling comparison |
+| `slurm/run_mpi_multinode.sh` | Historical multi-node development experiments |
 | `slurm/run_gpu.sh` | GPU compilation and numerical correctness validation |
+| `slurm/run_gpu_measure.sh` | GPU validation, performance measurements and Nsight Systems profiling |
 | `slurm/check_nvhpc.sh` | NVIDIA compiler and GPU environment verification |
 | `tools/compare_fields.c` | Numerical comparison of temperature fields |
 | `slurm/env.sh` | Common CPU software environment |
+| `slurm/run_baseline_job.sh` | Controlled STREAM, serial, OpenMP and MPI benchmark |
+| `slurm/run_petsc_vs_mpi.sh` | Controlled PETSc versus MPI comparison |
+| `slurm/test_petsc_diag.sh` | PETSc process-grid and timing diagnostics |
 | `scripts/collect.py` | Extraction of experimental results into CSV files |
 | `scripts/plot.py` | Performance analysis and plot generation |
 | `scripts/plot_multinode.py` | Multi-node MPI strong- and weak-scaling visualization from raw logs |
 
 ## Final Report and Presentation
 
-The report structure and individual section responsibilities are documented in [docs/report/README.md](docs/report/README.md).
+The report structure and individual section responsibilities are documented in [docs/report/README.md](docs/report/README.md). The [EuroHPC scale-up plan](docs/eurohpc_plan.md) and shared PDF generation infrastructure are also available.
 
 The final deliverables will include:
 
