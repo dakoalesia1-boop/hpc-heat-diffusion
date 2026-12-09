@@ -16,3 +16,9 @@ colorlinks: true
 linkcolor: blue
 urlcolor: blue
 lang: en-GB
+
+header-includes:
+  - |
+    \usepackage{titling}
+    \setlength{\droptitle}{-2em}
+    \setlength{\emergencystretch}{2em}
