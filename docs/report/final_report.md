@@ -346,7 +346,7 @@ sufficient work for up to 64 threads.
 |---|---:|---:|---:|
 | Serial | 1 | 1.6583 | 1.00x |
 | OpenMP | 32 | 0.2019 | 8.21x |
-| Native | 32 | 0.1963 | 8.45x |
+| Native | 16 | 0.1957 | 8.47x |
 | Blocked | 64 | 0.1250 | 13.27x |
 
 : Best median execution times at $256^3$,
