@@ -12,7 +12,7 @@
 | MPI, single node | Yes | Yes | 4.38× at 16 ranks; beyond that comm + wait (slowest rank) dominates (59% → 94% of the total time). Ranks are not pinned (`--bind-to none`). | 32291 |
 | MPI, multi-node | Yes | TODO Jose Miguel | TODO | TODO |
 | PETSc (DMDA) | Yes | TODO Alejandro | TODO | 41141 |
-| OpenACC (GPU) | TODO Kohana | TODO | TODO | TODO |
+| OpenACC (GPU) | Yes | Yes (`heat_acc`, data-region version) | v2 (one data region around the time loop) is 33.7× faster than v1 (copy every step) and 26.6× faster than serial at 256³; against the best CPU run on fortran in the final baseline it is 2.42× faster at 256³, 3.29× at 512³ and about equal at 128³. v1 is slower than serial: 98.6% of its GPU time is PCIe transfer. Both versions match serial (max diff 2.1e-14). | 45105, 32288, 44119 |
 | CUDA | No | No | We chose OpenACC: the same C code, which keeps the CPU–GPU comparison fair. | — |
 | Hybrid MPI + OpenMP | No | No | Replaced by the PETSc library version after the 24 Nov feedback. | — |
 | gprof | Yes | Profiling | 93.9% of serial time in the stencil loop. | 32297 |
@@ -21,4 +21,4 @@
 | Cache blocking (`heat_omp_blocked`, `BY` rows per block) | Yes | Yes (optimised version) | 1.21× faster than plain OpenMP at 256³ (0.141 → 0.117 s, 16 threads) and 1.35× at 512³ (best plain 1.580 s → best blocked 1.173 s). Rows with fewer blocks than threads are re-measured. | 42272–42277 |
 | `-march=native` | Yes | No | 1.21× at 256³ and 1.23× at 512³ on 1 thread, but about no gain at 16 threads (0.141 vs 0.138 s), where memory bandwidth limits. | 42272–42277 |
 | perf / PAPI | Tried | No | Blocked on SciTech (`perf_event_paranoid = 4`): unsuccessful attempt. | — |
-| Nsight Systems / `NV_ACC_TIME` | TODO Kohana | TODO | TODO | TODO |
+| Nsight Systems / `NV_ACC_TIME` | Nsight Systems: Yes (`nsys` from `nvhpc/25.7`); `NV_ACC_TIME`: not needed | Profiling (GPU) | Separates kernel time from transfer time: v1 spends 1,962.5 ms in PCIe copies against 27.3 ms of kernels at 256³ (98.6% transfer); v2 makes 4 copies (25.9 ms) against 32.7 ms of kernels. | 45105 (`results/profiling/*_stats.txt`) |
