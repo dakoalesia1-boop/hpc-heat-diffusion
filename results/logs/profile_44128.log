@@ -1,0 +1,116 @@
+=== job 44128 (profile) on julia at 2026-12-09T16:50:25+01:00
+=== git commit: 867d3a3
+=== partition: cpu  nodes: julia  ntasks: 1  cpus_per_task: 2
+=== allowed cpus: 104,360
+=== other jobs on this node at start: hpca05:2 hpca35:18 max:40 pc37:2 pc44:2 
+=== gcc: gcc (GCC) 13.2.0
+=== 
+=== Currently Loaded Modules:
+===   1) GCCcore/13.2.0                    11) PMIx/4.2.6-GCCcore-13.2.0
+===   2) GCC/13.2.0                        12) UCC/1.2.0-GCCcore-13.2.0
+===   3) numactl/2.0.16-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+===   4) libxml2/2.11.5-GCCcore-13.2.0     14) OpenBLAS/0.3.24-GCC-13.2.0
+===   5) libpciaccess/0.17-GCCcore-13.2.0  15) FlexiBLAS/3.3.1-GCC-13.2.0
+===   6) hwloc/2.9.2-GCCcore-13.2.0        16) FFTW/3.3.10-GCC-13.2.0
+===   7) OpenSSL/1.1                       17) gompi/2023b
+===   8) libevent/2.1.12-GCCcore-13.2.0    18) FFTW.MPI/3.3.10-gompi-2023b
+===   9) UCX/1.15.0-GCCcore-13.2.0         19) ScaLAPACK/2.2.0-gompi-2023b-fb
+===  10) libfabric/1.19.0-GCCcore-13.2.0   20) foss/2023b
+=== 
+===  
+=== 
+=== perf_event_paranoid: 4
+--- gprof: 256^3, 100 steps
+RESULT,serial,256,256,256,100,1,1,1,0,4.578287,4.578287,0.000000,2.6214400000e+07,9.9999999999e+01,357.93
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total           
+ time   seconds   seconds    calls  ms/call  ms/call  name    
+ 94.94      4.09     4.09      100    40.92    40.92  heat_step_planes
+  3.71      4.25     0.16        2    80.04   100.05  heat_init_planes
+  0.70      4.28     0.03 33554432     0.00     0.00  heat_idx
+  0.23      4.29     0.01 32774128     0.00     0.00  heat_initial_value
+  0.23      4.30     0.01        1    10.00    10.00  heat_idx
+  0.23      4.31     0.01        1    10.00    10.00  heat_sum_planes
+  0.00      4.31     0.00  6451600     0.00     0.00  heat_idx.constprop.0
+  0.00      4.31     0.00        2     0.00     0.00  heat_wtime
+  0.00      4.31     0.00        1     0.00     0.00  heat_parse_args
+  0.00      4.31     0.00        1     0.00     0.00  heat_print_result
+--- cachegrind: 256^3, 5 steps, last-level cache 32 MB
+RESULT,serial,256,256,256,5,1,1,1,0,2.814755,2.814755,0.000000,2.6214400000e+07,1.0000000000e+02,29.11
+==1917518== I refs:        1,631,662,559
+==1917518== I1  misses:            1,568
+==1917518== LLi misses:            1,558
+==1917518== I1  miss rate:          0.00%
+==1917518== LLi miss rate:          0.00%
+==1917518== D refs:          568,916,732  (499,516,144 rd   + 69,400,588 wr)
+==1917518== D1  misses:       47,669,788  ( 33,151,161 rd   + 14,518,627 wr)
+==1917518== LLd misses:       27,102,698  ( 12,584,095 rd   + 14,518,603 wr)
+==1917518== D1  miss rate:           8.4% (        6.6%     +       20.9%  )
+==1917518== LLd miss rate:           4.8% (        2.5%     +       20.9%  )
+==1917518== LL refs:          47,671,356  ( 33,152,729 rd   + 14,518,627 wr)
+==1917518== LL misses:        27,104,256  ( 12,585,653 rd   + 14,518,603 wr)
+==1917518== LL miss rate:            1.2% (        0.6%     +       20.9%  )
+--- cachegrind: openmp (no blocking), 1 thread, 256^3, 5 steps, last-level cache 32 MB
+RESULT,openmp,256,256,256,5,1,1,1,0,3.071814,3.071814,0.000000,2.6214400000e+07,1.0000000000e+02,26.67
+==1917539== I refs:        3,455,219,061
+==1917539== I1  misses:            1,768
+==1917539== LLi misses:            1,750
+==1917539== I1  miss rate:          0.00%
+==1917539== LLi miss rate:          0.00%
+==1917539== D refs:          918,086,385  (679,860,419 rd   + 238,225,966 wr)
+==1917539== D1  misses:       47,670,806  ( 33,151,998 rd   +  14,518,808 wr)
+==1917539== LLd misses:       27,103,505  ( 12,584,734 rd   +  14,518,771 wr)
+==1917539== D1  miss rate:           5.2% (        4.9%     +         6.1%  )
+==1917539== LLd miss rate:           3.0% (        1.9%     +         6.1%  )
+==1917539== LL refs:          47,672,574  ( 33,153,766 rd   +  14,518,808 wr)
+==1917539== LL misses:        27,105,255  ( 12,586,484 rd   +  14,518,771 wr)
+==1917539== LL miss rate:            0.6% (        0.3%     +         6.1%  )
+--- cachegrind: openmp-blocked BY=16, 1 thread, 256^3, 5 steps, last-level cache 32 MB
+openmp-blocked: BY=16, 16 y-blocks, 1 threads
+RESULT,openmp-blocked,256,256,256,5,1,1,1,0,2.851570,2.851570,0.000000,2.6214400000e+07,1.0000000000e+02,28.73
+==1917570== I refs:        3,449,066,653
+==1917570== I1  misses:            1,793
+==1917570== LLi misses:            1,768
+==1917570== I1  miss rate:          0.00%
+==1917570== LLi miss rate:          0.00%
+==1917570== D refs:          915,319,093  (676,997,054 rd   + 238,322,039 wr)
+==1917570== D1  misses:       48,995,658  ( 34,449,596 rd   +  14,546,062 wr)
+==1917570== LLd misses:       28,370,367  ( 13,824,371 rd   +  14,545,996 wr)
+==1917570== D1  miss rate:           5.4% (        5.1%     +         6.1%  )
+==1917570== LLd miss rate:           3.1% (        2.0%     +         6.1%  )
+==1917570== LL refs:          48,997,451  ( 34,451,389 rd   +  14,546,062 wr)
+==1917570== LL misses:        28,372,135  ( 13,826,139 rd   +  14,545,996 wr)
+==1917570== LL miss rate:            0.7% (        0.3%     +         6.1%  )
+--- cachegrind SIMULATION: openmp (no blocking), 1 thread, 512^3, 3 steps, last-level cache 2 MiB
+RESULT,openmp,512,512,512,3,1,1,1,0,15.966852,15.966852,0.000000,2.0971520000e+08,1.0000000000e+02,24.92
+==1917582== I refs:        25,041,464,926
+==1917582== I1  misses:             1,768
+==1917582== LLi misses:             1,750
+==1917582== I1  miss rate:           0.00%
+==1917582== LLi miss rate:           0.00%
+==1917582== D refs:         6,199,429,934  (4,406,262,597 rd   + 1,793,167,337 wr)
+==1917582== D1  misses:       250,293,108  (  166,797,298 rd   +    83,495,810 wr)
+==1917582== LLd misses:       250,292,496  (  166,796,721 rd   +    83,495,775 wr)
+==1917582== D1  miss rate:            4.0% (          3.8%     +           4.7%  )
+==1917582== LLd miss rate:            4.0% (          3.8%     +           4.7%  )
+==1917582== LL refs:          250,294,876  (  166,799,066 rd   +    83,495,810 wr)
+==1917582== LL misses:        250,294,246  (  166,798,471 rd   +    83,495,775 wr)
+==1917582== LL miss rate:             0.8% (          0.6%     +           4.7%  )
+--- cachegrind SIMULATION: openmp-blocked BY=8, 1 thread, 512^3, 3 steps, last-level cache 2 MiB
+openmp-blocked: BY=8, 64 y-blocks, 1 threads
+RESULT,openmp-blocked,512,512,512,3,1,1,1,0,15.204542,15.204542,0.000000,2.0971520000e+08,1.0000000000e+02,26.17
+==1917752== I refs:        25,025,134,440
+==1917752== I1  misses:             1,793
+==1917752== LLi misses:             1,768
+==1917752== I1  miss rate:           0.00%
+==1917752== LLi miss rate:           0.00%
+==1917752== D refs:         6,192,306,070  (4,398,616,904 rd   + 1,793,689,166 wr)
+==1917752== D1  misses:       263,181,050  (  179,523,200 rd   +    83,657,850 wr)
+==1917752== LLd misses:       163,204,387  (   79,546,669 rd   +    83,657,718 wr)
+==1917752== D1  miss rate:            4.3% (          4.1%     +           4.7%  )
+==1917752== LLd miss rate:            2.6% (          1.8%     +           4.7%  )
+==1917752== LL refs:          263,182,843  (  179,524,993 rd   +    83,657,850 wr)
+==1917752== LL misses:        163,206,155  (   79,548,437 rd   +    83,657,718 wr)
+==1917752== LL miss rate:             0.5% (          0.3%     +           4.7%  )
