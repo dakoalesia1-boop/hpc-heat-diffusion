@@ -68,16 +68,14 @@ At 128³ the efficiency is above 100% at 2 and 4 threads (107.6% and 101.3%), an
 
 ## 5. Profiling (Viktoriia's part: serial baseline)
 
-<!-- Coordinate with Andrés: this is the "before" picture his optimisation builds on. -->
+We profiled the serial version at 256³ at the frozen code (job 44128). Hardware counters were not available (`perf` and PAPI are blocked by `perf_event_paranoid = 4`), so we used gprof, Valgrind cachegrind and STREAM.
 
-We profiled the serial version at 256³ (job 32297). Hardware counters were not available (`perf` and PAPI are blocked by `perf_event_paranoid = 4`), so we used gprof, Valgrind cachegrind and STREAM.
-
-- **gprof:** 93.9% of the run time is spent in `heat_step_planes`, the stencil loop (1.52 s of about 1.6 s, 100 steps). Initialisation and everything else are negligible, so all optimisation effort belongs in this one loop.
+- **gprof:** 94.9% of the run time is spent in `heat_step_planes`, the stencil loop, and 3.7% in initialisation (100 steps). Everything else is negligible, so all optimisation effort belongs in this one loop.
 - **cachegrind** (5 steps, simulated 32 MB last-level cache; a simulation, not a hardware measurement): the overall last-level miss rate is low (1.2%), but **20.9% of writes miss** the last-level cache. Each new value is written once and not reused before it is evicted, so it goes to main memory. A write that misses most likely first reads its cache line from memory (write-allocate), so each update moves about 24 bytes (8 B read of the old value, 8 B read and 8 B write-back of the new one), not the 16 bytes of our model. The 16-bytes-per-update bandwidths in this report are therefore lower bounds.
 
 ## 6. Technology comparison
 
-The full technology matrix is in `docs/technology_matrix.md` (Technology | Tested | Used in final application | Main observation | Evidence). In short: in the final baseline on fortran (job 44119), OpenMP reaches 9.4× on one node and MPI at most 6.5× (2.8× up to 16 ranks); both stay below the bandwidth limit measured in the same job (12.5×), so on a single node the memory system, more than the programming model, sets the limit. Hardware-counter profiling (`perf`, PAPI) was not possible on SciTech and is listed as an unsuccessful attempt. <!-- Add one sentence each for PETSc, multi-node MPI and OpenACC once their results are merged. -->
+The full technology matrix is in `docs/technology_matrix.md` (Technology | Tested | Used in final application | Main observation | Evidence). In short: in the final baseline on fortran (job 44119), OpenMP reaches 9.4× on one node and MPI at most 6.5× (2.8× up to 16 ranks); both stay below the bandwidth limit measured in the same job (12.5×), so on a single node the memory system, more than the programming model, sets the limit. Cache blocking is the only CPU change that goes beyond that limit, to 14.1× serial, because part of the data then comes from cache (job 44127, §5). PETSc removed the hand-written decomposition and halo exchange but was slower than our MPI at every rank count in the same job (best 2.67× against 6.37×, job 45413); only at 64 ranks, where every slab still exchanges two full planes, did the gap close to 1.25×. A second node gave no gain beyond run-to-run variation over TCP, the only transport between the nodes (job 44313). The GPU was the fastest option once the field stayed in GPU memory: OpenACC v2 is 1.69× faster than the best CPU run at 256³ and 2.70× at 512³ (jobs 45105, 44127), while v1, which copies the field every step, is slower than serial. Hardware-counter profiling (`perf`, PAPI) was not possible on SciTech and is listed as an unsuccessful attempt.
 
 ## Appendix A.1 Viktoriia Stepanenko
 
@@ -91,7 +89,9 @@ Completed contributions:
 - Wrote the one-job baseline (`make stream`, `slurm/run_baseline_job.sh`: STREAM, serial, OpenMP and MPI on the same 64 CPUs; test job 43539) and ran the final baselines at the frozen code on julia and fortran (jobs 44118, 44119; PR #37). Identified that the julia run was slowed by other users' jobs and based the single-node results on fortran.
 - Built the results pipeline (`scripts/collect.py`, `scripts/plot.py`; PR #1, #6, #12), restricted every figure to named jobs with the bandwidth limit from STREAM in the same job, and added the efficiency-table and resource-record tools (`scripts/efficiency.py`, `scripts/sacct_records.sh`) (PR #26).
 - Added node-load logging to every job header (`slurm/env.sh`, PR #20), which later showed why the julia baseline was slow.
-- Wrote report sections 1, 2, 4 (single node and problem size), 5 (serial baseline) and 6, and the OpenMP, MPI and STREAM rows of the technology matrix (PR #18, #26 and the final-numbers PR).
+- Wrote report sections 1, 2, 4 (single node and problem size), 5 (serial baseline) and 6, and the OpenMP, MPI, STREAM, gprof and cachegrind rows of the technology matrix (PR #18, #26, #45).
+- Brought README, REPRODUCE, data and environment documentation up to the final jobs, including one table that lists every final job with its commit, node and submit command (PR #46).
+- Ran the fresh-clone reproducibility check (jobs 45411 and 45412, all PASS) and submitted the final 256³ PETSc versus MPI run (job 45413) (PR #47).
 - Coordinated the team: task plans and per-person fix lists, the code freeze and the re-run relay, pull-request reviews and merges, and the correspondence with the instructor about the 64-CPU limit and the UCX crashes.
 
 Merged repository contributions:
@@ -109,4 +109,7 @@ Merged repository contributions:
 | [PR #20](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/20) | Node-load logging in every job header |
 | [PR #26](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/26) | Validation fix and re-run, one-job baseline, same-job plots, text corrections, efficiency tools |
 | [PR #37](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/37) | Final baselines at the frozen code (jobs 44118, 44119) |
+| [PR #45](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/45) | Final single-node numbers (job 44119), efficiency table, figures, sacct records |
+| [PR #46](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/46) | Documentation updated to the final jobs; final-jobs table; UCX workaround |
+| [PR #47](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/47) | Final PETSc versus MPI run (job 45413) and fresh-clone verification (jobs 45411, 45412) |
 
