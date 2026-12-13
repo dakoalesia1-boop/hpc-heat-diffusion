@@ -1,0 +1,4 @@
+JobID           JobName  Partition        NodeList  AllocCPUS    Elapsed   TotalCPU     MaxRSS      State 
+------------ ---------- ---------- --------------- ---------- ---------- ---------- ---------- ---------- 
+44134            openmp        cpu           julia         64   00:00:14  00:47.530             COMPLETED 
+44134.batch       batch                      julia         64   00:00:14  00:47.530          0  COMPLETED 

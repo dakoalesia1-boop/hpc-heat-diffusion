@@ -1,0 +1,4 @@
+JobID           JobName  Partition        NodeList  AllocCPUS    Elapsed   TotalCPU     MaxRSS      State 
+------------ ---------- ---------- --------------- ---------- ---------- ---------- ---------- ---------- 
+44119          baseline        cpu         fortran         64   00:03:30  33:29.914             COMPLETED 
+44119.batch       batch                    fortran         64   00:03:30  33:29.914         2G  COMPLETED 

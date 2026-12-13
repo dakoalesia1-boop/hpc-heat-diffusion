@@ -1,6 +1,6 @@
-<!-- Viktoriia's report sections (draft, 2 Dec). Every number has its job ID.
-     After the code freeze, replace the job IDs with the final re-run IDs (task V-numbers).
-     Alesia moves these sections into docs/report/README.md when the report is assembled. -->
+<!-- Viktoriia's report sections (final numbers, 13 Dec). Every number has its job ID.
+     Single-node numbers come from the final baseline on fortran (job 44119, frozen code 3e68b90).
+     Alesia moves these sections into docs/report/final_report.md. -->
 
 ## 1. Problem and application
 
@@ -20,7 +20,7 @@ with α = D·Δt/Δx² = 0.1. The explicit scheme is stable only for α ≤ 1/6,
 
 **Shared design and build.** The grid is stored as one contiguous array, x fastest, then y, then z. Two arrays (old and new) are swapped after every step. The code is built with a Makefile using gcc 13.2 and OpenMPI 4.1.6 (toolchain `foss/2023b`) with `-O3`.
 
-**Slurm.** Every experiment is a batch script in `slurm/` (`validate.sh`, `run_serial.sh`, `run_openmp.sh`, `run_mpi.sh`, `run_stream.sh`, `profile.sh`). Each script sources `slurm/env.sh`, which loads the modules and prints the log header. Each configuration is repeated 3 times and we report the median. Single-node runs use the nodes julia and fortran: 2 × AMD EPYC 9745 each (128 cores per socket, 2 hardware threads per core, 512 CPUs in total, 2 NUMA nodes). The student QoS allows at most 64 Slurm CPUs per user (job 41135; confirmed by our instructor on 7 Dec). A Slurm CPU is one hardware thread, so 64 CPUs are 32 physical cores plus their hyperthreads, and single-node experiments go up to 64 threads or ranks; no whole-node run was possible. OpenMP threads are pinned (`OMP_PLACES=cores`), while MPI ranks are not (`mpirun --bind-to none`, see `slurm/env.sh`), so the two place their work differently on the same CPUs.
+**Slurm.** Every experiment is a batch script in `slurm/` (`validate.sh`, `run_serial.sh`, `run_openmp.sh`, `run_mpi.sh`, `run_stream.sh`, `profile.sh`). Each script sources `slurm/env.sh`, which loads the modules and prints the log header. Each configuration is repeated 3 times and we report the median. Single-node runs use the nodes julia and fortran: 2 × AMD EPYC 9745 each (128 cores per socket, 2 hardware threads per core, 512 CPUs in total, 2 NUMA nodes). The student QoS allows at most 64 Slurm CPUs per user (job 41135; confirmed by our instructor on 7 Dec). A Slurm CPU is one hardware thread, so 64 CPUs are 32 physical cores plus their hyperthreads, and single-node experiments go up to 64 threads or ranks; no whole-node run was possible. OpenMP threads are pinned (`OMP_PLACES=cores`), while MPI ranks are not (`mpirun --bind-to none`, see `slurm/env.sh`), so the two place their work differently on the same CPUs. The final single-node numbers come from fortran (job 44119); the same job on julia (job 44118) was slowed by other users' jobs and is not used (§4.1).
 
 **OpenMP (shared memory).** The z and y loops are split among threads with `#pragma omp parallel for collapse(2) schedule(static)`, and the inner x loop is vectorised with `#pragma omp simd`. The arrays are initialised in parallel with the same static schedule ("first touch"), so each thread's memory pages are placed on the NUMA node that later uses them. Thread placement is set with `OMP_PLACES=cores` and `OMP_PROC_BIND=close` or `spread`; we compare both in §4.
 
@@ -32,37 +32,39 @@ with α = D·Δt/Δx² = 0.1. The explicit scheme is stable only for α ≤ 1/6,
 
 ### 4.1 Single-node scaling at 256³ (100 steps)
 
-Serial reference: **1.593 s** (median of 3, job 32288). Speedup = serial time ÷ parallel time; efficiency = speedup ÷ number of threads or ranks.
+All single-node numbers come from one job on fortran at the frozen code (job 44119): STREAM, serial, OpenMP and MPI ran one after the other on the same 64 CPUs (32 physical cores, 16 on each socket). Serial reference: **1.369 s** (median of 3, same job). Speedup = serial time ÷ parallel time; efficiency = speedup ÷ number of threads or ranks; every value is the median of 3 repetitions.
 
-| Threads / ranks | OpenMP spread (32290) | OpenMP close (32289) | MPI (32291) | MPI comm + wait (slowest rank), % of total |
+| Threads / ranks | OpenMP spread | OpenMP close | MPI | MPI comm + wait (slowest rank), % of total |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0.98× | 1.01× | 1.03× | 0% |
-| 2 | 1.79× | 1.91× | 1.91× | 3% |
-| 4 | 3.17× | 2.73× | 3.17× | 8% |
-| 8 | 4.61× | 2.77× | 4.26× | 18% |
-| 16 | **4.66×** (29%) | 3.49× | **4.38×** (27%) | 59% |
-| 32 | 4.20× | 4.21× | 2.83× | 88% |
-| 64 | 3.38× | 3.39× | 2.47× | 94% |
+| 1 | 1.04× (104%) | 1.00× (100%) | 0.93× (93%) | 0% |
+| 2 | 1.90× (95%) | 1.93× (97%) | 1.77× (88%) | 4% |
+| 4 | 3.34× (83%) | 3.00× (75%) | 2.34× (58%) | 6% |
+| 8 | 6.22× (78%) | 3.45× (43%) | 2.79× (35%) | 57% |
+| 16 | **9.41×** (59%) | 5.02× (31%) | 2.76× (17%) | 82% |
+| 32 | 9.45× (30%) | 9.43× (29%) | **6.50×** (20%) | 78% |
+| 64 | 8.23× (13%) | 8.35× (13%) | 3.81× (6%) | 93% |
 
-Figures: regenerated after the code freeze from the final baseline job, one set per node, with `python3 scripts/plot.py --jobs <job ID>` (file names end in `_job<ID>.png`). Until then: `results/plots/openmp_spread_scaling_256.png`, `mpi_scaling_256.png`.
+Figures (`scripts/plot.py --jobs 44119`): `results/plots/openmp_spread_scaling_256_job44119.png`, `openmp_close_scaling_256_job44119.png`, `mpi_scaling_256_job44119.png` and `speedup_vs_stream_256_job44119.png` (all three curves against the bandwidth limit). The full table with times is in `results/csv/efficiency.csv`.
 
-**Memory bandwidth.** STREAM, run on julia in a separate job (32293), peaks at 8 threads: 89.5 GB/s Triad and 121.4 GB/s Copy. Our best OpenMP run in this table (4.66×, 0.342 s with 16 threads) corresponds to about 77 GB/s, assuming 16 bytes per update (a lower bound, see §5). This is **not a ceiling**: in a later job on fortran the same OpenMP code reached **9.8×** (0.141 s with 16 threads, job 42272, against a fortran serial median of 1.388 s, job 42285), an effective 186 GB/s, above both STREAM figures. A STREAM rate from another job, day and node cannot bound these runs, so the final results take STREAM and every run from one job per node (`slurm/run_baseline_job.sh`), and we compare only numbers from the same job. <!-- V3: replace with the final baseline job IDs after the freeze. -->
+**Why fortran and not julia.** We ran the same job on julia at the same code (job 44118). There, OpenMP with 1 thread took 3.44–3.61 s against 1.900 s for serial in the same job (0.53–0.55×), and STREAM Copy reached only 120.1 GB/s against 238.8 GB/s on fortran. The job header lists 62 CPUs of other users' jobs on julia at start, so that run was most likely slowed by shared memory bandwidth. We therefore use fortran for all single-node numbers; julia's log stays in the repository.
 
-**Thread placement.** `spread` is clearly faster than `close` up to 16 threads (4.61× against 2.77× at 8 threads). Our explanation: `spread` places the threads on cores far apart, across more chiplets and memory channels, while `close` packs them onto neighbouring cores that share the same path to memory.
+**Memory bandwidth.** In the same job, STREAM reaches 238.8 GB/s Copy (16 threads) and 213.7 GB/s Triad. At 16 bytes per update (a lower bound, see §5) the Copy rate allows at most **12.47×** the serial speed at 256³ (dotted line in the figure). The best OpenMP run (0.145 s, 9.45×) moves about 181 GB/s at 16 B per update, **76% of that limit**. STREAM Copy counts its traffic the same way (16 B per element, without write-allocate), so the two are comparable. The November limit of 5.44× (job 32293) came from another job, day and node and is not used: later runs went past it.
 
-**Beyond 16 threads.** There is no further gain, and at 64 threads the speedup drops to 3.38×. With 64 CPUs we have 32 physical cores, so 64 threads means two threads per core (hyperthreads). They add scheduling overhead but no memory bandwidth.
+**Thread placement.** `spread` is faster than `close` up to 16 threads (6.22× against 3.45× at 8 threads, 9.41× against 5.02× at 16). `spread` places the threads far apart, over both sockets and more chiplets, so more memory controllers serve them; `close` fills neighbouring cores first. At 32 threads both use all 32 cores and reach the same speed (9.43–9.45×).
 
-**MPI.** MPI follows OpenMP up to 16 ranks (4.38×), then slows down: 2.83× at 32 ranks and 2.47× at 64. Comm + wait (slowest rank) grows from 3% of the total time at 2 ranks to 59% at 16 and 94% at 64. With slabs, every interior rank sends one full plane to each of its two neighbours and receives one from each, every step (256² × 8 B = 512 KiB per plane, so 1 MiB sent and 1 MiB received per step), however few planes it owns. At 64 ranks each rank updates only 4 planes but still exchanges 2, so the exchange, including waiting for neighbours, dominates.
+**Beyond 32 threads.** 64 threads means two per physical core (hyperthreads). They add no memory bandwidth, and the speedup drops to 8.2–8.4×.
 
-### 4.2 Problem-size sensitivity (OpenMP spread, 100 steps)
+**MPI.** MPI is slower than OpenMP at every count. Comm + wait (slowest rank) jumps from 6% of the total time at 4 ranks to 57% at 8 and 82% at 16: with slabs, every interior rank sends one full plane to each of its two neighbours and receives one from each, every step (256² × 8 B = 512 KiB per plane, so 1 MiB sent and 1 MiB received per step), however few planes it owns, and waits for the slowest neighbour. At 32 ranks MPI reaches 6.50×, in all three repetitions (0.187–0.211 s), against 2.76× at 16 and 3.81× at 64. Our ranks are not pinned (`mpirun --bind-to none`) and we did not record where they ran, so the most likely explanation is placement: 32 ranks can occupy all 32 physical cores, one each, while with fewer ranks the operating system may place them on fewer chiplets, and 64 ranks put two on every core.
 
-| Size | Memory per array | Serial (32288) | Best speedup | Job |
-| --- | ---: | ---: | --- | --- |
-| 128³ | 16 MiB | 0.188 s | 17.28× at 16 threads (108% efficiency); 25.2× at 64 | 32321 |
-| 256³ | 128 MiB | 1.593 s | 4.66× at 16 threads | 32290 |
-| 512³ | 1 GiB | 12.307 s | 3.55× at 8 threads | 32322 |
+### 4.2 Problem-size sensitivity (OpenMP spread, 100 steps, job 44119)
 
-At 128³ the efficiency is above 100% from 2 to 16 threads. Our explanation: the two arrays (2 × 16 MiB) most likely fit in the combined L3 cache of the chiplets in use, so the threads read from cache rather than main memory, and main-memory bandwidth does not limit them. In these November runs the speedup levels off at 4.66× at 256³ and 3.55× at 512³. With 1000 steps the 128³ effect is smaller: 15.8× at 16 threads (98.8% efficiency, job 41136, §4 Alesia), and efficiency stays above 100% only at 2–8 threads. The two speedups use different references: 17.28× is against the serial program (job 32288), 15.8× against 1 OpenMP thread in job 41136 (1.720 s), so they are not directly comparable. Short runs exaggerate the cache effect, so the report uses the 1000-step result as the main 128³ number. The largest size scales worst; Andrés's cache-blocking optimisation (§5) targets exactly this case.
+| Size | Memory per array | Serial | Best speedup (efficiency) |
+| --- | ---: | ---: | --- |
+| 128³ | 16 MiB | 0.151 s | 21.86× at 64 threads (34%) |
+| 256³ | 128 MiB | 1.369 s | 9.45× at 32 threads (30%) |
+| 512³ | 1 GiB | 10.104 s | 6.66× at 16 threads (42%) |
+
+At 128³ the efficiency is above 100% at 2 and 4 threads (107.6% and 101.3%), and the speedup keeps rising up to 64 threads. Our explanation: the two arrays (2 × 16 MiB) most likely fit in the combined L3 cache of the chiplets in use, so the threads read from cache rather than main memory. At 512³ each step streams two 1-GiB arrays through main memory; the speedup peaks at 16 threads and falls to 5.27× at 64. The largest size scales worst; Andrés's cache-blocking optimisation (§5) targets exactly this case. The 1,000-step runs at 128³ are in §4 (Alesia, job 44134). Figures: `openmp_spread_scaling_128_job44119.png`, `openmp_spread_scaling_512_job44119.png`.
 
 ## 5. Profiling (Viktoriia's part: serial baseline)
 
@@ -75,4 +77,36 @@ We profiled the serial version at 256³ (job 32297). Hardware counters were not 
 
 ## 6. Technology comparison
 
-The full technology matrix is in `docs/technology_matrix.md` (Technology | Tested | Used in final application | Main observation | Evidence). In short: in the November julia runs OpenMP and MPI both level off at about 4.4–4.7× on one node, and both stop gaining beyond 16 threads or ranks, so on a single node the choice of programming model matters less than the memory system. <!-- V3: replace with the final same-job numbers after the freeze. --> Hardware-counter profiling (`perf`, PAPI) was not possible on SciTech and is listed as an unsuccessful attempt. <!-- Add one sentence each for PETSc, multi-node MPI and OpenACC once their results are merged. -->
+The full technology matrix is in `docs/technology_matrix.md` (Technology | Tested | Used in final application | Main observation | Evidence). In short: in the final baseline on fortran (job 44119), OpenMP reaches 9.4× on one node and MPI at most 6.5× (2.8× up to 16 ranks); both stay below the bandwidth limit measured in the same job (12.5×), so on a single node the memory system, more than the programming model, sets the limit. Hardware-counter profiling (`perf`, PAPI) was not possible on SciTech and is listed as an unsuccessful attempt. <!-- Add one sentence each for PETSc, multi-node MPI and OpenACC once their results are merged. -->
+
+## Appendix A.1 Viktoriia Stepanenko
+
+Team lead. My contribution covered the shared solver design, the serial, OpenMP and MPI versions, the Slurm workflow, the single-node baseline and its memory-bandwidth reference, and the coordination of the team.
+
+Completed contributions:
+
+- Designed and implemented the shared core (`src/heat3d.c`, `src/heat3d.h`: grid layout, initial condition, 7-point stencil, timer and the machine-readable `RESULT` line) and the serial, OpenMP and MPI versions (z-slabs with an `MPI_Sendrecv` halo exchange), together with the Makefile and the Slurm scripts (PR #1, #2).
+- Validated serial, OpenMP and MPI against each other (job 32282) and, after making `validate.sh` stop when a program is missing, re-validated all CPU versions including the cache-blocked one (job 43537, all PASS).
+- Ran the first clean single-node baseline on julia (jobs 32288–32293, PR #3), the problem-size study (jobs 32321, 32322, PR #5) and the serial profile with gprof and Valgrind cachegrind (job 32297, PR #4).
+- Wrote the one-job baseline (`make stream`, `slurm/run_baseline_job.sh`: STREAM, serial, OpenMP and MPI on the same 64 CPUs; test job 43539) and ran the final baselines at the frozen code on julia and fortran (jobs 44118, 44119; PR #37). Identified that the julia run was slowed by other users' jobs and based the single-node results on fortran.
+- Built the results pipeline (`scripts/collect.py`, `scripts/plot.py`; PR #1, #6, #12), restricted every figure to named jobs with the bandwidth limit from STREAM in the same job, and added the efficiency-table and resource-record tools (`scripts/efficiency.py`, `scripts/sacct_records.sh`) (PR #26).
+- Added node-load logging to every job header (`slurm/env.sh`, PR #20), which later showed why the julia baseline was slow.
+- Wrote report sections 1, 2, 4 (single node and problem size), 5 (serial baseline) and 6, and the OpenMP, MPI and STREAM rows of the technology matrix (PR #18, #26 and the final-numbers PR).
+- Coordinated the team: task plans and per-person fix lists, the code freeze and the re-run relay, pull-request reviews and merges, and the correspondence with the instructor about the 64-CPU limit and the UCX crashes.
+
+Merged repository contributions:
+
+| Pull request | Contribution |
+| --- | --- |
+| [PR #1](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/1) | Shared core, serial/OpenMP/MPI versions, Slurm scripts, first results |
+| [PR #2](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/2) | Makefile uses gcc and mpicc explicitly |
+| [PR #3](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/3) | Clean single-node baseline on julia, plots by OpenMP binding |
+| [PR #4](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/4) | gprof and cachegrind profile of the serial version |
+| [PR #5](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/5) | Problem-size study and temperature-field figure |
+| [PR #6](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/6) | collect.py skips profiling logs; corrected 256³ baseline |
+| [PR #12](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/12) | plot.py compares only runs with the same step count |
+| [PR #18](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/18) | Report sections 1, 2, 4, 5, 6 and technology matrix |
+| [PR #20](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/20) | Node-load logging in every job header |
+| [PR #26](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/26) | Validation fix and re-run, one-job baseline, same-job plots, text corrections, efficiency tools |
+| [PR #37](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/37) | Final baselines at the frozen code (jobs 44118, 44119) |
+

@@ -1,0 +1,4 @@
+JobID           JobName  Partition        NodeList  AllocCPUS    Elapsed   TotalCPU     MaxRSS      State 
+------------ ---------- ---------- --------------- ---------- ---------- ---------- ---------- ---------- 
+45105        gpu_measu+        gpu         haskell          2   00:02:23  02:09.789             COMPLETED 
+45105.batch       batch                    haskell          2   00:02:23  02:09.789   2191412K  COMPLETED 
