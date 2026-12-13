@@ -1,0 +1,147 @@
+=== job 45413 (petsc_vs_mpi) on fortran at 2026-12-13T21:37:20+01:00
+=== git commit: 6d2c5d8
+=== partition: cpu  nodes: fortran  ntasks: 64  cpus_per_task: 1
+=== allowed cpus: 44,45,61-74,132-147,300,301,317-330,388-403
+=== other jobs on this node at start: hpca42:64 hpcb37:64 hpca02:12 hpca02:10 hpca35:14 hpca02:8 rsanchez:16 hpca02:32 pc73:2 
+=== gcc: gcc (GCC) 13.2.0
+=== 
+=== Currently Loaded Modules:
+===   1) GCCcore/13.2.0                    11) PMIx/4.2.6-GCCcore-13.2.0
+===   2) GCC/13.2.0                        12) UCC/1.2.0-GCCcore-13.2.0
+===   3) numactl/2.0.16-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+===   4) libxml2/2.11.5-GCCcore-13.2.0     14) OpenBLAS/0.3.24-GCC-13.2.0
+===   5) libpciaccess/0.17-GCCcore-13.2.0  15) FlexiBLAS/3.3.1-GCC-13.2.0
+===   6) hwloc/2.9.2-GCCcore-13.2.0        16) FFTW/3.3.10-GCC-13.2.0
+===   7) OpenSSL/1.1                       17) gompi/2023b
+===   8) libevent/2.1.12-GCCcore-13.2.0    18) FFTW.MPI/3.3.10-gompi-2023b
+===   9) UCX/1.15.0-GCCcore-13.2.0         19) ScaLAPACK/2.2.0-gompi-2023b-fb
+===  10) libfabric/1.19.0-GCCcore-13.2.0   20) foss/2023b
+=== 
+===  
+=== 
+make: Nothing to be done for 'all'.
+mpicc -O3  -std=c11 -Wall -Wextra -I/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/PETSc/3.22.5-foss-2023b/include -o bin/heat_petsc src/heat_petsc.c src/heat3d.c -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/PETSc/3.22.5-foss-2023b/lib -Wl,-rpath,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/PETSc/3.22.5-foss-2023b/lib -lpetsc -lm
+=== which mpirun: /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/bin/mpirun
+=== MPIRUN=mpirun --mca plm ^slurm --bind-to none --mca pml ob1 --mca btl self,vader,tcp
+	libpetsc.so.3.22 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/PETSc/3.22.5-foss-2023b/lib/libpetsc.so.3.22 (0x0000750c1de00000)
+	libmpi.so.40 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/lib/libmpi.so.40 (0x0000750c1dbf6000)
+	libscalapack.so => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/ScaLAPACK/2.2.0-gompi-2023b-fb/lib/../lib64/libscalapack.so (0x0000750c1c800000)
+	libfftw3_mpi.so.3 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/FFTW.MPI/3.3.10-gompi-2023b/lib/../lib64/libfftw3_mpi.so.3 (0x0000750c1d671000)
+	libfftw3.so.3 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/FFTW.MPI/3.3.10-gompi-2023b/lib/../lib64/libfftw3.so.3 (0x0000750c1bc00000)
+	libmpi_usempif08.so.40 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/lib/../lib64/libmpi_usempif08.so.40 (0x0000750c1d638000)
+	libmpi_usempi_ignore_tkr.so.40 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/lib/../lib64/libmpi_usempi_ignore_tkr.so.40 (0x0000750c1d62b000)
+	libmpi_mpifh.so.40 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/lib/../lib64/libmpi_mpifh.so.40 (0x0000750c1c39d000)
+	libopen-rte.so.40 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/lib/libopen-rte.so.40 (0x0000750c1bf47000)
+	libopen-pal.so.40 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/lib/libopen-pal.so.40 (0x0000750c1bb51000)
+--- serial N=256 rep=1
+RESULT,serial,256,256,256,100,1,1,1,0,1.450283,1.450283,0.000000,2.6214400000e+07,9.9999999999e+01,1129.92
+--- serial N=256 rep=2
+RESULT,serial,256,256,256,100,1,1,1,0,1.390608,1.390608,0.000000,2.6214400000e+07,9.9999999999e+01,1178.41
+--- serial N=256 rep=3
+RESULT,serial,256,256,256,100,1,1,1,0,1.425894,1.425894,0.000000,2.6214400000e+07,9.9999999999e+01,1149.25
+--- mpi N=256 ranks=1 rep=1
+RESULT,mpi,256,256,256,100,1,1,1,0,1.384878,1.384821,0.000056,2.6214400000e+07,9.9999999999e+01,1183.29
+--- petsc N=256 ranks=1 rep=1
+=== DMDA process grid: 1 x 1 x 1 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,1,1,0,4.092251,3.611650,0.480601,2.6214400000e+07,9.9999999999e+01,400.44
+--- mpi N=256 ranks=1 rep=2
+RESULT,mpi,256,256,256,100,1,1,1,0,1.375794,1.375750,0.000043,2.6214400000e+07,9.9999999999e+01,1191.10
+--- petsc N=256 ranks=1 rep=2
+=== DMDA process grid: 1 x 1 x 1 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,1,1,0,4.001226,3.525593,0.475632,2.6214400000e+07,9.9999999999e+01,409.55
+--- mpi N=256 ranks=1 rep=3
+RESULT,mpi,256,256,256,100,1,1,1,0,1.370495,1.370450,0.000045,2.6214400000e+07,9.9999999999e+01,1195.70
+--- petsc N=256 ranks=1 rep=3
+=== DMDA process grid: 1 x 1 x 1 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,1,1,0,4.091369,3.609853,0.481516,2.6214400000e+07,9.9999999999e+01,400.53
+--- mpi N=256 ranks=2 rep=1
+RESULT,mpi,256,256,256,100,1,2,1,0,0.707972,0.694053,0.015153,2.6214400000e+07,9.9999999999e+01,2314.65
+--- petsc N=256 ranks=2 rep=1
+=== DMDA process grid: 1 x 1 x 2 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,2,1,0,2.105609,1.828286,0.310117,2.6214400000e+07,9.9999999999e+01,778.26
+--- mpi N=256 ranks=2 rep=2
+RESULT,mpi,256,256,256,100,1,2,1,0,0.709970,0.694346,0.017720,2.6214400000e+07,9.9999999999e+01,2308.13
+--- petsc N=256 ranks=2 rep=2
+=== DMDA process grid: 1 x 1 x 2 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,2,1,0,2.104169,1.801178,0.303914,2.6214400000e+07,9.9999999999e+01,778.79
+--- mpi N=256 ranks=2 rep=3
+RESULT,mpi,256,256,256,100,1,2,1,0,0.709250,0.694303,0.014991,2.6214400000e+07,9.9999999999e+01,2310.48
+--- petsc N=256 ranks=2 rep=3
+=== DMDA process grid: 1 x 1 x 2 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,2,1,0,2.194673,1.914521,0.372962,2.6214400000e+07,9.9999999999e+01,746.67
+--- mpi N=256 ranks=4 rep=1
+RESULT,mpi,256,256,256,100,1,4,1,0,0.462791,0.439422,0.096015,2.6214400000e+07,9.9999999999e+01,3540.92
+--- petsc N=256 ranks=4 rep=1
+=== DMDA process grid: 1 x 2 x 2 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,4,1,0,1.625440,1.173469,0.635064,2.6214400000e+07,9.9999999999e+01,1008.16
+--- mpi N=256 ranks=4 rep=2
+RESULT,mpi,256,256,256,100,1,4,1,0,0.456122,0.425127,0.103563,2.6214400000e+07,9.9999999999e+01,3592.69
+--- petsc N=256 ranks=4 rep=2
+=== DMDA process grid: 1 x 2 x 2 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,4,1,0,1.284582,1.022941,0.316864,2.6214400000e+07,9.9999999999e+01,1275.67
+--- mpi N=256 ranks=4 rep=3
+RESULT,mpi,256,256,256,100,1,4,1,0,0.407819,0.389071,0.055146,2.6214400000e+07,9.9999999999e+01,4018.22
+--- petsc N=256 ranks=4 rep=3
+=== DMDA process grid: 1 x 2 x 2 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,4,1,0,1.285977,1.026537,0.319984,2.6214400000e+07,9.9999999999e+01,1274.29
+--- mpi N=256 ranks=8 rep=1
+RESULT,mpi,256,256,256,100,1,8,1,0,0.304431,0.281680,0.109299,2.6214400000e+07,9.9999999999e+01,5382.85
+--- petsc N=256 ranks=8 rep=1
+=== DMDA process grid: 2 x 2 x 2 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,8,1,0,1.103147,0.888974,0.641269,2.6214400000e+07,9.9999999999e+01,1485.48
+--- mpi N=256 ranks=8 rep=2
+RESULT,mpi,256,256,256,100,1,8,1,0,0.312133,0.286929,0.048511,2.6214400000e+07,9.9999999999e+01,5250.03
+--- petsc N=256 ranks=8 rep=2
+=== DMDA process grid: 2 x 2 x 2 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,8,1,0,0.906198,0.638753,0.481165,2.6214400000e+07,9.9999999999e+01,1808.33
+--- mpi N=256 ranks=8 rep=3
+RESULT,mpi,256,256,256,100,1,8,1,0,0.382362,0.348755,0.181197,2.6214400000e+07,9.9999999999e+01,4285.75
+--- petsc N=256 ranks=8 rep=3
+=== DMDA process grid: 2 x 2 x 2 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,8,1,0,0.908569,0.642809,0.488450,2.6214400000e+07,9.9999999999e+01,1803.61
+--- mpi N=256 ranks=16 rep=1
+RESULT,mpi,256,256,256,100,1,16,1,0,0.231644,0.192139,0.133727,2.6214400000e+07,9.9999999999e+01,7074.23
+--- petsc N=256 ranks=16 rep=1
+=== DMDA process grid: 2 x 2 x 4 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,16,1,0,0.693593,0.475150,0.463451,2.6214400000e+07,9.9999999999e+01,2362.63
+--- mpi N=256 ranks=16 rep=2
+RESULT,mpi,256,256,256,100,1,16,1,0,0.270605,0.197417,0.188460,2.6214400000e+07,9.9999999999e+01,6055.71
+--- petsc N=256 ranks=16 rep=2
+=== DMDA process grid: 2 x 2 x 4 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,16,1,0,0.788207,0.516635,0.561727,2.6214400000e+07,9.9999999999e+01,2079.03
+--- mpi N=256 ranks=16 rep=3
+RESULT,mpi,256,256,256,100,1,16,1,0,0.236827,0.203054,0.138042,2.6214400000e+07,9.9999999999e+01,6919.43
+--- petsc N=256 ranks=16 rep=3
+=== DMDA process grid: 2 x 2 x 4 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,16,1,0,0.462353,0.316343,0.269781,2.6214400000e+07,9.9999999999e+01,3544.28
+--- mpi N=256 ranks=32 rep=1
+RESULT,mpi,256,256,256,100,1,32,1,0,0.204167,0.153265,0.153928,2.6214400000e+07,9.9999999999e+01,8026.32
+--- petsc N=256 ranks=32 rep=1
+=== DMDA process grid: 4 x 2 x 4 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,32,1,0,0.533369,0.337292,0.423202,2.6214400000e+07,9.9999999999e+01,3072.37
+--- mpi N=256 ranks=32 rep=2
+RESULT,mpi,256,256,256,100,1,32,1,0,0.251937,0.198485,0.207351,2.6214400000e+07,9.9999999999e+01,6504.42
+--- petsc N=256 ranks=32 rep=2
+=== DMDA process grid: 4 x 2 x 4 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,32,1,0,0.576340,0.362421,0.473800,2.6214400000e+07,9.9999999999e+01,2843.30
+--- mpi N=256 ranks=32 rep=3
+RESULT,mpi,256,256,256,100,1,32,1,0,0.223982,0.168090,0.173505,2.6214400000e+07,9.9999999999e+01,7316.23
+--- petsc N=256 ranks=32 rep=3
+=== DMDA process grid: 4 x 2 x 4 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,32,1,0,0.460987,0.292327,0.365552,2.6214400000e+07,9.9999999999e+01,3554.78
+--- mpi N=256 ranks=64 rep=1
+RESULT,mpi,256,256,256,100,1,64,1,0,0.437952,0.102151,0.410114,2.6214400000e+07,9.9999999999e+01,3741.75
+--- petsc N=256 ranks=64 rep=1
+=== DMDA process grid: 4 x 4 x 4 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,64,1,0,0.442117,0.233373,0.362704,2.6214400000e+07,9.9999999999e+01,3706.50
+--- mpi N=256 ranks=64 rep=2
+RESULT,mpi,256,256,256,100,1,64,1,0,0.330163,0.076712,0.296598,2.6214400000e+07,9.9999999999e+01,4963.33
+--- petsc N=256 ranks=64 rep=2
+=== DMDA process grid: 4 x 4 x 4 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,64,1,0,0.565779,0.183471,0.505357,2.6214400000e+07,9.9999999999e+01,2896.37
+--- mpi N=256 ranks=64 rep=3
+RESULT,mpi,256,256,256,100,1,64,1,0,0.427071,0.072167,0.394626,2.6214400000e+07,9.9999999999e+01,3837.08
+--- petsc N=256 ranks=64 rep=3
+=== DMDA process grid: 4 x 4 x 4 ranks over global 256 x 256 x 256
+RESULT,petsc,256,256,256,100,1,64,1,0,0.533506,0.237160,0.460675,2.6214400000e+07,9.9999999999e+01,3071.58
+=== petsc_vs_mpi done
