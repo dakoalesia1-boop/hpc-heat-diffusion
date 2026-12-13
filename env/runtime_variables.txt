@@ -10,7 +10,7 @@ OpenMP submission overrides:
 PLACES=cores
 BIND=close or spread
 
-Extended-step OpenMP experiment (job 41136):
+Extended-step OpenMP experiment (job 41136; frozen-code rerun job 44134):
 N=128
 STEPS=1000
 REPS=3
@@ -58,9 +58,24 @@ Default CPUs per task=1
 PLANES=unset (default strong scaling)
     Grid dimensions: N x N x N.
 
-PLANES=32 (development weak-scaling configuration)
+PLANES=32 (weak-scaling configuration)
     Grid dimensions: N x N x (PLANES * total ranks).
     Maintains a constant nominal grid volume per rank.
+
+Final multi-node experiment (slurm/run_j3fix.sh, job 44313):
+    N=256
+    STEPS=100
+    REPS=5
+    PLANES=32
+    Cases: 1 node x 1 and 16 ranks, 2 nodes x 16 and 32 ranks,
+           strong and weak scaling, plus 1 node x 16 ranks with
+           OMPI_MCA_pml=ob1 and OMPI_MCA_btl=self,vader,tcp
+    Nodes=fortran,julia
+
+UCX workaround for new multi-node srun runs (from the instructor,
+after our final runs; not used in job 44313):
+    export OMPI_MCA_pml=ob1
+    export OMPI_MCA_btl=self,vader,tcp
 
 Single-node weak scaling (job 42005):
     N=256
@@ -83,6 +98,8 @@ Cache-blocked OpenMP:
     Default number of Y rows per cache block.
     Development sweep: BY=8, 16, 32, 64.
     Evidence: jobs 41709-41712.
+  BY=N/64 (final comparison, slurm/run_compare_blocked.sh, job 44127)
+    64 y-blocks: BY=4 at 256^3, BY=8 at 512^3, so 64 threads all get work.
     The number of available Y-blocks limits the number
     of threads that can perform useful work.
     BY is printed in the raw log but is not included
@@ -117,7 +134,7 @@ PETSc benchmark and diagnostics:
 - DMDA diagnostic: -dm_view ::ascii
 - PETSc profiling diagnostic: -log_view :ascii
 - Development benchmark evidence: job 42284.
-- Successful diagnostic rerun remains to be confirmed.
+- Successful diagnostic run: job 43540.
 
 Shared-node workload logging:
 - Integrated through PR #20.

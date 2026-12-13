@@ -35,6 +35,8 @@ Native OpenMP compilation (N2, Andres):
     sbatch slurm/build_native.sh
 
   Development build evidence: job 41416
+  Final comparison: slurm/run_compare_blocked.sh builds the native
+  executable itself on fortran, inside the measured job (job 44127).
 
   Compiler flags:
     gcc -O3 -march=native -std=c11 -Wall -Wextra -fopenmp
@@ -67,6 +69,7 @@ Cache-blocked OpenMP:
   Executable: bin/heat_omp_blocked
   Runtime blocking parameter: BY (default 16)
   Development validation: job 41703
+  Final validation at the frozen code: job 44314
 
 OpenACC GPU:
   Source: src/heat_acc.c
@@ -78,7 +81,9 @@ OpenACC GPU:
   Build: make -B acc
   Executables: bin/heat_acc and bin/heat_acc_naive
   Build location: inside the GPU allocation
-  Submission script: slurm/run_gpu.sh
+  Submission scripts: slurm/run_gpu.sh (build and validation),
+    slurm/run_gpu_measure.sh (build, validation, measurements, Nsight)
+  Final validation and measurements: job 45105
 
   The -gpu=cc89 flag targets the NVIDIA RTX 6000 Ada
   Generation GPU used on haskell.

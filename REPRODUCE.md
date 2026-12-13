@@ -2,6 +2,10 @@
 
 How to reproduce our experiments on the SciTech cluster. Run every command from the repository root.
 
+The final job for every result in the report, with its commit, node and submit command, is listed in
+[section 8](#8-final-results-and-reproducibility). Sections 3 to 7 explain each experiment;
+development runs are kept as history and marked as such.
+
 ## 1. Connect and get the code
 
 ```bash
@@ -202,7 +206,7 @@ sbatch slurm/run_gpu.sh
 
 Do not run the GPU executables directly on the login node.
 
-GPU jobs 42286 and 41671 confirm NVIDIA nvc 25.7-0, the nvhpc/25.7 module and the availability of Nsight Systems (nsys).
+GPU jobs 45105 (final), 42286 and 41671 confirm NVIDIA nvc 25.7-0, the nvhpc/25.7 module and the availability of Nsight Systems (nsys).
 
 ## 4. Command line (same for every version)
 
@@ -256,31 +260,36 @@ Wait for this job to complete successfully before submitting the PETSc validatio
 sbatch slurm/validate_petsc.sh
 ```
 
-This compares the PETSc implementation using one and four MPI ranks against the serial reference.
+This compares the PETSc implementation using one, four and eight MPI ranks against the serial reference. With eight ranks, PETSc splits the grid in all three directions (2 x 2 x 2).
 
 Expected output:
 
 ```text
-PETSC MATCHES SERIAL (np=1 and np=4)
+PETSC MATCHES SERIAL (np=1, 4 and 8)
 ```
 
 Run the two validation jobs sequentially because both scripts write to the same serial reference file in `results/validation/`.
 
-### Existing validation evidence
+### Validation evidence
+
+Final validation at the frozen code:
+
+| Validation | Job ID | Commit | Maximum absolute difference | Result |
+| --- | --- | --- | --- | --- |
+| OpenMP, blocked OpenMP and MPI | [44314](results/logs/validate_44314.log) | 867d3a3 | 0.000e+00 for all three comparisons | PASS |
+| PETSc, 1, 4 and 8 MPI ranks | [44117](results/logs/validate_petsc_44117.log) | 2373d4b | 0.000e+00 for all three comparisons | PASS |
+| OpenACC v1 (naive) and v2 (data region) | [45105](results/logs/gpu_measure_45105.log) | 3e68b90 | 2.132e-14 | PASS |
+
+Development validation, kept as history:
 
 | Validation | Job ID | Maximum absolute difference | Result |
 | --- | --- | --- | --- |
 | OpenMP and MPI against serial | [41133](results/logs/validate_41133.log) | 0.000e+00 | PASS |
-| PETSc, one MPI rank | [41141](results/logs/validate_petsc_41141.log) | 0.000e+00 | PASS |
-| PETSc, four MPI ranks | [41141](results/logs/validate_petsc_41141.log) | 0.000e+00 | PASS |
+| PETSc, one and four MPI ranks | [41141](results/logs/validate_petsc_41141.log) | 0.000e+00 | PASS |
 | Cache-blocked OpenMP | [41703](results/logs/validate_41703.log) | 0.000e+00 | PASS |
 | OpenMP, blocked OpenMP and MPI | [43537](results/logs/validate_43537.log) | 0.000e+00 for all three comparisons | PASS |
 
-These are development-stage validation results.
-
-The PETSc validation log records a Git revision that predates the PETSc implementation commit. Therefore, the log demonstrates numerical agreement but does not establish reproducibility from that recorded revision alone.
-
-All final implementations must be validated again at the frozen Git revision before collecting final performance results.
+The development PETSc log (41141) records a Git revision that predates the PETSc implementation commit. The final PETSc validation (44117) records commit 2373d4b, which contains the PETSc implementation.
 
 ### Cache-blocked OpenMP correctness validation
 
@@ -312,7 +321,8 @@ Updated validation job 43537 also passed all three comparisons
 (OpenMP, blocked OpenMP and MPI) with zero maximum absolute
 difference.
 
-The validation must be repeated after integration at the frozen Git revision.
+Final validation at the frozen code: job 44314, all three
+comparisons PASS with zero maximum absolute difference.
 
 ### Verified GPU hardware and compiler environment
 
@@ -323,7 +333,7 @@ The validation must be repeated after integration at the frozen Git revision.
 | Compiler | nvc 25.7-0 | nvc 25.7-0 |
 | Module | nvhpc/25.7 | nvhpc/25.7 |
 | Nsight Systems | Available | Available |
-| Evidence job | 42286 | 41671 |
+| Evidence job | 45105 (final), 42286 | 41671 |
 
 The course CUDA container provides CUDA 12.8 but did not provide the nvc OpenACC compiler in job 41671. Use the NVIDIA HPC SDK module for OpenACC compilation.
 
@@ -342,18 +352,17 @@ The current implementation initializes the NVIDIA accelerator before starting th
 Development validation job 41685 preceded the GPU initialization
 and explicit architecture-target changes merged through PR #16.
 
-The updated implementation was validated in job 42286,
-at Git revision `6ca9e12`, before performance measurements.
+The updated implementation was validated in development job
+42286 (Git revision `6ca9e12`) and again at the frozen code in
+job 45105 (commit `3e68b90`), each time before the performance
+measurements of the same job.
 
-| Implementation | Maximum absolute difference | Tolerance | Job |
-| --- | --- | --- | --- |
-| OpenACC naive | 2.132e-14 | 1.0e-10 | 42286 |
-| OpenACC persistent data region | 2.132e-14 | 1.0e-10 | 42286 |
+| Implementation | Maximum absolute difference | Tolerance | Final job | Development job |
+| --- | --- | --- | --- | --- |
+| OpenACC naive | 2.132e-14 | 1.0e-10 | 45105 | 42286 |
+| OpenACC persistent data region | 2.132e-14 | 1.0e-10 | 45105 | 42286 |
 
 Both comparisons passed at 64^3 and 200 time steps.
-
-These are development-stage results. Validation and performance
-measurements must be repeated at the frozen revision.
 
 ### OpenACC correctness validation
 
@@ -455,13 +464,13 @@ Profiling summaries are written to:
 Preserve existing profiling evidence before rerunning the script,
 because it overwrites the profiling files.
 
-Development evidence is available in
-`results/logs/gpu_measure_42286.log` and `results/kohana_gpu.md`
-(PR #24).
+Final evidence at the frozen code: `results/logs/gpu_measure_45105.log`
+(PR #42); all medians are within 1% of the development run
+`results/logs/gpu_measure_42286.log` (PR #24). Analysis:
+`results/kohana_gpu.md`.
 
-The historical CPU comparisons in the development analysis are
-provisional. Final CPU-versus-GPU comparisons must use the
-updated controlled CPU baseline experiments.
+CPU-versus-GPU comparisons use the final single-node CPU
+baseline on fortran (job 44119).
 
 Run validation and measurement jobs sequentially when they
 share the serial reference output path.
@@ -487,12 +496,14 @@ share the serial reference output path.
 | OpenACC build and validation | `sbatch slurm/run_gpu.sh` | 64^3, 200 steps, 1 GPU |
 | OpenACC performance and profiling | `sbatch slurm/run_gpu_measure.sh` | Three grid sizes, extended-step experiment, 1 GPU |
 | Cache-blocked OpenMP | `EXE=./bin/heat_omp_blocked sbatch slurm/run_openmp.sh` | 256^3, 1–16 threads, BY=16 |
+| Controlled CPU optimisation comparison | `sbatch -w fortran slurm/run_compare_blocked.sh` | STREAM, serial, plain, `-march=native` and blocked OpenMP in one allocation; 256^3 and 512^3, 1–64 threads, BY = N/64 |
+| CPU profiling | `sbatch slurm/profile.sh` | gprof and Cachegrind, 256^3; Cachegrind simulation at 512^3 |
 
 The native build and cache-blocked OpenMP implementations are integrated into the main branch (PR #19).
 
-The initial multi-node experiments were merged through PR #9 and PR #14. The revised controlled comparison was merged through PR #23 and supersedes the earlier multi-node performance comparison.
+The initial multi-node experiments were merged through PR #9 and PR #14. The revised controlled comparison was merged through PR #23 and supersedes the earlier multi-node performance comparison; its final run at the frozen code is job 44313 (PR #40).
 
-The OpenACC implementation, validation script and performance measurement script have been merged. Updated development validation, measurements and profiling completed in job 42286 (PR #24). Frozen-revision measurements remain pending.
+The OpenACC implementation, validation script and performance measurement script have been merged. Development measurements: job 42286 (PR #24). Final measurements and profiles at the frozen code: job 45105 (PR #42).
 
 The standard benchmark configuration uses 100 time steps and three repetitions. The controlled multi-node J3-fix experiment uses five repetitions per configuration.
 
@@ -510,6 +521,8 @@ The standard benchmark configuration uses 100 time steps and three repetitions. 
 | Native OpenMP build | 1 | 1 | 4 | 2G | 5 min |
 | Controlled multi-node MPI (J3-fix) | 2 | 32 | 1 | 8G | 30 min |
 | Cache-blocked OpenMP | 1 | 1 | 16 | 4G | 30 min |
+| Controlled CPU optimisation comparison | 1 | 1 | 64 | 8G | 45 min |
+| CPU profiling | 1 | 1 | 2 | 8G | 30 min |
 | NVIDIA compiler verification | 1 | 1 | 2 | 4G | 5 min |
 | OpenACC build and validation | 1 | 1 | 2 | 4G | 10 min |
 | OpenACC performance and profiling | 1 | 1 | 2 | 8G | 20 min |
@@ -559,9 +572,14 @@ A short functional test is available:
 N_TEST=64 REPS=1 sbatch slurm/run_baseline_job.sh
 ```
 
-Development job 43539 confirms that the controlled baseline
-script was tested successfully. It is not a final performance
-baseline.
+Final baselines at the frozen code (commit `3e68b90`):
+
+- Job 44119 on fortran: used for every single-node result in the report.
+- Job 44118 on julia: not used. The job header lists 62 CPUs of other
+  users' jobs on julia at start; STREAM Copy reached 120.1 GB/s against
+  238.8 GB/s on fortran, and one-thread OpenMP was slower than serial.
+
+Functional test of the script: job 43539.
 
 ### MPI launcher
 
@@ -616,9 +634,8 @@ The header now records:
 - Other jobs visible on the executing node at startup, including usernames and CPU counts.
 - GCC version and loaded modules.
 
-Updated development validation job 43537 passed all three
-CPU numerical comparisons. Use this successful validation
-as the current development correctness evidence.
+The final CPU correctness evidence is validation job 44314
+(all three comparisons PASS at the frozen code).
 
 Always rebuild the required executables after updating the repository and before submitting validation or performance jobs.
 
@@ -684,9 +701,15 @@ Submit the controlled comparison:
 sbatch slurm/run_petsc_vs_mpi.sh
 ```
 
-The script requests 64 Slurm CPUs on julia and alternates
+The script requests 64 Slurm CPUs (julia by default) and first
+measures serial at the same grid size, then alternates
 hand-written MPI and PETSc measurements for each rank count
-and repetition within the same allocation.
+and repetition within the same allocation. The final run uses
+fortran, like the single-node baseline:
+
+```bash
+sbatch --nodelist=fortran slurm/run_petsc_vs_mpi.sh
+```
 
 The default configuration is a 256^3 grid, 100 time steps,
 three repetitions and rank counts from 1 to 64 in powers
@@ -698,9 +721,9 @@ A short functional test is available:
 N=64 REPS=1 sbatch slurm/run_petsc_vs_mpi.sh
 ```
 
-Development job 43544 provides successful functional-test
-evidence. The final 256^3 comparison will be performed at
-the frozen revision.
+Functional tests at 64^3: job 43544 (development) and job
+44116 (frozen code, with the serial reference in the same job).
+Final 256^3 comparison: pending.
 
 #### Development comparison evidence
 
@@ -760,9 +783,35 @@ sbatch --nodelist=fortran slurm/build_native.sh
 
 Wait for the native build job to complete successfully before submitting benchmarks.
 
-The N4 development experiments compared standard, native and cache-blocked OpenMP on fortran, using the same allowed CPUs, spread binding and three repetitions per configuration.
+#### Final controlled comparison
 
-The following commands reproduce the documented benchmark settings. Submit and complete the jobs sequentially to avoid exceeding the student CPU allocation limit.
+The final comparison runs everything in one allocation on fortran:
+STREAM, serial, then plain, `-march=native` and cache-blocked OpenMP
+taking turns for each thread count and repetition (same CPUs, same moment).
+The script builds the standard, STREAM and native executables itself.
+
+```bash
+sbatch -w fortran slurm/run_compare_blocked.sh
+```
+
+| Setting | Value |
+| --- | --- |
+| Grids | 256^3 and 512^3 (`SIZES`), 100 steps |
+| Threads | 1, 2, 4, 8, 16, 32, 64 (`THREADS`) |
+| Repetitions | 3 (`REPS`) |
+| Placement | `OMP_PLACES=cores`, `OMP_PROC_BIND=spread` |
+| Block size | BY = N/64, so 64 y-blocks: BY=4 at 256^3, BY=8 at 512^3 |
+
+The native executable prints the version `openmp`; the script renames its
+RESULT lines to `openmp-native`.
+
+Final evidence: job 44127 (commit `867d3a3`). Analysis: [results/andres_optimization.md](results/andres_optimization.md).
+
+#### Development experiments (history)
+
+The N4 development experiments compared standard, native and cache-blocked OpenMP on fortran in separate jobs, using the same allowed CPUs, spread binding and three repetitions per configuration.
+
+The following commands reproduce those development settings. Submit and complete the jobs sequentially to avoid exceeding the student CPU allocation limit.
 
 #### 256^3 experiments
 
@@ -827,7 +876,9 @@ Development evidence:
 - Job 41703: numerical correctness validation.
 - Job 41708: reference benchmark.
 - Jobs 41709-41712: BY parameter sweep.
-- Jobs 42274 and 42277: final N4 development comparisons using BY=16.
+- Jobs 42274 and 42277: N4 development comparisons using BY=16.
+
+The final comparison (job 44127) uses BY = N/64 instead, so that 64 threads all get work.
 
 ### CPU profiling
 
@@ -845,22 +896,22 @@ The profiling script performs:
 - Cachegrind analysis of the serial solver on a 256^3 grid over 5 steps.
 - Cachegrind analysis of standard OpenMP with one thread.
 - Cachegrind analysis of blocked OpenMP with one thread and BY=16.
+- Cachegrind simulation at 512^3 (3 steps, one thread) with a 2 MiB last-level cache, about one core's share of the L3: standard OpenMP against blocked OpenMP with BY=8.
 
-The script loads Valgrind/3.23.0-gompi-2023b and simulates a 32 MiB last-level cache with 16-way associativity and 64-byte cache lines.
+The script loads Valgrind/3.23.0-gompi-2023b and simulates a 32 MiB last-level cache (2 MiB for the 512^3 simulation) with 16-way associativity and 64-byte cache lines.
 
-Hardware performance counters are restricted on SciTech. Cachegrind provides simulated cache statistics rather than direct hardware measurements.
+Hardware performance counters are restricted on SciTech (`perf_event_paranoid=4`). Cachegrind provides simulated cache statistics rather than direct hardware measurements.
 
-Profiling evidence: job 42279.
+Final profiling evidence: job 44128 (commit `867d3a3`). Development: jobs 32297, 42279 and 43990.
 
-The one-thread Cachegrind experiment did not demonstrate a reduction in last-level cache misses from blocking. Therefore, the observed parallel performance improvement should not be attributed to reduced cache misses without further evidence.
+With the 32 MiB cache at 256^3, blocking did not reduce last-level misses: the three planes the stencil needs already fit. With the 2 MiB cache at 512^3, where they do not fit, blocking reduced last-level read misses from 166.8 million to 79.5 million (job 44128). This supports the locality explanation, but it is a simulation of one thread, not a hardware measurement.
 
 Profiling outputs are written to results/profiling/. Preserve the profiling job log and do not include profiling runs in the performance benchmark dataset.
 
-All development performance results remain subject to frozen-revision verification.
-
 ### Extended-step OpenMP experiment
 
-To reproduce the extended-step OpenMP experiment from job 41136:
+To reproduce the extended-step OpenMP experiment (development job 41136;
+rerun at the frozen code: job 44134, commit `867d3a3`):
 
 ```bash
 N=128 STEPS=1000 BIND=spread sbatch --nodelist=julia --cpus-per-task=64 slurm/run_openmp.sh
@@ -878,6 +929,7 @@ This uses:
 
 Supporting evidence:
 
+- [Frozen-code rerun log](results/logs/openmp_44134.log)
 - [Raw experiment log](results/logs/openmp_41136.log)
 - [Processed CSV](results/csv/alesia_openmp_128_1000.csv)
 - [Experimental findings and limitations](results/alesia_fullnode.md)
@@ -945,8 +997,9 @@ All configurations use the Slurm srun launcher with ranks
 distributed evenly across the participating nodes and
 CPU binding disabled.
 
-The 16-rank comparison in job 42570 uses the same number
-of physical cores within the same job. The recorded CPU
+The 16-rank comparison (final job 44313; development job
+42570) uses the same number of physical cores within the
+same job. The recorded CPU
 affinities are consistent with eight physical cores and
 their SMT siblings, distributed differently between the
 one-node and two-node cases.
@@ -979,17 +1032,25 @@ additive components of total execution time.
 Reported timing ratios use the median of the individual
 per-run ratios.
 
-#### Development evidence
+#### Final evidence
+
+Job 44313 (commit `867d3a3`, fortran and julia), validated by
+job 44314 at the same commit. The figure
+`results/plots/multinode_scaling.png` is drawn from this job.
+
+Slurm reports job 44313 as COMPLETED, but one of the five runs
+in each two-node case crashed inside UCX on julia. The plotting
+script and the report use the four valid runs per two-node case;
+every single-node case has five.
+
+#### Development evidence (history)
 
 | Job ID | Experiment |
 | --- | --- |
 | 42544 | Initial controlled comparison and timing variability investigation |
-| 42570 | Revised strong and weak scaling, five repetitions per configuration |
+| 42570 | Revised strong and weak scaling, five repetitions per configuration (commit `578978c`) |
 | 42003 | Network transport and RDMA device investigation |
 | 41359, 41363 | Multi-node configurations with UCX failures |
-
-The current development figure is based on job 42570,
-recorded at Git revision `578978c`.
 
 Raw evidence:
 [results/logs/j3fix_42570.log](results/logs/j3fix_42570.log).
@@ -998,9 +1059,6 @@ Earlier strong-scaling jobs 41335, 41339 and 41359,
 and weak-scaling jobs 42005 and 42006, are retained as
 historical evidence. They are superseded by the controlled
 same-job comparison.
-
-Final measurements must be repeated at the frozen
-experimental revision.
 
 #### Network configuration and limitations
 
@@ -1023,9 +1081,23 @@ The diagnostic does not establish the precise cause of
 the earlier UCX failures.
 
 Three-node experiments involving haskell encountered
-UCX failures (jobs 41359 and 41363). These failures were
-reported to the professor, who is escalating them to
-the cluster administrators.
+UCX failures (jobs 41359 and 41363), and one run in five
+per two-node case crashed on julia in the final job 44313.
+After our final runs, the instructor and cluster support
+traced the crashes to UCX and suggested a workaround, which
+ran 25 times without a crash in their test. For any new
+multi-node run, add these two lines to the Slurm script
+before the first `srun`:
+
+```bash
+export OMPI_MCA_pml=ob1
+export OMPI_MCA_btl=self,vader,tcp
+```
+
+`slurm/run_j3fix.sh` sets them only for its final
+single-node ob1/vader cases, so its two-node cases in job
+44313 used UCX. Check every log for crashes, even when
+Slurm reports the job as completed.
 
 Three-node scaling is excluded from the final performance
 comparison. Failed or incomplete configurations must not
@@ -1128,15 +1200,23 @@ The plotting script requires explicit benchmark job IDs
 to prevent unrelated experimental allocations from being
 combined accidentally.
 
-For example, reproduce the historical 256^3 OpenMP
-development experiment:
+Final figures from the controlled baseline on fortran
+(job 44119), one call per grid size:
 
 ```bash
-~/plotenv/bin/python scripts/plot.py --jobs 32290 --n 256
+~/plotenv/bin/python scripts/plot.py --jobs 44119 --n 256
+~/plotenv/bin/python scripts/plot.py --jobs 44119 --n 128
+~/plotenv/bin/python scripts/plot.py --jobs 44119 --n 512
 ```
 
-For the final controlled baseline, replace the example
-job ID with the corresponding frozen-revision job ID.
+This writes the OpenMP, MPI and speedup-versus-STREAM figures
+with `_job44119` in their names. The historical 256^3 OpenMP
+development figure comes from
+`~/plotenv/bin/python scripts/plot.py --jobs 32290 --n 256`.
+
+The speedup and efficiency table is produced with
+`python3 scripts/efficiency.py --jobs 44118 44119 44127 44134`
+(`results/csv/efficiency.csv`).
 
 Generate separate figures for each compute node. Do not
 combine results from different nodes into a single
@@ -1160,11 +1240,13 @@ The dedicated plotting script reads one controlled
 J3-fix experiment log directly rather than using the
 collected CSV.
 
-To reproduce the development figure:
+To reproduce the final figure (job 44313):
 
 ```bash
-~/plotenv/bin/python scripts/plot_multinode.py results/logs/j3fix_42570.log
+~/plotenv/bin/python scripts/plot_multinode.py results/logs/j3fix_44313.log
 ```
+
+The development figure came from `results/logs/j3fix_42570.log`.
 
 The output is:
 
@@ -1177,10 +1259,8 @@ The figure contains two panels:
 
 Both panels report median total execution time and
 comm + wait (slowest rank), including the single-node
-ob1/vader comparison.
-
-For the final figure, replace the log argument with
-the frozen-revision J3-fix job log.
+ob1/vader comparison. The script also prints every median
+it plots, with the number of valid runs.
 
 The current plotting script labels the default grid
 dimensions and time-step count explicitly. Use the
@@ -1259,14 +1339,74 @@ Any bandwidth-derived speedup reference is specific to the
 selected workload, node and measurement conditions. It must
 not be interpreted as a universal performance ceiling.
 
-Final bandwidth and speedup values will be obtained from
-the frozen-revision controlled baseline experiments.
+Final values (job 44119, fortran): STREAM Copy 238.8 GB/s and
+Triad 213.7 GB/s; at 16 bytes per update this allows at most
+12.47x the serial speed at 256^3, and the best OpenMP run
+reaches 9.45x (76% of that limit).
 
 ## 8. Final results and reproducibility
 
-Final performance experiments must record the frozen experimental Git revision.
+### Frozen code
 
-The final submission will additionally be identified by the Git tag `v1.0-final`, once created by the team. The submission revision may include documentation, experimental logs and report updates committed after the experimental freeze.
+All final experiments ran at one of three commits: `3e68b90`, `867d3a3` and `2373d4b`.
+The code is identical at all three, and at the submission revision:
+
+```bash
+git diff --stat 3e68b90 867d3a3 -- src tools Makefile slurm/env.sh   # prints nothing
+git diff --stat 3e68b90 2373d4b -- src tools Makefile slurm/env.sh   # prints nothing
+```
+
+The later commits only add logs, results and documentation.
+
+### Final jobs
+
+Each log records its job ID, commit, node, allowed CPUs, other users' jobs at start and loaded modules.
+Resource records from `sacct` are in `results/sacct/<job ID>.txt`.
+
+| Experiment | Job | Commit | Node | Submit command | Log |
+| --- | --- | --- | --- | --- | --- |
+| CPU validation (OpenMP, blocked OpenMP, MPI) | 44314 | 867d3a3 | fortran | `sbatch slurm/validate.sh` | [validate_44314](results/logs/validate_44314.log) |
+| PETSc validation (1, 4, 8 ranks) | 44117 | 2373d4b | julia | `sbatch slurm/validate_petsc.sh` | [validate_petsc_44117](results/logs/validate_petsc_44117.log) |
+| Single-node baseline: STREAM, serial, OpenMP, MPI (used in the report) | 44119 | 3e68b90 | fortran | `sbatch -w fortran slurm/run_baseline_job.sh` | [baseline_44119](results/logs/baseline_44119.log) |
+| Same baseline on julia (not used: node shared with other jobs) | 44118 | 3e68b90 | julia | `sbatch -w julia slurm/run_baseline_job.sh` | [baseline_44118](results/logs/baseline_44118.log) |
+| CPU optimisation: plain, `-march=native`, blocked OpenMP | 44127 | 867d3a3 | fortran | `sbatch -w fortran slurm/run_compare_blocked.sh` | [compare_blocked_44127](results/logs/compare_blocked_44127.log) |
+| Profiling: gprof and Cachegrind | 44128 | 867d3a3 | julia | `sbatch slurm/profile.sh` | [profile_44128](results/logs/profile_44128.log) |
+| Extended-step OpenMP, 128^3, 1,000 steps | 44134 | 867d3a3 | julia | `N=128 STEPS=1000 BIND=spread sbatch --nodelist=julia --cpus-per-task=64 slurm/run_openmp.sh` | [openmp_44134](results/logs/openmp_44134.log) |
+| Multi-node MPI, strong and weak scaling | 44313 | 867d3a3 | fortran, julia | `sbatch -w julia,fortran slurm/run_j3fix.sh` | [j3fix_44313](results/logs/j3fix_44313.log) |
+| PETSc vs MPI test, 64^3 | 44116 | 2373d4b | julia | `N=64 REPS=1 sbatch slurm/run_petsc_vs_mpi.sh` | [petsc_vs_mpi_44116](results/logs/petsc_vs_mpi_44116.log) |
+| PETSc vs MPI, 256^3 | pending | | fortran | `sbatch --nodelist=fortran slurm/run_petsc_vs_mpi.sh` | |
+| OpenACC validation, measurements and Nsight Systems | 45105 | 3e68b90 | haskell | `sbatch slurm/run_gpu_measure.sh` | [gpu_measure_45105](results/logs/gpu_measure_45105.log) |
+
+Run the validation jobs one after another: they write the same serial reference file.
+Job 44313 is reported as COMPLETED by Slurm, but one run per two-node case crashed inside UCX;
+the report uses the four valid runs per case (see section 6, Multi-node MPI experiments).
+
+### Figures and tables from the final jobs
+
+```bash
+python3 scripts/collect.py
+python3 scripts/efficiency.py --jobs 44118 44119 44127 44134          # results/csv/efficiency.csv
+for n in 128 256 512; do ~/plotenv/bin/python scripts/plot.py --jobs 44119 --n $n; done
+~/plotenv/bin/python scripts/plot_multinode.py results/logs/j3fix_44313.log
+bash scripts/sacct_records.sh 44116 44117 44118 44119 44127 44128 44134 44313 44314 45105
+```
+
+### Fresh-clone verification
+
+From a new clone of the submission revision: build, then run both validation jobs in order.
+
+```bash
+git clone https://github.com/dakoalesia1-boop/hpc-heat-diffusion.git fresh && cd fresh
+source slurm/env.sh && make && make stream
+J=$(sbatch --parsable slurm/validate.sh)
+sbatch --dependency=afterany:$J slurm/validate_petsc.sh
+```
+
+Fresh-clone jobs: pending.
+
+### Submission
+
+The final submission is identified by the Git tag `v1.0-final`. The submission revision may include documentation, experimental logs and report updates committed after the experimental freeze.
 
 Final experiments must record:
 
