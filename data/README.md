@@ -49,6 +49,9 @@ serial reference:
 
 - `results/validation/petsc_np1.raw`: PETSc field with one MPI rank.
 - `results/validation/petsc_np4.raw`: PETSc field with four MPI ranks.
+- `results/validation/petsc_np8.raw`: PETSc field with eight MPI ranks (2 x 2 x 2 split).
+
+Final validation at the frozen code: CPU versions in job 44314, PETSc in job 44117.
 
 ## OpenACC reference fields
 
@@ -66,5 +69,8 @@ This generates:
 Both fields are compared against the serial reference. Inspect both
 comparison results before accepting the validation.
 
-Development validation passed in job 41685. Revalidation is required
-after the subsequent GPU initialization and compiler-target changes.
+`slurm/run_gpu_measure.sh` runs the same validation before its
+measurements. Development validation passed in job 41685 and, after the
+GPU initialization and compiler-target changes, in job 42286. Final
+validation at the frozen code: job 45105 (both variants PASS, maximum
+absolute difference 2.132e-14).
