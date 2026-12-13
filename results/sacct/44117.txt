@@ -1,0 +1,4 @@
+JobID           JobName  Partition        NodeList  AllocCPUS    Elapsed   TotalCPU     MaxRSS      State 
+------------ ---------- ---------- --------------- ---------- ---------- ---------- ---------- ---------- 
+44117        validate_+        cpu           julia          8   00:00:03  00:07.010             COMPLETED 
+44117.batch       batch                      julia          8   00:00:03  00:07.010          0  COMPLETED 

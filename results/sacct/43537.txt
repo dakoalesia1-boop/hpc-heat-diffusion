@@ -1,0 +1,4 @@
+JobID           JobName  Partition        NodeList  AllocCPUS    Elapsed   TotalCPU     MaxRSS      State 
+------------ ---------- ---------- --------------- ---------- ---------- ---------- ---------- ---------- 
+43537          validate        cpu         fortran          4   00:00:04  00:07.594             COMPLETED 
+43537.batch       batch                    fortran          4   00:00:04  00:07.594          0  COMPLETED 

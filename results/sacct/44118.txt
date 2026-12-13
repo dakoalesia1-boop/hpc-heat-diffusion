@@ -1,0 +1,4 @@
+JobID           JobName  Partition        NodeList  AllocCPUS    Elapsed   TotalCPU     MaxRSS      State 
+------------ ---------- ---------- --------------- ---------- ---------- ---------- ---------- ---------- 
+44118          baseline        cpu           julia         64   00:08:26   01:08:08             COMPLETED 
+44118.batch       batch                      julia         64   00:08:26   01:08:08      4576M  COMPLETED 

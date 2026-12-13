@@ -1,0 +1,4 @@
+JobID           JobName  Partition        NodeList  AllocCPUS    Elapsed   TotalCPU     MaxRSS      State 
+------------ ---------- ---------- --------------- ---------- ---------- ---------- ---------- ---------- 
+44128           profile        cpu           julia          2   00:02:17  02:14.233             COMPLETED 
+44128.batch       batch                      julia          2   00:02:17  02:14.233      2064M  COMPLETED 

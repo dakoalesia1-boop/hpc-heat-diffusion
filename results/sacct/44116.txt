@@ -1,0 +1,4 @@
+JobID           JobName  Partition        NodeList  AllocCPUS    Elapsed   TotalCPU     MaxRSS      State 
+------------ ---------- ---------- --------------- ---------- ---------- ---------- ---------- ---------- 
+44116        petsc_vs_+        cpu           julia         64   00:00:15  06:29.363             COMPLETED 
+44116.batch       batch                      julia         64   00:00:15  06:29.363          0  COMPLETED 
