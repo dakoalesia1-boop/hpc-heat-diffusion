@@ -723,7 +723,7 @@ N=64 REPS=1 sbatch slurm/run_petsc_vs_mpi.sh
 
 Functional tests at 64^3: job 43544 (development) and job
 44116 (frozen code, with the serial reference in the same job).
-Final 256^3 comparison: pending.
+Final 256^3 comparison: job 45413 (fortran, commit `6d2c5d8`).
 
 #### Development comparison evidence
 
@@ -1348,12 +1348,13 @@ reaches 9.45x (76% of that limit).
 
 ### Frozen code
 
-All final experiments ran at one of three commits: `3e68b90`, `867d3a3` and `2373d4b`.
+All final experiments ran at one of four commits: `3e68b90`, `867d3a3`, `2373d4b` and `6d2c5d8`.
 The code is identical at all three, and at the submission revision:
 
 ```bash
 git diff --stat 3e68b90 867d3a3 -- src tools Makefile slurm/env.sh   # prints nothing
 git diff --stat 3e68b90 2373d4b -- src tools Makefile slurm/env.sh   # prints nothing
+git diff --stat 3e68b90 6d2c5d8 -- src tools Makefile slurm/env.sh   # prints nothing
 ```
 
 The later commits only add logs, results and documentation.
@@ -1374,7 +1375,7 @@ Resource records from `sacct` are in `results/sacct/<job ID>.txt`.
 | Extended-step OpenMP, 128^3, 1,000 steps | 44134 | 867d3a3 | julia | `N=128 STEPS=1000 BIND=spread sbatch --nodelist=julia --cpus-per-task=64 slurm/run_openmp.sh` | [openmp_44134](results/logs/openmp_44134.log) |
 | Multi-node MPI, strong and weak scaling | 44313 | 867d3a3 | fortran, julia | `sbatch -w julia,fortran slurm/run_j3fix.sh` | [j3fix_44313](results/logs/j3fix_44313.log) |
 | PETSc vs MPI test, 64^3 | 44116 | 2373d4b | julia | `N=64 REPS=1 sbatch slurm/run_petsc_vs_mpi.sh` | [petsc_vs_mpi_44116](results/logs/petsc_vs_mpi_44116.log) |
-| PETSc vs MPI, 256^3 | pending | | fortran | `sbatch --nodelist=fortran slurm/run_petsc_vs_mpi.sh` | |
+| PETSc vs MPI, 256^3 | 45413 | 6d2c5d8 | fortran | `sbatch --nodelist=fortran slurm/run_petsc_vs_mpi.sh` | [petsc_vs_mpi_45413](results/logs/petsc_vs_mpi_45413.log) |
 | OpenACC validation, measurements and Nsight Systems | 45105 | 3e68b90 | haskell | `sbatch slurm/run_gpu_measure.sh` | [gpu_measure_45105](results/logs/gpu_measure_45105.log) |
 
 Run the validation jobs one after another: they write the same serial reference file.
@@ -1402,7 +1403,7 @@ J=$(sbatch --parsable slurm/validate.sh)
 sbatch --dependency=afterany:$J slurm/validate_petsc.sh
 ```
 
-Fresh-clone jobs: pending.
+Fresh-clone jobs at commit `6d2c5d8`: CPU validation 45411 (ALL VERSIONS MATCH SERIAL) and PETSc validation 45412 (PETSC MATCHES SERIAL, np=1, 4 and 8); logs in `results/logs/`.
 
 ### Submission
 

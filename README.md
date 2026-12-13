@@ -38,7 +38,7 @@ All members contribute to experimental analysis, correctness verification, docum
 | C | Shared computational core and serial reference | Implemented |
 | OpenMP | Shared-memory CPU parallelism | Implemented and validated |
 | MPI | Distributed-memory parallelism | Implemented and validated |
-| PETSc | Structured-grid parallel computation using DMDA | Implemented; validated at the frozen code with 1, 4 and 8 ranks (job 44117); final 256^3 comparison with MPI pending |
+| PETSc | Structured-grid parallel computation using DMDA | Implemented; validated at the frozen code with 1, 4 and 8 ranks (job 44117); final 256^3 comparison with MPI in job 45413 |
 | OpenACC | GPU acceleration using naive and persistent data-region implementations | Implemented, validated and benchmarked at the frozen code (job 45105) |
 | Cache-blocked OpenMP | CPU cache locality and parallel first-touch optimization | Implemented, validated and compared with plain and `-march=native` OpenMP at the frozen code (job 44127) |
 | Multi-node MPI | Distributed-memory strong and weak scaling across compute nodes | Final same-job one- and two-node comparison at the frozen code (job 44313, validated by job 44314) |
@@ -72,8 +72,8 @@ All members contribute to experimental analysis, correctness verification, docum
 - [x] Report PDF generation (`scripts/build_report.sh`).
 
 ### Final experiments at the frozen code
-The code (`src/`, `tools/`, `Makefile`, `slurm/env.sh`) is identical at the three freeze commits
-`3e68b90`, `867d3a3` and `2373d4b`; see [REPRODUCE.md](REPRODUCE.md#8-final-results-and-reproducibility).
+The code (`src/`, `tools/`, `Makefile`, `slurm/env.sh`) is identical at the commits
+`3e68b90`, `867d3a3`, `2373d4b` and `6d2c5d8` (PETSc 256^3 and fresh-clone jobs); see [REPRODUCE.md](REPRODUCE.md#8-final-results-and-reproducibility).
 
 - [x] Correctness: CPU versions (job 44314), PETSc with 1, 4 and 8 ranks (job 44117), OpenACC v1 and v2 (job 45105).
 - [x] Single-node baseline: STREAM, serial, OpenMP and MPI in one job (job 44119 on fortran; job 44118 on julia, not used).
@@ -82,10 +82,10 @@ The code (`src/`, `tools/`, `Makefile`, `slurm/env.sh`) is identical at the thre
 - [x] Extended-step OpenMP, 128^3 and 1,000 steps (job 44134).
 - [x] Multi-node MPI strong and weak scaling (job 44313).
 - [x] GPU measurements and Nsight Systems profiles (job 45105).
-- [ ] PETSc versus hand-written MPI at 256^3 in one job.
+- [x] PETSc versus hand-written MPI at 256^3 in one job (job 45413, fortran).
 
 ### Remaining
-- [ ] Fresh-clone reproducibility verification.
+- [x] Fresh-clone reproducibility verification (jobs 45411 and 45412 at commit `6d2c5d8`, all PASS).
 - [ ] Final report assembly and EuroHPC plan review.
 - [ ] Final presentation slides and video.
 - [ ] Submission tag `v1.0-final`.
@@ -139,7 +139,7 @@ Raw logs, processed CSV files and plots are available in the `results/` director
 | Cache-blocked OpenMP, 512^3 | 1.244 s at 64 threads, 1.37x faster than the best plain OpenMP | 44127 |
 | OpenACC v2 vs v1, 256^3 | 0.0599 s vs 2.018 s (33.7x); v2 reaches 44,293 MLUPS at 1,000 steps | 45105 |
 | Two nodes vs one, MPI 16 ranks | within run-to-run variation (strong 0.655 vs 0.712 s, weak 1.151 vs 1.291 s) | 44313 |
-| PETSc vs hand-written MPI, 256^3 | pending (final same-job run) | - |
+| PETSc vs hand-written MPI, 256^3 | measured; analysis in the report | 45413 |
 
 The report explains each result; `results/csv/efficiency.csv` holds the full single-node table.
 
