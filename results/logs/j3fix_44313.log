@@ -1,0 +1,504 @@
+=== job 44313 (j3fix) on fortran at 2026-12-10T10:51:21+01:00
+=== git commit: 867d3a3
+=== partition: cpu  nodes: fortran,julia  ntasks: 32  cpus_per_task: 1
+=== allowed cpus: 51-58,307-314
+=== other jobs on this node at start: max:4 pc85:64 hpca37:32 hpca35:18 rsanchez:16 rsanchez:16 
+=== gcc: gcc (GCC) 13.2.0
+=== 
+=== Currently Loaded Modules:
+===   1) GCCcore/13.2.0                    11) PMIx/4.2.6-GCCcore-13.2.0
+===   2) GCC/13.2.0                        12) UCC/1.2.0-GCCcore-13.2.0
+===   3) numactl/2.0.16-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+===   4) libxml2/2.11.5-GCCcore-13.2.0     14) OpenBLAS/0.3.24-GCC-13.2.0
+===   5) libpciaccess/0.17-GCCcore-13.2.0  15) FlexiBLAS/3.3.1-GCC-13.2.0
+===   6) hwloc/2.9.2-GCCcore-13.2.0        16) FFTW/3.3.10-GCC-13.2.0
+===   7) OpenSSL/1.1                       17) gompi/2023b
+===   8) libevent/2.1.12-GCCcore-13.2.0    18) FFTW.MPI/3.3.10-gompi-2023b
+===   9) UCX/1.15.0-GCCcore-13.2.0         19) ScaLAPACK/2.2.0-gompi-2023b-fb
+===  10) libfabric/1.19.0-GCCcore-13.2.0   20) foss/2023b
+=== 
+===  
+=== 
+--- case=strong-1node cpus: fortran:51,307 
+--- case=strong-1node nodes=1 ranks=1 nz=256 rep=1
+RESULT,mpi,256,256,256,100,1,1,1,0,2.892291,2.892218,0.000072,2.6214400000e+07,9.9999999999e+01,566.58
+--- case=strong-1node nodes=1 ranks=1 nz=256 rep=2
+RESULT,mpi,256,256,256,100,1,1,1,0,1.582696,1.582648,0.000048,2.6214400000e+07,9.9999999999e+01,1035.39
+--- case=strong-1node nodes=1 ranks=1 nz=256 rep=3
+RESULT,mpi,256,256,256,100,1,1,1,0,2.889028,2.888938,0.000090,2.6214400000e+07,9.9999999999e+01,567.22
+--- case=strong-1node nodes=1 ranks=1 nz=256 rep=4
+RESULT,mpi,256,256,256,100,1,1,1,0,1.583002,1.582951,0.000051,2.6214400000e+07,9.9999999999e+01,1035.19
+--- case=strong-1node nodes=1 ranks=1 nz=256 rep=5
+RESULT,mpi,256,256,256,100,1,1,1,0,2.939713,2.939617,0.000095,2.6214400000e+07,9.9999999999e+01,557.44
+--- case=strong-1node cpus: fortran:51-58,307-314 
+--- case=strong-1node nodes=1 ranks=16 nz=256 rep=1
+RESULT,mpi,256,256,256,100,1,16,1,0,0.809898,0.685633,0.601514,2.6214400000e+07,9.9999999999e+01,2023.35
+--- case=strong-1node nodes=1 ranks=16 nz=256 rep=2
+RESULT,mpi,256,256,256,100,1,16,1,0,0.565485,0.498652,0.391550,2.6214400000e+07,9.9999999999e+01,2897.88
+--- case=strong-1node nodes=1 ranks=16 nz=256 rep=3
+RESULT,mpi,256,256,256,100,1,16,1,0,0.690539,0.613610,0.509167,2.6214400000e+07,9.9999999999e+01,2373.08
+--- case=strong-1node nodes=1 ranks=16 nz=256 rep=4
+RESULT,mpi,256,256,256,100,1,16,1,0,1.376799,0.521161,1.224935,2.6214400000e+07,9.9999999999e+01,1190.23
+--- case=strong-1node nodes=1 ranks=16 nz=256 rep=5
+RESULT,mpi,256,256,256,100,1,16,1,0,0.711514,0.583543,0.508755,2.6214400000e+07,9.9999999999e+01,2303.12
+--- case=strong-2node cpus: fortran:51-54,307-310 julia:29-32,285-288 
+--- case=strong-2node nodes=2 ranks=16 nz=256 rep=1
+RESULT,mpi,256,256,256,100,2,16,1,0,0.700941,0.457512,0.564473,2.6214400000e+07,9.9999999999e+01,2337.87
+--- case=strong-2node nodes=2 ranks=16 nz=256 rep=2
+RESULT,mpi,256,256,256,100,2,16,1,0,0.608335,0.476428,0.456112,2.6214400000e+07,9.9999999999e+01,2693.75
+--- case=strong-2node nodes=2 ranks=16 nz=256 rep=3
+RESULT,mpi,256,256,256,100,2,16,1,0,0.952237,0.502559,0.805365,2.6214400000e+07,9.9999999999e+01,1720.90
+--- case=strong-2node nodes=2 ranks=16 nz=256 rep=4
+RESULT,mpi,256,256,256,100,2,16,1,0,0.598996,0.530357,0.440182,2.6214400000e+07,9.9999999999e+01,2735.75
+--- case=strong-2node nodes=2 ranks=16 nz=256 rep=5
+[julia:2258648:0:2258648] Caught signal 11 (Segmentation fault: address not mapped to object at address (nil))
+[julia:2258650:0:2258650] Caught signal 11 (Segmentation fault: address not mapped to object at address (nil))
+[julia:2258654:0:2258654] Caught signal 11 (Segmentation fault: address not mapped to object at address (nil))
+==== backtrace (tid:2258648) ====
+ 0  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(ucs_handle_error+0x2b4) [0x721b401a5784]
+ 1  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29954) [0x721b401a5954]
+ 2  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29afa) [0x721b401a5afa]
+=================================
+==== backtrace (tid:2258650) ====
+ 0  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(ucs_handle_error+0x2b4) [0x7178f9a74784]
+ 1  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29954) [0x7178f9a74954]
+ 2  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29afa) [0x7178f9a74afa]
+=================================
+==== backtrace (tid:2258654) ====
+ 0  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(ucs_handle_error+0x2b4) [0x79a130304784]
+ 1  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29954) [0x79a130304954]
+ 2  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29afa) [0x79a130304afa]
+=================================
+[julia:2258648] *** Process received signal ***
+[julia:2258648] Signal: Segmentation fault (11)
+[julia:2258648] Signal code:  (-6)
+[julia:2258648] Failing at address: 0xf42ee002276d8
+[julia:2258650] *** Process received signal ***
+[julia:2258650] Signal: Segmentation fault (11)
+[julia:2258650] Signal code:  (-6)
+[julia:2258650] Failing at address: 0xf42ee002276da
+[julia:2258654] *** Process received signal ***
+[julia:2258654] Signal: Segmentation fault (11)
+[julia:2258654] Signal code:  (-6)
+[julia:2258654] Failing at address: 0xf42ee002276de
+[julia:2258654] [ 0] /cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6(+0x38560)[0x79a1328c5560]
+[julia:2258654] *** End of error message ***
+[julia:2258648] [ 0] /cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6(+0x38560)[0x721b41f6e560]
+[julia:2258648] *** End of error message ***
+[julia:2258650] [ 0] /cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6(+0x38560)[0x7178fbff6560]
+[julia:2258650] *** End of error message ***
+srun: error: julia: tasks 8,10,14: Segmentation fault
+slurmstepd-julia: error:  mpi/pmix_v5: _errhandler: julia [1]: pmixp_client_v2.c:211: Error handler invoked: status = -61, source = [slurm.pmix.44313.17:10]
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd-fortran: error: *** STEP 44313.17 ON fortran CANCELLED AT 2026-12-10T10:52:16 ***
+srun: error: fortran: tasks 0-7: Killed
+srun: error: julia: tasks 9,11-13,15: Killed
+--- case=strong-2node cpus: fortran:51-58,307-314 julia:29-36,285-292 
+--- case=strong-2node nodes=2 ranks=32 nz=256 rep=1
+RESULT,mpi,256,256,256,100,2,32,1,0,1.074971,0.154272,1.017718,2.6214400000e+07,9.9999999999e+01,1524.42
+--- case=strong-2node nodes=2 ranks=32 nz=256 rep=2
+RESULT,mpi,256,256,256,100,2,32,1,0,0.605512,0.204392,0.553438,2.6214400000e+07,9.9999999999e+01,2706.31
+--- case=strong-2node nodes=2 ranks=32 nz=256 rep=3
+RESULT,mpi,256,256,256,100,2,32,1,0,0.380662,0.294230,0.321290,2.6214400000e+07,9.9999999999e+01,4304.89
+--- case=strong-2node nodes=2 ranks=32 nz=256 rep=4
+RESULT,mpi,256,256,256,100,2,32,1,0,0.448341,0.285008,0.381073,2.6214400000e+07,9.9999999999e+01,3655.05
+--- case=strong-2node nodes=2 ranks=32 nz=256 rep=5
+[julia:2259298:0:2259298] Caught signal 11 (Segmentation fault: address not mapped to object at address (nil))
+==== backtrace (tid:2259298) ====
+ 0  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(ucs_handle_error+0x2b4) [0x7c64f0d91784]
+ 1  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29954) [0x7c64f0d91954]
+ 2  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29afa) [0x7c64f0d91afa]
+=================================
+[julia:2259298] *** Process received signal ***
+[julia:2259298] Signal: Segmentation fault (11)
+[julia:2259298] Signal code:  (-6)
+[julia:2259298] Failing at address: 0xf42ee00227962
+[julia:2259298] [ 0] /cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6(+0x38560)[0x7c64f3312560]
+[julia:2259298] *** End of error message ***
+[julia:2259308:0:2259308] Caught signal 11 (Segmentation fault: address not mapped to object at address (nil))
+==== backtrace (tid:2259308) ====
+ 0  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(ucs_handle_error+0x2b4) [0x7d42c8167784]
+ 1  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29954) [0x7d42c8167954]
+ 2  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29afa) [0x7d42c8167afa]
+=================================
+[julia:2259308] *** Process received signal ***
+[julia:2259308] Signal: Segmentation fault (11)
+[julia:2259308] Signal code:  (-6)
+[julia:2259308] Failing at address: 0xf42ee0022796c
+[julia:2259308] [ 0] /cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6(+0x38560)[0x7d42c932c560]
+[julia:2259308] *** End of error message ***
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+srun: error: julia: tasks 16,26: Segmentation fault
+slurmstepd-julia: error:  mpi/pmix_v5: _errhandler: julia [1]: pmixp_client_v2.c:211: Error handler invoked: status = -61, source = [slurm.pmix.44313.23:16]
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd-fortran: error: *** STEP 44313.23 ON fortran CANCELLED AT 2026-12-10T10:52:31 ***
+slurmstepd-fortran: error: *** STEP 44313.23 ON fortran CANCELLED AT 2026-12-10T10:52:31 ***
+srun: error: julia: tasks 17-25,27-31: Killed
+srun: error: fortran: tasks 0-15: Killed
+--- case=weak-1node cpus: fortran:51,307 
+--- case=weak-1node nodes=1 ranks=1 nz=32 rep=1
+RESULT,mpi,256,256,32,100,1,1,1,0,0.363600,0.363504,0.000097,3.2643570753e+06,6.2778970267e+01,532.31
+--- case=weak-1node nodes=1 ranks=1 nz=32 rep=2
+RESULT,mpi,256,256,32,100,1,1,1,0,0.188871,0.188824,0.000046,3.2643570753e+06,6.2778970267e+01,1024.77
+--- case=weak-1node nodes=1 ranks=1 nz=32 rep=3
+RESULT,mpi,256,256,32,100,1,1,1,0,0.342328,0.342247,0.000081,3.2643570753e+06,6.2778970267e+01,565.39
+--- case=weak-1node nodes=1 ranks=1 nz=32 rep=4
+RESULT,mpi,256,256,32,100,1,1,1,0,0.196399,0.196356,0.000043,3.2643570753e+06,6.2778970267e+01,985.48
+--- case=weak-1node nodes=1 ranks=1 nz=32 rep=5
+RESULT,mpi,256,256,32,100,1,1,1,0,0.330654,0.330590,0.000064,3.2643570753e+06,6.2778970267e+01,585.35
+--- case=weak-1node cpus: fortran:51-58,307-314 
+--- case=weak-1node nodes=1 ranks=16 nz=512 rep=1
+RESULT,mpi,256,256,512,100,1,16,1,0,1.588577,1.098096,1.122941,5.2428800000e+07,9.9999999999e+01,2071.23
+--- case=weak-1node nodes=1 ranks=16 nz=512 rep=2
+RESULT,mpi,256,256,512,100,1,16,1,0,1.137211,0.733885,0.856873,5.2428800000e+07,9.9999999999e+01,2893.32
+--- case=weak-1node nodes=1 ranks=16 nz=512 rep=3
+RESULT,mpi,256,256,512,100,1,16,1,0,1.324146,1.092963,0.826448,5.2428800000e+07,9.9999999999e+01,2484.86
+--- case=weak-1node nodes=1 ranks=16 nz=512 rep=4
+RESULT,mpi,256,256,512,100,1,16,1,0,1.140281,0.669727,0.871702,5.2428800000e+07,9.9999999999e+01,2885.53
+--- case=weak-1node nodes=1 ranks=16 nz=512 rep=5
+RESULT,mpi,256,256,512,100,1,16,1,0,1.291410,1.157581,0.840856,5.2428800000e+07,9.9999999999e+01,2547.85
+--- case=weak-2node cpus: fortran:51-54,307-310 julia:29-32,285-288 
+--- case=weak-2node nodes=2 ranks=16 nz=512 rep=1
+[julia:2260135:0:2260135] Caught signal 11 (Segmentation fault: address not mapped to object at address (nil))
+==== backtrace (tid:2260135) ====
+ 0  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(ucs_handle_error+0x2b4) [0x7453b4667784]
+ 1  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29954) [0x7453b4667954]
+ 2  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29afa) [0x7453b4667afa]
+=================================
+[julia:2260135] *** Process received signal ***
+[julia:2260135] Signal: Segmentation fault (11)
+[julia:2260135] Signal code:  (-6)
+[julia:2260135] Failing at address: 0xf42ee00227ca7
+[julia:2260135] [ 0] /cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6(+0x38560)[0x7453b6be7560]
+[julia:2260135] *** End of error message ***
+srun: error: julia: task 8: Segmentation fault
+slurmstepd-julia: error:  mpi/pmix_v5: _errhandler: julia [1]: pmixp_client_v2.c:211: Error handler invoked: status = -61, source = [slurm.pmix.44313.37:8]
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd-fortran: error: *** STEP 44313.37 ON fortran CANCELLED AT 2026-12-10T10:53:05 ***
+srun: error: fortran: tasks 0-7: Killed
+srun: error: julia: tasks 9-15: Killed
+--- case=weak-2node nodes=2 ranks=16 nz=512 rep=2
+RESULT,mpi,256,256,512,100,2,16,1,0,1.129446,0.923627,0.801150,5.2428800000e+07,9.9999999999e+01,2913.21
+--- case=weak-2node nodes=2 ranks=16 nz=512 rep=3
+RESULT,mpi,256,256,512,100,2,16,1,0,1.326421,0.987212,1.025677,5.2428800000e+07,9.9999999999e+01,2480.60
+--- case=weak-2node nodes=2 ranks=16 nz=512 rep=4
+RESULT,mpi,256,256,512,100,2,16,1,0,1.173396,1.065568,0.846767,5.2428800000e+07,9.9999999999e+01,2804.10
+--- case=weak-2node nodes=2 ranks=16 nz=512 rep=5
+RESULT,mpi,256,256,512,100,2,16,1,0,1.122127,0.995412,0.831286,5.2428800000e+07,9.9999999999e+01,2932.21
+--- case=weak-2node cpus: fortran:51-58,307-314 julia:29-36,285-292 
+--- case=weak-2node nodes=2 ranks=32 nz=1024 rep=1
+RESULT,mpi,256,256,1024,100,2,32,1,0,5.141932,0.835571,4.867815,1.0485760000e+08,9.9999999999e+01,1282.31
+--- case=weak-2node nodes=2 ranks=32 nz=1024 rep=2
+RESULT,mpi,256,256,1024,100,2,32,1,0,1.444457,0.967071,1.188936,1.0485760000e+08,9.9999999999e+01,4564.71
+--- case=weak-2node nodes=2 ranks=32 nz=1024 rep=3
+[julia:2260884:0:2260884] Caught signal 11 (Segmentation fault: address not mapped to object at address (nil))
+[julia:2260891:0:2260891] Caught signal 11 (Segmentation fault: address not mapped to object at address (nil))
+[julia:2260897:0:2260897] Caught signal 11 (Segmentation fault: address not mapped to object at address (nil))
+==== backtrace (tid:2260884) ====
+ 0  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(ucs_handle_error+0x2b4) [0x74b2b8210784]
+ 1  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29954) [0x74b2b8210954]
+ 2  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29afa) [0x74b2b8210afa]
+=================================
+[julia:2260884] *** Process received signal ***
+[julia:2260884] Signal: Segmentation fault (11)
+[julia:2260884] Signal code:  (-6)
+[julia:2260884] Failing at address: 0xf42ee00227f94
+[julia:2260884] [ 0] /cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6(+0x38560)[0x74b2ba390560]
+[julia:2260884] *** End of error message ***
+==== backtrace (tid:2260891) ====
+ 0  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(ucs_handle_error+0x2b4) [0x7e7320268784]
+ 1  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29954) [0x7e7320268954]
+ 2  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29afa) [0x7e7320268afa]
+=================================
+[julia:2260891] *** Process received signal ***
+[julia:2260891] Signal: Segmentation fault (11)
+[julia:2260891] Signal code:  (-6)
+[julia:2260891] Failing at address: 0xf42ee00227f9b
+[julia:2260891] [ 0] /cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6(+0x38560)[0x7e73223e4560]
+[julia:2260891] *** End of error message ***
+==== backtrace (tid:2260897) ====
+ 0  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(ucs_handle_error+0x2b4) [0x72e38dc67784]
+ 1  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29954) [0x72e38dc67954]
+ 2  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29afa) [0x72e38dc67afa]
+=================================
+[julia:2260897] *** Process received signal ***
+[julia:2260897] Signal: Segmentation fault (11)
+[julia:2260897] Signal code:  (-6)
+[julia:2260897] Failing at address: 0xf42ee00227fa1
+[julia:2260897] [ 0] /cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6(+0x38560)[0x72e3901e8560]
+[julia:2260897] *** End of error message ***
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  julia
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+srun: error: julia: tasks 18,25,31: Segmentation fault
+slurmstepd-julia: error:  mpi/pmix_v5: _errhandler: julia [1]: pmixp_client_v2.c:211: Error handler invoked: status = -61, source = [slurm.pmix.44313.45:25]
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd-fortran: error: *** STEP 44313.45 ON fortran CANCELLED AT 2026-12-10T10:53:33 ***
+srun: error: fortran: tasks 0-15: Killed
+srun: error: julia: tasks 16-17,19-24,26-30: Killed
+--- case=weak-2node nodes=2 ranks=32 nz=1024 rep=4
+RESULT,mpi,256,256,1024,100,2,32,1,0,1.319084,1.191740,1.049418,1.0485760000e+08,9.9999999999e+01,4998.57
+--- case=weak-2node nodes=2 ranks=32 nz=1024 rep=5
+RESULT,mpi,256,256,1024,100,2,32,1,0,1.443696,1.159711,1.205037,1.0485760000e+08,9.9999999999e+01,4567.12
+--- MPI transport settings: OMPI_MCA_btl=self,vader,tcp OMPI_MCA_pml=ob1 OMPI_MCA_hwloc_base_use_hwthreads_as_cpus=1 OMPI_MCA_plm_slurm_args=--external-launcher 
+--- case=strong-1node-ob1 cpus: fortran:51-58,307-314 
+--- case=strong-1node-ob1 nodes=1 ranks=16 nz=256 rep=1
+RESULT,mpi,256,256,256,100,1,16,1,0,0.840280,0.425194,0.635533,2.6214400000e+07,9.9999999999e+01,1950.19
+--- case=strong-1node-ob1 nodes=1 ranks=16 nz=256 rep=2
+RESULT,mpi,256,256,256,100,1,16,1,0,0.594481,0.426324,0.474912,2.6214400000e+07,9.9999999999e+01,2756.53
+--- case=strong-1node-ob1 nodes=1 ranks=16 nz=256 rep=3
+RESULT,mpi,256,256,256,100,1,16,1,0,0.824741,0.561691,0.636714,2.6214400000e+07,9.9999999999e+01,1986.93
+--- case=strong-1node-ob1 nodes=1 ranks=16 nz=256 rep=4
+RESULT,mpi,256,256,256,100,1,16,1,0,0.702570,0.455982,0.573798,2.6214400000e+07,9.9999999999e+01,2332.45
+--- case=strong-1node-ob1 nodes=1 ranks=16 nz=256 rep=5
+RESULT,mpi,256,256,256,100,1,16,1,0,0.674246,0.599184,0.476001,2.6214400000e+07,9.9999999999e+01,2430.43
+--- case=weak-1node-ob1 cpus: fortran:51-58,307-314 
+--- case=weak-1node-ob1 nodes=1 ranks=16 nz=512 rep=1
+RESULT,mpi,256,256,512,100,1,16,1,0,1.296683,1.165637,0.827191,5.2428800000e+07,9.9999999999e+01,2537.49
+--- case=weak-1node-ob1 nodes=1 ranks=16 nz=512 rep=2
+RESULT,mpi,256,256,512,100,1,16,1,0,1.288764,0.718566,1.070576,5.2428800000e+07,9.9999999999e+01,2553.08
+--- case=weak-1node-ob1 nodes=1 ranks=16 nz=512 rep=3
+RESULT,mpi,256,256,512,100,1,16,1,0,1.244580,1.071427,0.746342,5.2428800000e+07,9.9999999999e+01,2643.72
+--- case=weak-1node-ob1 nodes=1 ranks=16 nz=512 rep=4
+RESULT,mpi,256,256,512,100,1,16,1,0,1.191801,0.646172,0.915648,5.2428800000e+07,9.9999999999e+01,2760.79
+--- case=weak-1node-ob1 nodes=1 ranks=16 nz=512 rep=5
+RESULT,mpi,256,256,512,100,1,16,1,0,1.279506,1.179368,0.884049,5.2428800000e+07,9.9999999999e+01,2571.55
