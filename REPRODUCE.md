@@ -1349,7 +1349,7 @@ reaches 9.45x (76% of that limit).
 ### Frozen code
 
 All final experiments ran at one of four commits: `3e68b90`, `867d3a3`, `2373d4b` and `6d2c5d8`.
-The code is identical at all three, and at the submission revision:
+The code is identical at all four, and at the submission revision:
 
 ```bash
 git diff --stat 3e68b90 867d3a3 -- src tools Makefile slurm/env.sh   # prints nothing
