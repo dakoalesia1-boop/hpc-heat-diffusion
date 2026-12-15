@@ -40,6 +40,7 @@ My contribution was the PETSc library version of the solver and its comparison w
 - Measured PETSc strong scaling at 256³ (job 42284) and fixed the diagnostic options so that `-log_view` and `-dm_view` run through `PETSC_OPTIONS` (job 43540).
 - Wrote the same-job comparison `slurm/run_petsc_vs_mpi.sh` (test job 43544, serial reference in the same job: job 44116; final run job 45413) and the figure script `scripts/plot_petsc_vs_mpi.py`.
 - Explained the PETSc results: the per-step field copy, the slower loop, and the smaller halo of the 3D decomposition.
+- Did the final consolidation pass: combined all members' final texts into the report (LaTeX and Markdown) and the slides, added `scripts/verify_report_numbers.py` (recomputes 123 quoted numbers from the logs) and corrected the values the logs did not support.
 
 | Pull request | Contribution |
 | --- | --- |
@@ -49,4 +50,4 @@ My contribution was the PETSc library version of the solver and its comparison w
 | [PR #27](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/27) | Same-job PETSc vs MPI script and test (job 43544) |
 | [PR #28](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/28) | Diagnostic log (job 43540) |
 | [PR #36](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/36) | Serial reference in the comparison job, 8-rank validation |
-| Final pull request | Same-job figure (job 45413), section text, matrix row |
+| [PR #50](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/50) | Same-job figure (job 45413), section text, matrix row; final consolidation of the report and slides |

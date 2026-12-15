@@ -9,12 +9,12 @@ The main goal is to study how different HPC techniques affect performance, scala
 ## Group Members and Responsibilities
 | Member | Main responsibilities |
 | --- | --- |
-| [Alesia Dako](https://github.com/dakoalesia1-boop) | Extended-step OpenMP experiments, reproducibility, documentation, report assembly and final video integration |
+| [Alesia Dako](https://github.com/dakoalesia1-boop) | Extended-step OpenMP experiments, reproducibility, documentation and the first consolidated report draft |
 | [Andrés Befeler Mizrahi](https://github.com/Toby2200) | Profiling, performance bottleneck analysis and CPU optimization |
 | [Kohana Rakipi](https://github.com/krakipii) | GPU acceleration, OpenACC experiments and optimization analysis |
 | [Jose Miguel Reyes Alegria](https://github.com/JoseReyes999) | Multi-node MPI experiments, scalability analysis and EuroHPC scale-up plan |
 | [Viktoriia Stepanenko](https://github.com/viktoriiastepp) | Core implementation, baseline experiments, performance analysis and integration |
-| [Alejandro Zapata Pinto](https://github.com/TheAleZap) | PETSc implementation, performance evaluation and technology comparison |
+| [Alejandro Zapata Pinto](https://github.com/TheAleZap) | PETSc implementation, PETSc versus MPI comparison, and final consolidation of the report and slides |
 
 All members contribute to experimental analysis, correctness verification, documentation and the final presentation.
 
@@ -88,7 +88,7 @@ The code (`src/`, `tools/`, `Makefile`, `slurm/env.sh`) is identical at the comm
 - [x] Fresh-clone reproducibility verification (jobs 45411 and 45412 at commit `6d2c5d8`, all PASS).
 - [x] Final report assembly and EuroHPC plan review ([PDF](docs/Group05_Part2_Final_Report.pdf)).
 - [x] Final presentation slides ([PDF](docs/slides/Group05_Final_Slides.pdf)).
-- [ ] Submission tag `v1.0-final`.
+- [x] Submission tag `v1.1-final` (after the final consistency pass; `v1.0-final` marks the first submission build).
 
 ### Resource-constrained experiments
 

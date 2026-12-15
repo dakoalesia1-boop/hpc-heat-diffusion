@@ -1406,7 +1406,7 @@ Fresh-clone jobs at commit `6d2c5d8`: CPU validation 45411 (ALL VERSIONS MATCH S
 
 ### Submission
 
-The final submission is identified by the Git tag `v1.0-final`. The submission revision may include documentation, experimental logs and report updates committed after the experimental freeze.
+The final submission is identified by the Git tag `v1.1-final` (`v1.0-final` marks the first submission build, before the final consistency pass). The submission revision may include documentation, experimental logs and report updates committed after the experimental freeze.
 
 Final experiments must record:
 

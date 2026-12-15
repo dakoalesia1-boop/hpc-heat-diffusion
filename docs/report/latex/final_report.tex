@@ -706,6 +706,13 @@ that the EuroHPC plan depends on.
 contributions}\label{appendix-a-individual-contributions}}
 \addcontentsline{toc}{section}{Appendix A --- Individual contributions}
 
+Each member wrote the text and ran the jobs for their own part in their
+own pull requests (listed below; the section files are kept in
+\texttt{docs/report/sections\_*.md}). In a final consolidation pass (PR
+\#50), these texts were combined into this report and the slides, every
+quoted number was re-checked against the logs, and a few values were
+corrected (see A.5).
+
 \hypertarget{a.1-viktoriia-stepanenko}{%
 \subsection*{A.1 Viktoriia Stepanenko}\label{a.1-viktoriia-stepanenko}}
 \addcontentsline{toc}{subsection}{A.1 Viktoriia Stepanenko}
@@ -743,8 +750,8 @@ versions in one job) and the Cachegrind simulation in
 \texttt{slurm/profile.sh}; ran the development measurements (jobs
 42272--42279, 43989, 43990) and the final runs at the frozen code (jobs
 44127, 44128); wrote \texttt{results/andres\_optimization.md} and the
-profiling and optimisation section. PR \#10, \#15, \#19, \#32, \#38 and
-the final-text pull request.
+profiling and optimisation section. PR \#10, \#15, \#19, \#32, \#38;
+his final text is integrated in PR \#50.
 
 \hypertarget{a.3-kohana-rakipi}{%
 \subsection*{A.3 Kohana Rakipi}\label{a.3-kohana-rakipi}}
@@ -776,8 +783,10 @@ crashes (jobs 41359, 41363, 44313); wrote \texttt{slurm/run\_j3fix.sh},
 which runs all one- and two-node cases as steps of one allocation with
 per-case CPU records (jobs 42544, 42570), and
 \texttt{scripts/plot\_multinode.py}; ran the frozen re-run (job 44313,
-validated by job 44314); wrote \texttt{docs/eurohpc\_plan.md}. PR \#9,
-\#14, \#23, \#33, \#40 and the \texttt{jose-final} branch.
+validated by job 44314); wrote \texttt{docs/eurohpc\_plan.md} and its
+final revision with the UCX cause and workaround. PR \#9, \#14, \#23,
+\#33, \#40 and \#49; the content of \#49 is integrated in PR \#50, so
+\#49 was closed without a separate merge.
 
 \hypertarget{a.5-alejandro-zapata-pinto}{%
 \subsection*{A.5 Alejandro Zapata
@@ -794,8 +803,14 @@ PASS); measured PETSc scaling at \(256^3\) (job 42284) and made
 same job 44116, final run 45413) and
 \texttt{scripts/plot\_petsc\_vs\_mpi.py}; explained the PETSc results
 (per-step field copy, slower loop, smaller 3D halo) and wrote the PETSc
-report text and matrix row. PR \#8, \#17, \#25, \#27, \#28, \#36 and the
-final-text pull request.
+report text and matrix row. Did the final consolidation pass (PR \#50):
+combined all members' final texts into this report (LaTeX and Markdown)
+and the slides, added \texttt{scripts/verify\_report\_numbers.py}, which
+recomputes 123 quoted numbers from the logs, and corrected the values
+the logs did not support (MPI comm + wait at 32 ranks in job 45413, the
+64-thread speedup in job 44134, the blocked-OpenMP MLUPS in job 44127,
+and two PETSc statements that the final run 45413 changed). PR \#8,
+\#17, \#25, \#27, \#28, \#36, \#50.
 
 \hypertarget{a.6-alesia-dako}{%
 \subsection*{A.6 Alesia Dako}\label{a.6-alesia-dako}}
@@ -812,7 +827,8 @@ created the report structure and page budgets and removed the obsolete
 serial prototype (PR \#7, \#11); wrote the methodology and limitations
 text (PR \#29); selected Pandoc and Tectonic and wrote the PDF build
 (\texttt{scripts/build\_report.sh}, PR \#30); updated README and
-REPRODUCE (PR \#34) and assembled the final report.
+REPRODUCE (PR \#34) and assembled the first consolidated report draft
+(PR \#35).
 
 \newpage
 
