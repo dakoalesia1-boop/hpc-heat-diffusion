@@ -75,17 +75,13 @@ Additional completed work awaiting integration:
 
 | Task | Contribution | Evidence |
 | --- | --- | --- |
-| L1 | Updated README and REPRODUCE documentation, corrected experimental procedures and removed the unused hybrid script. Multi-node documentation awaits J3-fix. | Commit `4686b91` |
+| L1 | Updated README and REPRODUCE documentation, corrected experimental procedures and removed the unused hybrid script. Multi-node documentation followed after the J3-fix run. | Commit `4686b91` |
 | L2 | Updated experimental methodology, validation evidence and cluster limitations. | [PR #29](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/29) |
 | L3 | Selected and tested Pandoc and Tectonic, created shared report metadata and an executable PDF build script. | [PR #30](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/30) |
-| E1 | Prepared individual report sections, supporting benchmark evidence and contribution history. | Current branch |
+| E1 | Prepared individual report sections, supporting benchmark evidence and contribution history. | [PR #31](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/31) |
+| L3 | Assembled the first consolidated report draft. | [PR #35](https://github.com/dakoalesia1-boop/hpc-heat-diffusion/pull/35) |
 
-Remaining responsibilities:
-
-- Frozen-revision benchmark rerun.
-- Fresh-clone reproducibility verification.
-- Final report and presentation assembly.
-- Recording my individual contribution and editing the combined team video.
+Later work: the frozen-revision re-run of the extended-step experiment is job 44134 (final report, Appendix B.1).
 
 
 ## Appendix B — Supporting experimental evidence
@@ -123,4 +119,4 @@ Supporting repository files:
 - [Benchmark CSV](../../results/csv/alesia_openmp_128_1000.csv)
 - [Correctness validation log](../../results/logs/validate_41133.log)
 
-The full-node allocation restriction is documented in the experimental analysis. Final measurements and job IDs will be added after the frozen-revision rerun.
+The full-node allocation restriction is documented in the experimental analysis. The final measurements come from the frozen-revision re-run, job 44134 (final report, Appendix B.1).
