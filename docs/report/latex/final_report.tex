@@ -1,0 +1,1190 @@
+% =====================================================================
+% Group 05 -- HPC Part 2 final report (LaTeX source).
+% This file is the canonical source of the submitted PDF.
+% Content is identical to docs/report/final_report.md (GitHub view).
+% If you change text here, make the same change in final_report.md.
+%
+% Build (from this folder):   latexmk -pdf final_report.tex
+%   or:                        pdflatex final_report.tex  (run twice)
+%   or from the repo root:     bash scripts/build_report_latex.sh
+% Works with pdflatex, xelatex and lualatex. Figures are read from
+% results/plots/ (see \graphicspath below); do not copy them here.
+% Every measured number is followed by its Slurm job ID.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp}
+  \DeclareUnicodeCharacter{2212}{\textminus}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[british]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{longtable,booktabs,array,calc}
+\usepackage{graphicx}
+\graphicspath{{../../../results/plots/}}
+\setkeys{Gin}{keepaspectratio}
+\usepackage{xcolor}
+\usepackage{titling}
+\setlength{\droptitle}{-2em}
+\setlength{\emergencystretch}{3em}
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue,
+  pdftitle={3D Heat Diffusion -- Group 05 -- HPC Part 2},
+  pdfauthor={Alesia Dako, Andres Befeler Mizrahi, Kohana Rakipi, Jose Miguel Reyes Alegria, Viktoriia Stepanenko, Alejandro Zapata Pinto}}
+
+% Long tables: captions above, keep tables on one page where possible.
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{3}
+
+\title{3D Heat Diffusion\\[0.3em]
+  \large High Performance Computing --- Group 05 --- Part 2 Final Report}
+\author{Alesia Dako \and Andrés Befeler Mizrahi \and Kohana Rakipi \and
+  Jose Miguel Reyes Alegria \and Viktoriia Stepanenko \and Alejandro Zapata Pinto}
+\date{Repository: \url{https://github.com/dakoalesia1-boop/hpc-heat-diffusion}}
+\begin{document}
+\maketitle
+
+\hypertarget{problem-and-application}{%
+\section{Problem and application}\label{problem-and-application}}
+
+We simulate how heat spreads through a three-dimensional block of
+material. The temperature \(u\) follows the heat equation
+\(\partial u/\partial t = D\nabla^2u\), discretised on an \(n^3\) grid
+with the explicit (forward Euler) finite-difference scheme. Each time
+step applies the 7-point Jacobi stencil to every interior cell:
+
+\[
+u_{i,j,k}^{t+1}=u_{i,j,k}^{t}+\alpha\Big(\sum_{q\in N_6}u_q^t-6u_{i,j,k}^t\Big),\qquad \alpha=\frac{D\,\Delta t}{\Delta x^2}=0.1\le\frac16 .
+\]
+
+The initial field is 100 inside a central cube of side \(n/4\) and 0
+elsewhere; the outer faces stay at 0 (Dirichlet). Every version
+generates this field itself, so no external dataset is needed.
+
+\textbf{Objectives.} (1) Build serial, OpenMP, MPI, PETSc and OpenACC
+(GPU) solvers, each validated against serial. (2) Measure on SciTech how
+each scales and explain why. (3) Use the measurements to plan a EuroHPC
+scale-up (§8).
+
+\textbf{Why it is an HPC problem.} Each update reads 7 values and does
+about 9 floating-point operations but moves at least 16 bytes (one
+8-byte read and one 8-byte write with ideal caching): about 0.56
+flop/byte, far below what a modern CPU can compute per byte. We
+therefore expected the solver to be \textbf{memory-bandwidth bound}
+rather than compute bound, and §4--5 confirm it.
+
+\textbf{Architecture.} A shared C11 core (\texttt{src/heat3d.c}) holds
+the grid (one contiguous array, x fastest; two arrays swapped each
+step), initial condition, stencil, timer and a machine-readable
+\texttt{RESULT} line. Each programming model is a small driver on top
+with the same command line,
+\texttt{./bin/heat\_\textless{}version\textgreater{}\ nx\ ny\ nz\ steps}.
+Every job logs its ID, commit, node, allowed CPUs and the other jobs on
+the node, and \texttt{scripts/} turns the logs into the CSV files and
+figures used here.
+
+\hypertarget{hpc-implementation}{%
+\section{HPC implementation}\label{hpc-implementation}}
+
+\textbf{Slurm and build.} Every experiment is a batch script in
+\texttt{slurm/} that sources \texttt{slurm/env.sh} (modules, log
+header). CPU code is built with GCC 13.2.0 and Open MPI 4.1.6
+(\texttt{foss/2023b}), \texttt{-O3}, and runs on fortran and julia (2 ×
+AMD EPYC 9745, 128 cores per socket, 2 hardware threads per core).
+
+\textbf{OpenMP.} The z and y loops are shared with
+\texttt{parallel\ for\ collapse(2)\ schedule(static)} and the inner x
+loop is vectorised with \texttt{omp\ simd}. Arrays are initialised in
+parallel with the same schedule (first touch), so pages land on the NUMA
+node that later uses them. Threads are pinned with
+\texttt{OMP\_PLACES=cores} and \texttt{OMP\_PROC\_BIND=close} or
+\texttt{spread}. The optimised variant \texttt{heat\_omp\_blocked} adds
+cache blocking in y (§5).
+
+\textbf{MPI.} The grid is cut into slabs along z; each rank owns a block
+of z-planes plus one ghost plane on each side. Every step, two
+\texttt{MPI\_Sendrecv} calls exchange halos with the neighbours above
+and below (a z-plane is contiguous, so no derived datatypes), then the
+rank updates its planes. Compute and halo time are measured with
+\texttt{MPI\_Wtime}; we report the slowest rank's halo time as
+\textbf{comm + wait}, because it includes waiting for neighbours.
+Single-node runs use \texttt{mpirun}; multi-node runs use \texttt{srun}
+with Slurm's PMIx integration.
+
+\textbf{PETSc.} \texttt{src/heat\_petsc.c} (PETSc 3.22.5) describes the
+grid with a 3D \texttt{DMDA} with a star stencil of width 1 and lets
+PETSc choose the process grid (2 × 2 × 4 at 16 ranks, 4 × 4 × 4 at 64;
+job 45413). Each step \texttt{DMGlobalToLocal} fills the ghost cells and
+our own loop applies the stencil. The library replaces all hand-written
+decomposition and halo code (169 lines against 123 for
+\texttt{heat\_mpi.c}, but none of them communication code).
+
+\textbf{OpenACC.} \texttt{src/heat\_acc.c} is the serial code with
+directives, compiled with NVIDIA \texttt{nvc} 25.7
+(\texttt{-O3\ -acc\ -gpu=cc89}) for an NVIDIA RTX 6000 Ada on haskell.
+One source builds two versions: \textbf{v1} puts
+\texttt{copyin(in)\ copy(out)} on the stencil loop, so three 134 MB
+arrays cross PCIe every step; \textbf{v2} wraps the whole time loop in
+one \texttt{acc\ data\ copy(a,b)} region and uses \texttt{present(...)},
+so the field crosses the bus only at the start and end.
+\texttt{acc\_init()} runs before the timer and \texttt{acc\ wait} before
+it stops.
+
+\hypertarget{experimental-methodology}{%
+\section{Experimental methodology}\label{experimental-methodology}}
+
+\textbf{Workloads.} Cubic grids of \(128^3\), \(256^3\) and \(512^3\)
+cells (16 MiB, 128 MiB and 1 GiB per array), 100 steps unless stated;
+\(256^3\) is the reference case. Strong scaling varies workers at fixed
+size; weak scaling (multi-node) keeps 32 planes per rank.
+
+\textbf{Measurements.} Every configuration runs three times (five for
+multi-node) and we report the median. Speedup
+\(S(p)=T_\text{serial}/T(p)\) and efficiency \(E(p)=S(p)/p\) always use
+the \textbf{serial run from the same job}, and STREAM is measured in the
+same allocation, so reference and measurement share node, CPUs and load.
+We also report MLUPS (million lattice updates/s), effective bandwidth
+(MLUPS × 16 B, a lower bound) and comm + wait; \texttt{sacct} records
+are in \texttt{results/sacct/}.
+
+\textbf{Correctness.} Every version is compared cell by cell with serial
+(\texttt{tools/compare\_fields.c}, absolute tolerance \(10^{-10}\)).
+Serial, OpenMP, blocked OpenMP and MPI match exactly (max difference 0;
+job 44314); PETSc matches exactly at 1, 4 and 8 ranks (job 44117); both
+OpenACC versions match within \(2.1\times10^{-14}\), most likely from
+fused multiply-add on the GPU (job 45105).
+
+\textbf{Limitations.} (1) The QoS caps each user at \textbf{64 Slurm
+CPUs}, which are hardware threads: 64 CPUs = 32 physical cores plus
+their hyperthreads, so no full-node run was possible (job 41135 stayed
+pending with \texttt{QOSMaxCpuPerUserLimit}; confirmed by the instructor
+on 7 Dec). (2) Nodes are shared: the job header lists other users' jobs
+at start (e.g.~about 118 CPUs on fortran in job 44313). The same
+baseline on julia (job 44118) reached only 120.1 GB/s STREAM Copy
+against 238.8 GB/s on fortran (job 44119), so all final single-node
+numbers come from fortran. (3) Between nodes only TCP is available (no
+InfiniBand on fortran or julia; job 42003), and multi-node \texttt{srun}
+runs crashed intermittently inside UCX (§4.4).
+
+\hypertarget{performance-results}{%
+\section{Performance results}\label{performance-results}}
+
+\hypertarget{single-node-cpu-scaling}{%
+\subsection{Single-node CPU scaling}\label{single-node-cpu-scaling}}
+
+All values in Table 1 come from one job on fortran (job 44119): STREAM,
+serial, OpenMP and MPI on the same 64 CPUs (16 physical cores on each
+socket). Serial reference: 1.369 s.
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\caption{Speedup over serial (efficiency), \(256^3\), 100 steps, median
+of 3 (job 44119). Full table with times:
+\texttt{results/csv/efficiency.csv}.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Threads / ranks
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+OpenMP spread
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+OpenMP close
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+MPI
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+MPI comm + wait
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Threads / ranks
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+OpenMP spread
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+OpenMP close
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+MPI
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+MPI comm + wait
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 1.04× (104\%) & 1.00× (100\%) & 0.93× (93\%) & 0\% \\
+4 & 3.34× (83\%) & 3.00× (75\%) & 2.34× (58\%) & 6\% \\
+8 & 6.22× (78\%) & 3.45× (43\%) & 2.79× (35\%) & 57\% \\
+16 & \textbf{9.41×} (59\%) & 5.02× (31\%) & 2.76× (17\%) & 82\% \\
+32 & 9.45× (30\%) & 9.43× (29\%) & \textbf{6.50×} (20\%) & 78\% \\
+64 & 8.23× (13\%) & 8.35× (13\%) & 3.81× (6\%) & 93\% \\
+\end{longtable}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.58\textwidth,height=\textheight]{speedup_vs_stream_256_job44119.png}
+\caption{Speedup against the memory-bandwidth limit, \(256^3\) (job
+44119). The dotted line is STREAM Copy in the same job divided by 16 B
+per update.}
+\end{figure}
+
+\textbf{OpenMP stops at the memory-bandwidth limit.} STREAM Copy in the
+same job reaches 238.8 GB/s, which at 16 B per update allows at most
+12.47× serial. The best OpenMP run (0.145 s, 9.45×) moves about 181
+GB/s, \textbf{76\% of that limit}, and adding threads beyond 16 gives
+nothing: the cores are waiting for memory, not computing.
+
+\textbf{Placement matters before core count.} \texttt{spread} beats
+\texttt{close} up to 16 threads (6.22× against 3.45× at 8) because it
+spreads threads over both sockets and more chiplets, so more memory
+controllers serve them; at 32 threads both occupy all 32 cores and
+converge (9.43--9.45×). At 64 threads two threads share each core;
+hyperthreads add no bandwidth and speedup drops to 8.2--8.4×.
+
+\textbf{MPI is slower than OpenMP at every count.} With slabs, every
+interior rank sends and receives one full \(256^2\) plane (512 KiB) to
+each neighbour every step, however few planes it owns, so comm + wait
+jumps from 6\% of the time at 4 ranks to 57\% at 8 and 82\% at 16. MPI's
+peak at 32 ranks (6.50×, all three repetitions) is most likely
+placement: ranks are not pinned (\texttt{-\/-bind-to\ none}), and 32
+ranks can occupy all 32 physical cores, one each.
+
+\hypertarget{problem-size-sensitivity}{%
+\subsection{Problem-size sensitivity}\label{problem-size-sensitivity}}
+
+With OpenMP spread (job 44119), the best speedup is 21.86× at 64 threads
+for \(128^3\) (serial 0.151 s), 9.45× at 32 for \(256^3\) (1.369 s) and
+6.66× at 16 for \(512^3\) (10.104 s). At \(128^3\) the two arrays (2 ×
+16 MiB) most likely fit in the combined L3 cache of the chiplets in use,
+so efficiency exceeds 100\% at 2 and 4 threads and speedup keeps rising
+to 64 threads. At \(512^3\) every step streams two 1-GiB arrays from
+main memory, speedup peaks at 16 threads and falls to 5.27× at 64. The
+larger the problem, the harder it is bound by memory bandwidth. The
+1,000-step run at \(128^3\) shows the same pattern on julia: 31.6× over
+one OpenMP thread at 64 threads, but only 3\% faster than at 32 (0.0648
+against 0.0671 s; job 44134; Appendix B.1).
+
+\hypertarget{petsc-versus-hand-written-mpi}{%
+\subsection{PETSc versus hand-written
+MPI}\label{petsc-versus-hand-written-mpi}}
+
+Both programs ran in turns in one job on fortran with serial in the same
+job (1.426 s; job 45413).
+
+\begin{longtable}[]{@{}rrrrr@{}}
+\caption{Medians of 3, \(256^3\), 100 steps (job 45413); all rank counts
+in Appendix B.6.}\tabularnewline
+\toprule\noalign{}
+Ranks & PETSc (s) & MPI (s) & PETSc speedup & MPI speedup \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Ranks & PETSc (s) & MPI (s) & PETSc speedup & MPI speedup \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 4.091 & 1.376 & 0.35× & 1.04× \\
+4 & 1.286 & 0.456 & 1.11× & 3.13× \\
+16 & 0.694 & 0.237 & 2.06× & 6.02× \\
+32 & 0.533 & 0.224 & \textbf{2.67×} & \textbf{6.37×} \\
+64 & 0.534 & 0.427 & 2.67× & 3.34× \\
+\end{longtable}
+
+Our MPI version is faster at every rank count. On 1 rank PETSc takes
+about 3× longer for two reasons: \texttt{DMGlobalToLocal} copies the
+whole field into the local vector every step even without neighbours
+(0.48 s, 12\%), and our PETSc stencil loop takes 3.61 s against 1.38 s,
+most likely because it tests for the boundary on every cell and uses 3D
+pointer access that stops the compiler from vectorising. PETSc's own
+profile agrees: the halo exchange is about 11\% of the run, the rest is
+our loop (job 43540). The gap closes only at 64 ranks (1.25×): MPI slabs
+still exchange 2 × 512 KiB per rank per step, while PETSc's 4 × 4 × 4
+blocks exchange at most six \(64^2\) faces (192 KiB), about 5× less, and
+PETSc's comm + wait is lower there (86\% against 92\%).
+
+\hypertarget{multi-node-mpi}{%
+\subsection{Multi-node MPI}\label{multi-node-mpi}}
+
+All multi-node results come from one two-node allocation (fortran +
+julia), each case an \texttt{srun} step with five repetitions (job
+44313; validated by job 44314).
+
+\begin{longtable}[]{@{}rrrr@{}}
+\caption{Median times, 100 steps, job 44313. Ranges and CPU lists in
+Appendix B.5.}\tabularnewline
+\toprule\noalign{}
+Nodes & Ranks & Strong \(256^3\) (s) & Weak, 32 planes/rank (s) \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Nodes & Ranks & Strong \(256^3\) (s) & Weak, 32 planes/rank (s) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 1 & 2.889 & 0.331 \\
+1 & 16 & 0.712 & 1.291 \\
+2 & 16 & 0.655 & 1.151 \\
+2 & 32 & 0.527 & 1.444 \\
+\end{longtable}
+
+At 16 ranks, two nodes were 8\% (strong) and 11\% (weak) faster than
+one, but the ranges overlap, so the difference is within run-to-run
+variation. Comm + wait took 71--88\% of the time. A second node adds
+memory bandwidth, but over TCP the halo exchange cancels it.
+Weak-scaling efficiency was already 26\% on one node at 16 ranks, which
+shows the shared memory system, not the network, is the first limit. One
+run in five per two-node case crashed inside UCX on julia, as did all
+runs with haskell at 12 or more ranks (jobs 41359, 41363), so we report
+four valid runs per case and no three-node results. Cluster support
+later traced this to UCX and suggested Open MPI's ob1/TCP layer
+(\texttt{OMPI\_MCA\_pml=ob1}, \texttt{OMPI\_MCA\_btl=self,vader,tcp}),
+too late for our final runs.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.85\textwidth,height=\textheight]{multinode_scaling.png}
+\caption{One versus two nodes in one allocation (job 44313): strong
+scaling at \(256^3\) (left) and weak scaling (right).}
+\end{figure}
+
+\hypertarget{gpu-openacc}{%
+\subsection{GPU (OpenACC)}\label{gpu-openacc}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1579}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}@{}}
+\caption{Median times, 100 steps, 3 repetitions, RTX 6000 Ada (job
+45105).}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Grid
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+v1 naive (s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+v2 data region (s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+v1 / v2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+v2 vs best CPU (plain OpenMP, job 44119)
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Grid
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+v1 naive (s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+v2 data region (s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+v1 / v2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+v2 vs best CPU (plain OpenMP, job 44119)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(128^3\) & 0.2531 & 0.00696 & 36.4× & 0.99× \\
+\(256^3\) & 2.0181 & 0.05989 & 33.7× & 2.42× \\
+\(512^3\) & 16.4022 & 0.46122 & 35.6× & 3.29× \\
+\end{longtable}
+
+v1 is slower than serial at every size; v2 is 33.7× faster than v1 and
+2.42× faster than the best plain OpenMP run at \(256^3\) (1.69× faster
+than blocked OpenMP, §5). With 1,000 steps v2 reaches 44,293 MLUPS
+(about 709 GB/s at 16 B per update, 74\% of the 960 GB/s in NVIDIA's
+datasheet) against 27,363 MLUPS with 100 steps, because the one-time
+copies are spread over more steps (job 45105). At \(128^3\) the CPU is
+as fast as the GPU, most likely because the field fits in the CPUs' L3
+cache.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.7\textwidth,height=\textheight]{summary_256.png}
+\caption{Fastest run of each version at \(256^3\), 100 steps.}
+\end{figure}
+
+\hypertarget{profiling-and-optimisation}{%
+\section{Profiling and optimisation}\label{profiling-and-optimisation}}
+
+\hypertarget{bottleneck-analysis}{%
+\subsection{Bottleneck analysis}\label{bottleneck-analysis}}
+
+\textbf{Where the time goes.} gprof attributes 94.9\% of serial time to
+\texttt{heat\_step\_planes}, the stencil loop, and 3.7\% to
+initialisation (\(256^3\), 100 steps; job 44128), so all optimisation
+effort belongs in this loop. Secondary bottlenecks are the halo exchange
+for MPI (§4) and host--device transfer on the GPU (§5.3). Hardware
+counters were unavailable (\texttt{perf} and PAPI are blocked by
+\texttt{perf\_event\_paranoid=4}), so we used gprof, Valgrind Cachegrind
+and STREAM.
+
+\textbf{What limits the loop: memory bandwidth.} Four pieces of evidence
+point the same way. (1) OpenMP reaches 76\% of the STREAM-based limit
+and stops gaining after 16 threads (§4.1). (2) Hyperthreads, which add
+compute but no bandwidth, make it slower. (3) The larger the grid, the
+earlier scaling stops (§4.2). (4) Cachegrind (5 steps, simulated 32 MiB
+last-level cache) shows that 20.9\% of writes miss the last-level cache.
+Each new value is written once and evicted before reuse, so it goes to
+memory, most likely with a write-allocate read first. Real traffic is
+therefore closer to 24 B per update than 16 B, and our bandwidth figures
+are lower bounds (job 44128).
+
+\hypertarget{optimisation-1-cache-blocking-cpu}{%
+\subsection{Optimisation 1: cache blocking
+(CPU)}\label{optimisation-1-cache-blocking-cpu}}
+
+\texttt{heat\_omp\_blocked} splits the y dimension into 64 blocks (BY =
+4 rows at \(256^3\), BY = 8 at \(512^3\)), so the planes a thread needs
+are still in cache when it reuses them, and each thread keeps the same
+blocks every step. Plain, \texttt{-march=native} and blocked OpenMP ran
+in turns in one job with STREAM and serial (job 44127).
+
+\begin{longtable}[]{@{}llrrr@{}}
+\caption{Before and after, job 44127 (fortran, 100 steps; serial 1.421 s
+at \(256^3\) and 10.321 s at \(512^3\)). Full table: Appendix
+B.4.}\tabularnewline
+\toprule\noalign{}
+Size & Version & Best threads & Time (s) & Speedup vs serial \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Size & Version & Best threads & Time (s) & Speedup vs serial \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(256^3\) & OpenMP & 32 & 0.150 & 9.50× \\
+\(256^3\) & \texttt{-march=native} & 32 & 0.151 & 9.42× \\
+\(256^3\) & \textbf{Blocked} & 64 & \textbf{0.101} & \textbf{14.07×} \\
+\(512^3\) & OpenMP & 8 & 1.709 & 6.04× \\
+\(512^3\) & \textbf{Blocked} & 64 & \textbf{1.244} & \textbf{8.30×} \\
+\end{longtable}
+
+Blocking cuts the best time by \textbf{32.5\% at \(256^3\)} and
+\textbf{27.2\% at \(512^3\)}. It is slower on few threads (7\% at one
+thread, from the extra loop) but keeps gaining where plain OpenMP stops.
+At \(256^3\) it reaches 16,231 MLUPS, which would need about 260 GB/s at
+16 B per update, more than STREAM Copy in the same job (238.0 GB/s), so
+part of the data must come from cache. That makes blocking the only CPU
+change that beat the bandwidth limit. Cachegrind supports the mechanism:
+with a 2 MiB simulated last-level cache at \(512^3\) (one core's share),
+blocking cut read misses from 166.8 to 79.5 million and all last-level
+misses by 35\% (job 44128; a one-thread simulation, not a hardware
+measurement). \texttt{-march=native} is 1.21× faster on one thread but
+within 3.5\% from 16 threads on: once memory is the limit, faster
+arithmetic does not help. It was therefore not kept.
+
+\hypertarget{optimisation-2-gpu-data-residency}{%
+\subsection{Optimisation 2: GPU data
+residency}\label{optimisation-2-gpu-data-residency}}
+
+Nsight Systems shows why v1 is slow: at \(256^3\) it spends 1,962.5 ms
+in 300 PCIe copies against 27.3 ms of kernels, so \textbf{98.6\% of its
+GPU time is transfer}. v2 makes 4 copies (25.9 ms) against 32.7 ms of
+kernels (job 45105). Keeping the field on the GPU gave the 33.7×
+improvement in §4.5. On the GPU, as on the CPU, data movement rather
+than computation decides performance.
+
+\hypertarget{technology-comparison}{%
+\section{Technology comparison}\label{technology-comparison}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2100}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.0700}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1100}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.6100}}@{}}
+\caption{Technology matrix; the full version with evidence is Appendix
+B.8 (\texttt{docs/technology\_matrix.md}).}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Technology
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tested
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Used in final
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Main observation (job)
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Technology
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tested
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Used in final
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Main observation (job)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Slurm (\texttt{sbatch}, \texttt{srun}) & Yes & Yes & Every result from a
+batch job with logged commit; 64-CPU QoS cap (41135) \\
+OpenMP & Yes & Yes & 9.45× at \(256^3\), 76\% of the bandwidth limit
+(44119) \\
+Cache blocking & Yes & Yes & −32.5\% time at \(256^3\), beats STREAM via
+cache reuse (44127) \\
+\texttt{-march=native} & Yes & No & 1.21× on 1 thread, no gain from 16
+threads (44127) \\
+MPI, one node & Yes & Yes & Best 6.50×; comm + wait 57--93\% from 8
+ranks (44119) \\
+MPI, two nodes (\texttt{srun}) & Yes & Yes & Within variation of one
+node; TCP only (44313, 42003) \\
+Three nodes / InfiniBand & Yes & No & UCX crashes with haskell; no RDMA
+on fortran/julia (41359, 42003) \\
+PETSc (DMDA) & Yes & Yes & No hand-written halo code, but slower than
+MPI at every count (45413) \\
+OpenACC (GPU) & Yes & Yes & v2 fastest overall: 2.42× best plain OpenMP
+at \(256^3\) (45105) \\
+CUDA & No & No & OpenACC chosen to keep the same C code and a fair
+comparison \\
+Hybrid MPI + OpenMP & No & No & Replaced by PETSc after the 24 Nov
+feedback \\
+gprof, Cachegrind, STREAM & Yes & Profiling & Stencil = 94.9\% of time;
+20.9\% write misses (44128) \\
+Nsight Systems & Yes & Profiling & v1: 98.6\% of GPU time in transfers
+(45105) \\
+perf / PAPI & Tried & No & Blocked by \texttt{perf\_event\_paranoid=4}:
+unsuccessful attempt \\
+\end{longtable}
+
+\textbf{Trade-offs.} OpenMP was the cheapest to write and the fastest
+CPU model, but cannot leave the node. MPI can, yet on one node pays for
+halo exchange that shared memory gets for free, and across two nodes TCP
+cancelled the extra bandwidth. PETSc removed the hardest code and chose
+a better decomposition, but its field copy and our slower loop made it
+the slowest parallel CPU version: abstraction saved development time,
+not run time. OpenACC was fastest, but only with data resident on the
+device; the naive port, slower than serial, was our most instructive
+negative result. Since every version stays below or near the
+memory-bandwidth limit, \textbf{on this problem the memory system, not
+the programming model, sets the ceiling}, and the only wins came from
+moving less data (blocking, GPU residency, PETSc's smaller halos at 64
+ranks).
+
+\hypertarget{reproducibility}{%
+\section{Reproducibility}\label{reproducibility}}
+
+Repository:
+\url{https://github.com/dakoalesia1-boop/hpc-heat-diffusion}.
+\texttt{REPRODUCE.md} lists, for every final result, the commit, node,
+Slurm script and submit command; \texttt{env/} records modules, compiler
+version and flags, dependencies and runtime variables. The solver code
+(\texttt{src/}, \texttt{Makefile}) is identical at the three commits
+used for final runs (3e68b90, 867d3a3, 6d2c5d8). A fresh clone at
+6d2c5d8 rebuilt and re-validated all versions (jobs 45411 and 45412, all
+PASS). Raw logs are in \texttt{results/logs/}, \texttt{sacct} records in
+\texttt{results/sacct/}, and CSV files and figures are regenerated by
+the scripts in \texttt{scripts/}. Input fields are generated
+deterministically, so no dataset needs to be downloaded.
+
+\hypertarget{eurohpc-scale-up-plan}{%
+\section{EuroHPC scale-up plan}\label{eurohpc-scale-up-plan}}
+
+The full plan with all calculations is \texttt{docs/eurohpc\_plan.md};
+this is its summary.
+
+\textbf{Why a larger system.} On SciTech we hit three ceilings: 64 Slurm
+CPUs per user (32 physical cores), TCP-only links between nodes with UCX
+crashes, and one 48 GB GPU per student. Our fastest version (OpenACC v2)
+cannot hold a production field: a \(2048^3\) grid needs
+\(2\times2048^3\times8\ \text{B}=137\) GB.
+
+\textbf{Target system.} The \textbf{JUPITER Booster} (Forschungszentrum
+Jülich): per node 4 NVIDIA GH200 superchips, i.e.~4 Hopper GPUs with 96
+GB HBM3 at 4 TB/s each, 4 Grace Arm CPUs, NVLink inside the node and 4 ×
+200 Gbit/s InfiniBand NDR between nodes. Because the stencil is
+bandwidth bound (§5), the 4 TB/s HBM per GPU is the property that
+matters, against 960 GB/s on our RTX 6000 Ada.
+
+\textbf{Workload and memory.} \(2048^3\) cells for 100,000 steps
+(\(8.59\times10^{14}\) updates). 137 GB fits on one node (384 GB HBM):
+34 GB per GPU on 1 node, 8.6 GB per GPU on 4 nodes, plus 67 MB of ghost
+planes per GPU.
+
+\textbf{Nodes and run time.} Each GPU would exchange two \(2048^2\)
+planes (67 MB) per step: about 0.45 ms over NVLink and 2.7 ms over one
+200 Gbit/s link, against about 48 ms of compute per GPU per step at our
+measured 44,355 MLUPS (job 42286; 44,293 at the frozen code, job 45105).
+At 4 × 44,355 MLUPS one node needs 1.35 h per production run; production
+uses \textbf{4 nodes (16 GPUs)} at an assumed 50\% efficiency, 0.67 h
+per run.
+
+\begin{longtable}[]{@{}lllr@{}}
+\toprule\noalign{}
+Test & Grid, steps & Nodes & Runs \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+A strong scaling & \(2048^3\), 1,000 & 1, 2, 4, 8, 16 & 15 \\
+B weak scaling & \(2048^2\times(2048k)\), 1,000 & \(k\) = 1--16 & 15 \\
+C production & \(2048^3\), 100,000 & 4 & 3 \\
+\end{longtable}
+
+\textbf{Resource request.} A: 0.40, B: 2.50, C: 8.07 node-hours; 10.97 ×
+1.5 safety margin = \textbf{17 node-hours (68 GPU-hours)}, requested
+first as EuroHPC \textbf{Development Access} (porting and validation)
+and then \textbf{Benchmark Access} for tests A and B.
+
+\textbf{Software and support.} C11, GCC/Open MPI, NVIDIA HPC SDK
+(\texttt{nvc}), CUDA-aware MPI, PETSc, Nsight Systems, rebuilt for Arm
+(aarch64); JSC support for modules, CUDA-aware MPI on GH200 and Nsight
+at scale.
+
+\textbf{Scaling challenges and risks.} The multi-GPU MPI + OpenACC
+version does not exist yet; slab halos do not shrink with rank count (3D
+blocks as in PETSc's DMDA would); host--device copies must be avoided
+entirely (98.6\% of v1's GPU time); the 50\% efficiency is an
+assumption, above the 17--28\% per-CPU-rank efficiency we measured on
+two SciTech nodes (job 44313), which mostly reflected shared memory
+bandwidth rather than the network. Our rate comes from a different GPU,
+so the request is an extrapolation, not a measurement.
+
+\hypertarget{conclusions}{%
+\section{Conclusions}\label{conclusions}}
+
+\textbf{What worked.} All six versions produce the serial result
+(exactly on the CPU, within \(2.1\times10^{-14}\) on the GPU). Measuring
+STREAM and serial in the same job as every solver turned ``it stopped
+scaling'' into a quantitative answer: OpenMP reaches 76\% of the
+memory-bandwidth limit, so the stencil is bandwidth bound, as the
+arithmetic intensity predicted. The two optimisations that moved less
+data paid off: cache blocking cut CPU time by 32.5\% at \(256^3\) and
+beat the bandwidth limit, and keeping the field on the GPU made OpenACC
+33.7× faster than the naive port and the fastest version overall.
+
+\textbf{What did not.} MPI never beat OpenMP on one node, a second node
+over TCP gave no measurable gain, PETSc was slower than hand-written MPI
+at every rank count, \texttt{-march=native} gave nothing once bandwidth
+limited, and hardware counters were unavailable.
+
+\textbf{Limitations.} At most 64 Slurm CPUs (32 physical cores), shared
+nodes with visible interference (the julia baseline), unpinned MPI
+ranks, TCP-only inter-node links and intermittent UCX crashes, one GPU,
+and cache explanations supported only by simulation.
+
+\textbf{Lessons and next steps.} Same-allocation comparisons mattered
+more than any single optimisation: early conclusions (a 5.44× ``limit'',
+\texttt{srun} being twice as slow) disappeared once runs shared node,
+CPUs and moment. Next we would pin MPI ranks, rerun multi-node with the
+ob1/TCP workaround, replace slabs with 3D blocks, loop only over
+interior cells in PETSc, and build the multi-GPU MPI + OpenACC version
+that the EuroHPC plan depends on.
+
+\newpage
+
+\sloppy
+\hypertarget{appendix-a-individual-contributions}{%
+\section*{Appendix A --- Individual
+contributions}\label{appendix-a-individual-contributions}}
+\addcontentsline{toc}{section}{Appendix A --- Individual contributions}
+
+\hypertarget{a.1-viktoriia-stepanenko}{%
+\subsection*{A.1 Viktoriia Stepanenko}\label{a.1-viktoriia-stepanenko}}
+\addcontentsline{toc}{subsection}{A.1 Viktoriia Stepanenko}
+
+Team lead. Designed and implemented the shared core
+(\texttt{src/heat3d.c}, \texttt{src/heat3d.h}), the serial, OpenMP and
+MPI versions, the Makefile and the Slurm scripts (PR \#1, \#2);
+validated the CPU versions (jobs 32282, 43537); ran the first
+single-node baseline, the problem-size study and the serial profile (PR
+\#3, \#4, \#5); wrote the one-job baseline with STREAM, serial, OpenMP
+and MPI on the same CPUs and ran the final baselines at the frozen code
+(jobs 44118, 44119; PR \#37, \#45); built the results pipeline
+(\texttt{collect.py}, \texttt{plot.py}, \texttt{efficiency.py},
+\texttt{sacct\_records.sh}; PR \#6, \#12, \#26) and node-load logging
+(PR \#20); wrote report sections 1, 2, 4.1--4.2, 5 (serial profile) and
+6 and the matching matrix rows (PR \#18, \#26, \#45); updated README,
+REPRODUCE and env to the final jobs (PR \#46); ran the fresh-clone
+verification and the final PETSc versus MPI run (jobs 45411, 45412,
+45413; PR \#47); and coordinated the team, the code freeze, reviews and
+the correspondence with the instructor.
+
+\hypertarget{a.2-andruxe9s-befeler-mizrahi}{%
+\subsection*{A.2 Andrés Befeler
+Mizrahi}\label{a.2-andruxe9s-befeler-mizrahi}}
+\addcontentsline{toc}{subsection}{A.2 Andrés Befeler Mizrahi}
+
+Profiling and CPU optimisation. Measured plain OpenMP before
+optimisation and tested \texttt{-march=native} (jobs 41413--41425,
+41688--41691); wrote the cache-blocked version
+\texttt{src/heat\_omp\_blocked.c} with first-touch initialisation, added
+it to the Makefile and \texttt{validate.sh} (job 41703) and swept the
+block size (jobs 41708--41712); wrote
+\texttt{slurm/run\_compare\_blocked.sh} (STREAM, serial and three OpenMP
+versions in one job) and the Cachegrind simulation in
+\texttt{slurm/profile.sh}; ran the development measurements (jobs
+42272--42279, 43989, 43990) and the final runs at the frozen code (jobs
+44127, 44128); wrote \texttt{results/andres\_optimization.md} and the
+profiling and optimisation section. PR \#10, \#15, \#19, \#32, \#38 and
+the final-text pull request.
+
+\hypertarget{a.3-kohana-rakipi}{%
+\subsection*{A.3 Kohana Rakipi}\label{a.3-kohana-rakipi}}
+\addcontentsline{toc}{subsection}{A.3 Kohana Rakipi}
+
+GPU version. Set up and validated the environment (job 41138) and
+checked the GPU compilers and profiler (jobs 41671, 41685); wrote the
+OpenACC code with v1 and v2 from one source file, the \texttt{acc}
+Makefile target and \texttt{slurm/run\_gpu.sh} (PR \#13); chose
+\texttt{copy(out)} for v1 so the zero boundary comes from the host,
+\texttt{acc\_init()} before the timer and \texttt{-gpu=cc89} (PR \#16);
+wrote \texttt{slurm/run\_gpu\_measure.sh}, measured three grid sizes and
+1,000 steps, profiled with Nsight Systems and wrote
+\texttt{results/kohana\_gpu.md} (PR \#24, job 42286; corrections in PR
+\#41); re-ran at the freeze commit (job 45105, PR \#42; all medians
+within 1\% of job 42286) and wrote the OpenACC report text (PR \#43).
+
+\hypertarget{a.4-jose-miguel-reyes-alegria}{%
+\subsection*{A.4 Jose Miguel Reyes
+Alegria}\label{a.4-jose-miguel-reyes-alegria}}
+\addcontentsline{toc}{subsection}{A.4 Jose Miguel Reyes Alegria}
+
+Multi-node MPI, network diagnostics and the EuroHPC plan. Re-ran the
+two-node launch check and tested \texttt{srun} as the launcher (jobs
+41287, 41329); wrote \texttt{slurm/run\_mpi\_multinode.sh} for strong
+and weak scaling (jobs 41335, 41338, 42005, 42006); ran network
+diagnostics on all three nodes (job 42003) and documented the UCX
+crashes (jobs 41359, 41363, 44313); wrote \texttt{slurm/run\_j3fix.sh},
+which runs all one- and two-node cases as steps of one allocation with
+per-case CPU records (jobs 42544, 42570), and
+\texttt{scripts/plot\_multinode.py}; ran the frozen re-run (job 44313,
+validated by job 44314); wrote \texttt{docs/eurohpc\_plan.md}. PR \#9,
+\#14, \#23, \#33, \#40 and the \texttt{jose-final} branch.
+
+\hypertarget{a.5-alejandro-zapata-pinto}{%
+\subsection*{A.5 Alejandro Zapata
+Pinto}\label{a.5-alejandro-zapata-pinto}}
+\addcontentsline{toc}{subsection}{A.5 Alejandro Zapata Pinto}
+
+PETSc version and its comparison with hand-written MPI. Implemented the
+PETSc DMDA solver (\texttt{src/heat\_petsc.c}, \texttt{make\ petsc}) and
+validated it against serial (job 41141; job 44117 adds 8 ranks, all
+PASS); measured PETSc scaling at \(256^3\) (job 42284) and made
+\texttt{-log\_view} and \texttt{-dm\_view} work through
+\texttt{PETSC\_OPTIONS} (job 43540); wrote the same-job comparison
+\texttt{slurm/run\_petsc\_vs\_mpi.sh} (test job 43544, serial in the
+same job 44116, final run 45413) and
+\texttt{scripts/plot\_petsc\_vs\_mpi.py}; explained the PETSc results
+(per-step field copy, slower loop, smaller 3D halo) and wrote the PETSc
+report text and matrix row. PR \#8, \#17, \#25, \#27, \#28, \#36 and the
+final-text pull request.
+
+\hypertarget{a.6-alesia-dako}{%
+\subsection*{A.6 Alesia Dako}\label{a.6-alesia-dako}}
+\addcontentsline{toc}{subsection}{A.6 Alesia Dako}
+
+Experimental scalability, reproducibility, repository coordination and
+report preparation. Set up repository access and the branch and pull
+request workflow; validated serial, OpenMP and MPI on SciTech (job
+41133); ran the extended-step OpenMP experiment at \(128^3\) and 1,000
+steps (development job 41136; frozen re-run job 44134); investigated and
+documented the QoS limit that blocked full-node runs (job 41135);
+processed benchmark logs into CSV with medians, speedup and efficiency;
+created the report structure and page budgets and removed the obsolete
+serial prototype (PR \#7, \#11); wrote the methodology and limitations
+text (PR \#29); selected Pandoc and Tectonic and wrote the PDF build
+(\texttt{scripts/build\_report.sh}, PR \#30); updated README and
+REPRODUCE (PR \#34) and assembled the final report.
+
+\newpage
+
+\hypertarget{appendix-b-supporting-experimental-evidence}{%
+\section*{Appendix B --- Supporting experimental
+evidence}\label{appendix-b-supporting-experimental-evidence}}
+\addcontentsline{toc}{section}{Appendix B --- Supporting experimental
+evidence}
+
+\hypertarget{b.1-extended-step-openmp-scaling}{%
+\subsection*{B.1 Extended-step OpenMP
+scaling}\label{b.1-extended-step-openmp-scaling}}
+\addcontentsline{toc}{subsection}{B.1 Extended-step OpenMP scaling}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1143}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1143}}@{}}
+\caption{\(128^3\), 1,000 steps, spread binding, julia, frozen commit
+867d3a3 (job 44134). The reference is one OpenMP thread, not serial; the
+one-thread run was on a shared node (about 140 CPUs of other jobs at
+start), which most likely inflates the efficiencies above 100\%.
+Development run: job 41136 (26.31× at 64 threads).}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Threads
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+4
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+8
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+16
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+32
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+64
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Threads
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+4
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+8
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+16
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+32
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+64
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Median time (s) & 2.0456 & 0.8044 & 0.3999 & 0.2048 & 0.1084 & 0.0671 &
+0.0648 \\
+Speedup vs 1 thread & 1.00× & 2.54× & 5.12× & 9.99× & 18.87× & 30.49× &
+31.55× \\
+\end{longtable}
+
+\hypertarget{b.2-correctness-validation}{%
+\subsection*{B.2 Correctness
+validation}\label{b.2-correctness-validation}}
+\addcontentsline{toc}{subsection}{B.2 Correctness validation}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3077}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2308}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Versions
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Job
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Commit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Result
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+OpenMP, blocked OpenMP, MPI vs serial & 44314 & 867d3a3 & PASS, max diff
+0 \\
+PETSc at 1, 4, 8 ranks vs serial & 44117 & 2373d4b & PASS, max diff 0 \\
+OpenACC v1, v2 vs serial & 45105 & 3e68b90 & PASS, max diff
+\(2.1\times10^{-14}\) \\
+Fresh clone: all CPU versions; PETSc & 45411, 45412 & 6d2c5d8 & PASS \\
+\end{longtable}
+
+\hypertarget{b.3-single-node-cpu-measurements}{%
+\subsection*{B.3 Single-node CPU
+measurements}\label{b.3-single-node-cpu-measurements}}
+\addcontentsline{toc}{subsection}{B.3 Single-node CPU measurements}
+
+Full medians, minima, maxima, speedup and efficiency for every version,
+binding and size of the final baseline:
+\texttt{results/csv/efficiency.csv} (job 44119; julia job 44118 kept for
+comparison). Figures: \texttt{*\_job44119.png}. STREAM in
+job 44119: 238.8 GB/s Copy, 213.7 GB/s Triad.
+
+\hypertarget{b.4-cpu-optimisation-measurements}{%
+\subsection*{B.4 CPU optimisation
+measurements}\label{b.4-cpu-optimisation-measurements}}
+\addcontentsline{toc}{subsection}{B.4 CPU optimisation measurements}
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}@{}}
+\caption{Job 44127, fortran, commit 867d3a3, 100 steps; median of 3 in
+seconds (speedup over serial in the same job). Blocked: 64 y-blocks. 64
+threads = two per physical core.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Threads
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+OpenMP \(256^3\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Native \(256^3\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Blocked \(256^3\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+OpenMP \(512^3\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Native \(512^3\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Blocked \(512^3\)
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Threads
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+OpenMP \(256^3\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Native \(256^3\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Blocked \(256^3\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+OpenMP \(512^3\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Native \(512^3\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Blocked \(512^3\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 1.497 (0.95×) & 1.241 (1.14×) & 1.599 (0.89×) & 10.664 (0.97×) &
+9.092 (1.14×) & 12.344 (0.84×) \\
+2 & 0.787 (1.80×) & 0.634 (2.24×) & 0.823 (1.73×) & 6.215 (1.66×) &
+5.021 (2.06×) & 6.685 (1.54×) \\
+4 & 0.410 (3.47×) & 0.326 (4.36×) & 0.461 (3.09×) & 3.155 (3.27×) &
+2.543 (4.06×) & 3.484 (2.96×) \\
+8 & 0.226 (6.28×) & 0.184 (7.74×) & 0.251 (5.67×) & 1.709 (6.04×) &
+1.657 (6.23×) & 1.989 (5.19×) \\
+16 & 0.154 (9.22×) & 0.152 (9.32×) & 0.139 (10.21×) & 1.724 (5.99×) &
+1.722 (5.99×) & 1.406 (7.34×) \\
+32 & 0.150 (9.50×) & 0.151 (9.42×) & 0.110 (12.88×) & 2.036 (5.07×) &
+1.966 (5.25×) & 1.340 (7.70×) \\
+64 & 0.172 (8.26×) & 0.174 (8.17×) & 0.101 (14.07×) & 2.156 (4.79×) &
+2.150 (4.80×) & 1.244 (8.30×) \\
+\end{longtable}
+
+\hypertarget{b.5-multi-node-mpi-measurements}{%
+\subsection*{B.5 Multi-node MPI
+measurements}\label{b.5-multi-node-mpi-measurements}}
+\addcontentsline{toc}{subsection}{B.5 Multi-node MPI measurements}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\caption{Job 44313, commit 867d3a3. Median time in seconds (min--max);
+percentage = comm + wait of the slowest rank. Two-node cases: four valid
+runs each; the fifth crashed in UCX on julia. Exact CPU lists:
+\texttt{docs/report/sections\_josemiguel.md}.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Case
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+CPUs (physical cores)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Strong \(256^3\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Weak, 32 planes/rank
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Case
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+CPUs (physical cores)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Strong \(256^3\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Weak, 32 planes/rank
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 node, 1 rank & fortran (1) & 2.889 (1.58--2.94) & 0.331
+(0.19--0.36) \\
+1 node, 16 ranks & fortran (8) & 0.712 (0.57--1.38), 74\% & 1.291
+(1.14--1.59), 71\% \\
+2 nodes, 16 ranks & fortran + julia (4 + 4) & 0.655 (0.60--0.95), 78\% &
+1.151 (1.12--1.33), 73\% \\
+2 nodes, 32 ranks & fortran + julia (8 + 8) & 0.527 (0.38--1.08), 88\% &
+1.444 (1.32--5.14), 83\% \\
+1 node, 16 ranks, ob1/vader & fortran (8) & 0.703 (0.59--0.84), 77\% &
+1.280 (1.19--1.30), 69\% \\
+\end{longtable}
+
+\texttt{srun} starts MPI across nodes through Slurm's PMIx plugin (job
+41329); \texttt{mpirun} with a hostfile over ssh fails (job 41287).
+fortran and julia expose only TCP and shared-memory UCX transports;
+haskell additionally has RDMA devices (job 42003).
+
+\hypertarget{b.6-petsc-comparison}{%
+\subsection*{B.6 PETSc comparison}\label{b.6-petsc-comparison}}
+\addcontentsline{toc}{subsection}{B.6 PETSc comparison}
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}@{}}
+\caption{Job 45413, fortran, \(256^3\), 100 steps, serial in the same
+job 1.426 s. Process grids: 1×1×2, 1×2×2, 2×2×2, 2×2×4, 4×2×4,
+4×4×4.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Ranks
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+PETSc (s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+MPI (s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+PETSc speedup
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+MPI speedup
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+PETSc comm + wait
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+MPI comm + wait
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+Ranks
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+PETSc (s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+MPI (s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+PETSc speedup
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+MPI speedup
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+PETSc comm + wait
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+MPI comm + wait
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 4.091 & 1.376 & 0.35× & 1.04× & 12\% & 0\% \\
+2 & 2.106 & 0.709 & 0.68× & 2.01× & 15\% & 2\% \\
+4 & 1.286 & 0.456 & 1.11× & 3.13× & 25\% & 21\% \\
+8 & 0.909 & 0.312 & 1.57× & 4.57× & 54\% & 36\% \\
+16 & 0.694 & 0.237 & 2.06× & 6.02× & 67\% & 58\% \\
+32 & 0.533 & 0.224 & 2.67× & 6.37× & 79\% & 77\% \\
+64 & 0.534 & 0.427 & 2.67× & 3.34× & 86\% & 92\% \\
+\end{longtable}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.92\textwidth,height=\textheight]{petsc_vs_mpi_256_job45413.png}
+\caption{PETSc versus hand-written MPI (job 45413).}
+\end{figure}
+
+\hypertarget{b.7-gpu-measurements}{%
+\subsection*{B.7 GPU measurements}\label{b.7-gpu-measurements}}
+\addcontentsline{toc}{subsection}{B.7 GPU measurements}
+
+Nsight Systems, \(256^3\), 100 steps (job 45105;
+\texttt{results/profiling/acc\_naive\_256\_stats.txt},
+\texttt{acc\_256\_stats.txt}): v1 200 host-to-device copies (1,181.6 ms,
+about 22.7 GB/s) and 100 device-to-host copies (781.0 ms, about 17.2
+GB/s) of 134 MB each, against 27.3 ms of kernels; v2 4 copies (25.9 ms)
+against 32.7 ms of kernels. From the 100- and 1,000-step runs we
+estimate about 25 ms of one-time cost and 0.34 ms per step. Details:
+\texttt{results/kohana\_gpu.md}.
+
+\hypertarget{b.8-complete-technology-matrix}{%
+\subsection*{B.8 Complete technology
+matrix}\label{b.8-complete-technology-matrix}}
+\addcontentsline{toc}{subsection}{B.8 Complete technology matrix}
+
+\texttt{docs/technology\_matrix.md} (every row with its observation and
+job IDs).
+
+\hypertarget{b.9-experimental-provenance}{%
+\subsection*{B.9 Experimental
+provenance}\label{b.9-experimental-provenance}}
+\addcontentsline{toc}{subsection}{B.9 Experimental provenance}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Result
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Job(s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Commit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Node
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Single-node baseline, STREAM & 44119 (44118) & 3e68b90 & fortran
+(julia) \\
+CPU optimisation & 44127 & 867d3a3 & fortran \\
+Profiling (gprof, Cachegrind) & 44128 & 867d3a3 & julia \\
+Extended-step OpenMP & 44134 & 867d3a3 & julia \\
+Multi-node MPI & 44313, 44314 & 867d3a3 & fortran + julia \\
+GPU & 45105 & 3e68b90 & haskell \\
+PETSc vs MPI & 45413 & 6d2c5d8 & fortran \\
+Fresh-clone validation & 45411, 45412 & 6d2c5d8 & fortran \\
+\end{longtable}
+
+\texttt{src/} and the \texttt{Makefile} are identical at 3e68b90,
+867d3a3 and 6d2c5d8. The exact submit command for each job is in
+\texttt{REPRODUCE.md}.
+
+\end{document}

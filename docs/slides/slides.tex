@@ -1,0 +1,131 @@
+% Group 05 -- HPC final presentation (5 minutes, 5 content slides + title).
+% Build: bash scripts/build_report_latex.sh   (XeLaTeX)
+% Every number comes from the final report and carries its Slurm job ID.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\scriptsize Group 05 -- 3D heat diffusion\quad\insertframenumber/\inserttotalframenumber\hspace{1em}\vspace{0.6em}}
+\setbeamerfont{frametitle}{series=\bfseries}
+\usepackage{fontspec}
+\usepackage{booktabs}
+\graphicspath{{../../results/plots/}}
+\newcommand{\job}[1]{{\color{gray}\scriptsize (job #1)}}
+
+\title{3D Heat Diffusion on SciTech}
+\subtitle{Build, parallelise, measure, optimise --- six versions of one stencil}
+\author{Alesia Dako \and Andrés Befeler Mizrahi \and Kohana Rakipi \and Jose Miguel Reyes Alegria \and Viktoriia Stepanenko \and Alejandro Zapata Pinto}
+\institute{High Performance Computing --- Group 05}
+\date{December 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ---------------------------------------------------------------- 1
+\begin{frame}{1. Problem: a stencil that is starved for memory}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{itemize}
+  \item Heat equation $\partial u/\partial t = D\nabla^2 u$ on an $n^3$ grid,
+        explicit 7-point Jacobi stencil, $\alpha = 0.1$
+  \item $128^3$, $256^3$, $512^3$ cells, 100 steps; no input data
+        (initial hot cube generated in code)
+  \item Per update: $\sim$9 flops but $\geq$16 bytes moved
+        $\Rightarrow$ \textbf{0.56 flop/byte}
+  \item Hypothesis: \textbf{memory bandwidth, not cores, limits speed}
+\end{itemize}
+\column{0.42\textwidth}
+\centering
+\includegraphics[width=\linewidth]{heat_field_128.png}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 2
+\begin{frame}{2. Six versions, one shared core, all validated}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Version & Parallelism & Validation vs serial \\
+\midrule
+Serial & reference & --- \\
+OpenMP (+ blocked) & threads, first-touch NUMA placement & max diff 0 \job{44314} \\
+MPI & z-slabs, \texttt{MPI\_Sendrecv} halos & max diff 0 \job{44314} \\
+PETSc DMDA & library 3D decomposition & max diff 0, 1/4/8 ranks \job{44117} \\
+OpenACC v1 / v2 & GPU, copy every step / data region & $2.1\times10^{-14}$ \job{45105} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.8em}
+\begin{itemize}
+  \item Every run is a Slurm batch job logging commit, node, CPUs and node load
+  \item Serial and STREAM measured \textbf{in the same job} as every solver
+  \item Limits: 64 Slurm CPUs per user (= 32 physical cores), shared nodes, TCP only between nodes
+\end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 3
+\begin{frame}{3. Results: scaling stops at the bandwidth wall}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\includegraphics[width=\linewidth]{speedup_vs_stream_256_job44119.png}
+\column{0.46\textwidth}
+\small
+\begin{itemize}
+  \item OpenMP: \textbf{9.45$\times$} at $256^3$ = 76\% of the STREAM limit (12.47$\times$); no gain past 16 threads \job{44119}
+  \item MPI: best 6.50$\times$; comm + wait 57--93\% from 8 ranks \job{44119}
+  \item PETSc: slower than our MPI at every count (2.67$\times$ vs 6.37$\times$) \job{45413}
+  \item 2 nodes vs 1: within run-to-run variation over TCP \job{44313}
+  \item Larger grid $\Rightarrow$ earlier plateau: 21.9$\times$ / 9.5$\times$ / 6.7$\times$ at $128^3$/$256^3$/$512^3$
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 4
+\begin{frame}{4. Bottleneck and optimisations: move less data}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\small
+\textbf{Bottleneck evidence}
+\begin{itemize}
+  \item gprof: 94.9\% of time in the stencil loop \job{44128}
+  \item 76\% of STREAM; hyperthreads make it slower
+  \item Cachegrind: 20.9\% of writes miss LLC \job{44128}
+\end{itemize}
+\textbf{Optimisations (before $\rightarrow$ after)}
+\begin{itemize}
+  \item Cache blocking: 0.150 $\rightarrow$ \textbf{0.101 s} ($-$32.5\%), beats STREAM via cache reuse \job{44127}
+  \item GPU data region: 2.018 $\rightarrow$ \textbf{0.060 s} (33.7$\times$); v1 spent 98.6\% of GPU time in PCIe copies \job{45105}
+\end{itemize}
+\column{0.48\textwidth}
+\includegraphics[width=\linewidth]{summary_256.png}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 5
+\begin{frame}{5. Lessons learned and EuroHPC scale-up}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\small
+\textbf{Lessons}
+\begin{itemize}
+  \item The memory system, not the programming model, set the ceiling
+  \item Only data-movement fixes paid off (blocking, GPU residency)
+  \item Same-job controls killed two false conclusions (a 5.44$\times$ ``limit'', ``\texttt{srun} is 2$\times$ slower'')
+  \item Abstraction (PETSc) saved code, not time
+\end{itemize}
+\column{0.48\textwidth}
+\small
+\textbf{JUPITER Booster (GH200, 4 TB/s HBM per GPU)}
+\begin{itemize}
+  \item $2048^3$ grid, 100,000 steps: 137 GB $>$ one 48 GB GPU
+  \item Port to MPI + OpenACC, CUDA-aware MPI
+  \item 33 runs on 1--16 nodes, production on 4 nodes
+  \item Request: \textbf{17 node-hours (68 GPU-hours)}, Development then Benchmark Access
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\end{document}
