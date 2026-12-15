@@ -746,12 +746,12 @@ Detailed results are recorded in [results/petsc_vs_mpi_42284.md](results/petsc_v
 With matplotlib installed in the plotting environment:
 
 ```bash
-~/plotenv/bin/python scripts/plot_petsc_vs_mpi.py
+~/plotenv/bin/python scripts/plot_petsc_vs_mpi.py results/logs/petsc_vs_mpi_45413.log
 ```
 
-This generates results/plots/petsc_vs_mpi_256.png.
+This generates results/plots/petsc_vs_mpi_<N>_job<ID>.png and prints a Markdown table.
 
-The script reads the two development logs directly, selects the last three results per rank configuration and computes median execution and communication times.
+The script reads one log of `slurm/run_petsc_vs_mpi.sh`, takes the serial reference, MPI and PETSc runs from that same job, and computes the median execution time and the median comm + wait ratio per rank count. For a log without serial runs, add `--serial-from <another log>`; the figure then names the job the reference comes from.
 
 The reported communication metric includes communication
 and waiting time on the slowest rank. It is not a direct
@@ -762,7 +762,6 @@ ranks and need not sum to the reported total execution time.
 Any communication-plus-wait ratio must therefore be interpreted
 with this limitation.
 
-The serial reference and input log paths are currently hardcoded. Update them when producing the final frozen-revision figure.
 
 ### Native and cache-blocked OpenMP performance experiments
 
@@ -1423,3 +1422,14 @@ Final experiments must record:
 Historical development experiments are retained as supporting evidence but must be distinguished from final frozen-revision results.
 
 Every reported experimental number should be traceable to its corresponding job ID.
+
+## 9. Rebuilding the report and slides
+
+No cluster access is needed for this step; it uses only the logs in `results/logs/`.
+
+```bash
+python3 scripts/verify_report_numbers.py      # recomputes every number quoted in the report; must print "0 failed"
+python3 scripts/plot_petsc_vs_mpi.py results/logs/petsc_vs_mpi_45413.log   # PETSc vs MPI figure (needs matplotlib)
+python3 scripts/plot_summary.py               # summary figure (needs matplotlib)
+bash scripts/build_report_latex.sh            # docs/Group05_Part2_Final_Report.pdf and docs/slides/Group05_Final_Slides.pdf (XeLaTeX)
+```

@@ -1,5 +1,4 @@
-<!-- Alesia Dako — E1 individual report contribution.
-Development draft: final job IDs and frozen revision to be inserted after E2 and L5. -->
+<!-- Alesia Dako — E1 report contribution (development draft, superseded by docs/report/latex/final_report.tex). -->
 
 ## 3. Experimental methodology
 
@@ -25,7 +24,6 @@ Multi-node MPI experiments involving haskell encountered UCX failures (jobs 4135
 
 Shared-node workloads may introduce timing variability. Startup workload snapshots, CPU affinity records and repeated measurements support interpretation but do not provide continuous resource-utilization measurements.
 
-TODO before final assembly: insert frozen-revision validation and benchmark job IDs, controlled comparison results and revised multi-node measurements. Condense this section to the allocated page budget during report assembly.
 
 ## 4. Performance results (Alesia's part)
 
@@ -49,7 +47,6 @@ REPRODUCE.md and env/ document software versions, compiler flags, build commands
 
 Raw job logs and processed CSV files provide traceability through job IDs, Git revisions, node placement, CPU allocations and software environments. Successful updated CPU validation is recorded in job 43537. Job headers also record neighbouring workloads at startup, although this is not continuous resource monitoring.
 
-TODO before final submission: insert the frozen experimental commit SHA, final submission tag and commit SHA, and successful fresh-clone verification job IDs after completing L5.
 
 ## Appendix A — Individual contributions
 
@@ -90,7 +87,6 @@ Remaining responsibilities:
 - Final report and presentation assembly.
 - Recording my individual contribution and editing the combined team video.
 
-TODO before final submission: update this contribution with the remaining completed tasks, merged pull requests and final experimental job IDs.
 
 ## Appendix B — Supporting experimental evidence
 

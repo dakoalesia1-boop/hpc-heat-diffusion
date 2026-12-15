@@ -69,7 +69,7 @@ All members contribute to experimental analysis, correctness verification, docum
 - [x] PETSc implementation using DMDA.
 - [x] Naive (v1) and persistent data-region (v2) OpenACC implementations.
 - [x] Result collection, efficiency table, sacct records and job-specific plotting.
-- [x] Report PDF generation (`scripts/build_report.sh`).
+- [x] Report and slides PDF generation from LaTeX (`scripts/build_report_latex.sh`); every report number re-checked against the logs (`scripts/verify_report_numbers.py`).
 
 ### Final experiments at the frozen code
 The code (`src/`, `tools/`, `Makefile`, `slurm/env.sh`) is identical at the commits
@@ -86,8 +86,8 @@ The code (`src/`, `tools/`, `Makefile`, `slurm/env.sh`) is identical at the comm
 
 ### Remaining
 - [x] Fresh-clone reproducibility verification (jobs 45411 and 45412 at commit `6d2c5d8`, all PASS).
-- [ ] Final report assembly and EuroHPC plan review.
-- [ ] Final presentation slides and video.
+- [x] Final report assembly and EuroHPC plan review ([PDF](docs/Group05_Part2_Final_Report.pdf)).
+- [x] Final presentation slides ([PDF](docs/slides/Group05_Final_Slides.pdf)).
 - [ ] Submission tag `v1.0-final`.
 
 ### Resource-constrained experiments
@@ -436,24 +436,21 @@ experimental configurations and network limitations.
 | `scripts/plot_petsc_vs_mpi.py` | PETSc versus MPI figure |
 | `scripts/efficiency.py` | Speedup and parallel-efficiency table (`results/csv/efficiency.csv`) |
 | `scripts/sacct_records.sh` | Slurm resource records for cited jobs (`results/sacct/`) |
-| `scripts/build_report.sh` | Final report PDF (Pandoc and Tectonic) |
+| `scripts/build_report_latex.sh` | Final report and slides PDFs from the LaTeX sources (XeLaTeX) |
+| `scripts/build_report.sh` | Alternative report PDF from `final_report.md` (Pandoc) |
+| `scripts/verify_report_numbers.py` | Recomputes every number quoted in the report from the raw logs |
+| `scripts/plot_summary.py` | Summary figure: fastest run of each version at 256^3 |
 
 ## Final Report and Presentation
 
-The report structure and individual section responsibilities are documented in [docs/report/README.md](docs/report/README.md). The [EuroHPC scale-up plan](docs/eurohpc_plan.md) and shared PDF generation infrastructure are also available.
+| Deliverable | File | Source |
+| --- | --- | --- |
+| Final report (5–7 pages + EuroHPC plan + appendices) | [docs/Group05_Part2_Final_Report.pdf](docs/Group05_Part2_Final_Report.pdf) | [docs/report/latex/final_report.tex](docs/report/latex/final_report.tex) (same text in [final_report.md](docs/report/final_report.md)) |
+| Presentation slides | [docs/slides/Group05_Final_Slides.pdf](docs/slides/Group05_Final_Slides.pdf) | [docs/slides/slides.tex](docs/slides/slides.tex) |
+| EuroHPC scale-up plan (full version) | [docs/eurohpc_plan.md](docs/eurohpc_plan.md) | — |
+| Technology matrix (full version) | [docs/technology_matrix.md](docs/technology_matrix.md) | — |
 
-The final deliverables will include:
-
-- Experimental methodology and correctness verification.
-- Performance and scalability analysis.
-- Profiling and optimization findings.
-- Comparison of HPC technologies.
-- Reproducibility instructions.
-- EuroHPC scale-up plan.
-- Individual contributions.
-- Final presentation and recorded video.
-
-Every final result is associated with a frozen commit and its Slurm job ID; the full list is in [REPRODUCE.md](REPRODUCE.md#8-final-results-and-reproducibility).
+Rebuild both PDFs with `bash scripts/build_report_latex.sh` and re-check every quoted number against the raw logs with `python3 scripts/verify_report_numbers.py`. Every final result is associated with a frozen commit and its Slurm job ID; the full list is in [REPRODUCE.md](REPRODUCE.md#8-final-results-and-reproducibility).
 
 ## Notes
 This project focuses on experimentation and performance analysis, not just final runtime.

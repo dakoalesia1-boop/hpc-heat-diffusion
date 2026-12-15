@@ -1,6 +1,19 @@
 # Optimization results (Andres, N4)
 
-## Headline results (until the final re-run; jobs 42272-42277, serial 42285, fortran)
+## Final results at the frozen code (jobs 44127, 44128, commit 867d3a3)
+
+These are the numbers the report uses; the tables further down are the development runs from 4 Dec and stay as history. Job 44127 ran on fortran with STREAM, serial and plain / `-march=native` / blocked OpenMP taking turns in one allocation (`slurm/run_compare_blocked.sh`, 64 y-blocks: BY=4 at 256^3, BY=8 at 512^3, `OMP_PROC_BIND=spread`, `OMP_PLACES=cores`). Median of 3 repetitions; full table in `docs/report/sections_andres.md` (B.4).
+
+- Serial in the same job: 256^3 = 1.421 s, 512^3 = 10.321 s. STREAM: 238.0 GB/s Copy, 191.9 GB/s Triad (32 threads).
+- 256^3: best plain 0.150 s (32 threads, 9.50x) -> best blocked 0.101 s (64 threads, 14.07x): 32.5% less time (1.48x).
+- 512^3: best plain 1.709 s (8 threads, 6.04x) -> best blocked 1.244 s (64 threads, 8.30x): 27.2% less time (1.37x).
+- -march=native at 1 thread: 1.21x at 256^3 (1.497 -> 1.241 s), 1.17x at 512^3 (10.664 -> 9.092 s); at most 3.5% apart from plain from 16 threads on.
+- Blocked 256^3 at 64 threads: 16,231 MLUPS (as logged), i.e. about 260 GB/s at 16 B/update, above STREAM Copy in the same job, so part of the data comes from cache (not measured).
+- Profiling (job 44128, julia): gprof 94.94% of the time in heat_step_planes (256^3, 100 steps). Cachegrind 256^3, 32 MB LL: 27.1M (plain) vs 28.4M (blocked) LL misses, no gain. SIMULATION 512^3, 2 MiB LL, BY=8: read misses 166.8M -> 79.5M, LL misses 250.3M -> 163.2M.
+
+## Development runs (4 Dec, before the freeze)
+
+### Headline results (development; jobs 42272-42277, serial 42285, fortran)
 
 - 256^3 at 16 threads: 0.141 s -> 0.117 s blocked BY=16 (1.21x) (jobs 42272, 42274).
 - 512^3: best plain 1.580 s (16 threads, 42275) -> best blocked 1.173 s (32 threads, 42277): 1.35x.

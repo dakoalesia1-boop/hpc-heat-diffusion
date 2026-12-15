@@ -1,10 +1,5 @@
 # Technology matrix
 
-<!-- One table for the whole team (brief section 3, Blackboard "Technology comparison").
-     Each owner fills in their own row(s) after their PR is merged:
-     Kohana: OpenACC + Nsight/NV_ACC_TIME · Jose Miguel: MPI multi-node · Alejandro: PETSc.
-     Every observation gets its job ID. -->
-
 | Technology | Tested | Used in final application | Main observation | Evidence (jobs) |
 | --- | --- | --- | --- | --- |
 | Slurm (`sbatch`, one script per experiment) | Yes | Yes | Every result comes from a batch job with a logged commit. The QoS limit of 64 Slurm CPUs per user (32 physical cores with hyperthreads; confirmed by the instructor, 7 Dec) blocked whole-node jobs. | all logs; 41135 |
@@ -15,14 +10,14 @@
 | `mpirun` with a hostfile over ssh | Yes | No | Fails between nodes ("no route found"). | 41287 |
 | Three-node MPI (includes haskell) | Yes | No | Crashed inside UCX at 12, 24 and 48 ranks; only 3 and 6 ranks completed. | 41359 |
 | InfiniBand / RDMA between nodes | Yes (diagnosed) | No | Not available: fortran and julia expose only TCP and shared-memory transports; only haskell has RDMA devices (irdma0–3). | 42003 |
-| PETSc (DMDA) | Yes | TODO Alejandro | TODO | 41141 |
+| PETSc (DMDA) | Yes | Yes (library version) | The library provides the 3D decomposition (4 × 4 × 4 at 64 ranks) and the ghost exchange; matches serial at 1, 4 and 8 ranks. Same-job comparison at 256³: slower than our MPI at every rank count (best 2.67× against 6.37×); 1 rank takes 4.091 s against 1.376 s because of a full field copy per step (12%) and a slower stencil loop. At 64 ranks its smaller halo closes the gap to 1.25×. | 45413, 44117, 41141, 43540 |
 | OpenACC (GPU) | Yes | Yes (`heat_acc`, data-region version) | v2 (one data region around the time loop) is 33.7× faster than v1 (copy every step) and 26.6× faster than serial at 256³; against the best CPU run on fortran in the final baseline it is 2.42× faster at 256³, 3.29× at 512³ and about equal at 128³. v1 is slower than serial: 98.6% of its GPU time is PCIe transfer. Both versions match serial (max diff 2.1e-14). | 45105, 32288, 44119 |
 | CUDA | No | No | We chose OpenACC: the same C code, which keeps the CPU–GPU comparison fair. | — |
 | Hybrid MPI + OpenMP | No | No | Replaced by the PETSc library version after the 24 Nov feedback. | — |
 | gprof | Yes | Profiling | 94.9% of serial time in the stencil loop, 3.7% in initialisation (256³, 100 steps). | 44128 |
 | Valgrind cachegrind | Yes | Profiling | 20.9% of writes miss the last-level cache (simulation): output goes to main memory, most likely with write-allocate, so about 24 B per update rather than 16 B. | 44128 |
 | STREAM | Yes | Reference | Measured in the same job as every final single-node run (`slurm/run_baseline_job.sh`, `make stream`): fortran 238.8 GB/s Copy, 213.7 GB/s Triad. At 16 B per update the limit at 256³ is 12.47× serial; OpenMP reaches 9.45× (76%). Julia reached only 120.1 GB/s Copy in job 44118 (node shared with other users). An earlier separate-job limit (job 32293) was not a ceiling for other jobs and is not used. | 44119, 44118, 32293 |
-| Cache blocking (`heat_omp_blocked`, `BY` rows per block) | Yes | Yes (optimised version) | 1.21× faster than plain OpenMP at 256³ (0.141 → 0.117 s, 16 threads) and 1.35× at 512³ (best plain 1.580 s → best blocked 1.173 s). Rows with fewer blocks than threads are re-measured. | 42272–42277 |
-| `-march=native` | Yes | No | 1.21× at 256³ and 1.23× at 512³ on 1 thread, but about no gain at 16 threads (0.141 vs 0.138 s), where memory bandwidth limits. | 42272–42277 |
+| Cache blocking (`heat_omp_blocked`, 64 y-blocks: BY = 4 at 256³, BY = 8 at 512³) | Yes | Yes (optimised version) | Same job as serial, STREAM and plain OpenMP: best time 32.5% lower than plain OpenMP at 256³ (0.150 → 0.101 s, 14.07× serial) and 27.2% lower at 512³ (1.709 → 1.244 s, 8.30×). At 256³ it needs about 260 GB/s at 16 B/update, above STREAM Copy (238.0 GB/s), so part of the data comes from cache. Cachegrind (simulation, 512³, 2 MiB LL): last-level misses −35%. | 44127, 44128 |
+| `-march=native` | Yes | No | 1.21× faster than plain OpenMP on 1 thread at 256³ and 1.17× at 512³, but at most 3.5% apart from 16 threads on, where memory bandwidth limits. | 44127 |
 | perf / PAPI | Tried | No | Blocked on SciTech (`perf_event_paranoid = 4`): unsuccessful attempt. | — |
 | Nsight Systems / `NV_ACC_TIME` | Nsight Systems: Yes (`nsys` from `nvhpc/25.7`); `NV_ACC_TIME`: not needed | Profiling (GPU) | Separates kernel time from transfer time: v1 spends 1,962.5 ms in PCIe copies against 27.3 ms of kernels at 256³ (98.6% transfer); v2 makes 4 copies (25.9 ms) against 32.7 ms of kernels. | 45105 (`results/profiling/*_stats.txt`) |
