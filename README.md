@@ -447,6 +447,7 @@ experimental configurations and network limitations.
 | --- | --- | --- |
 | Final report (5–7 pages + EuroHPC plan + appendices) | [docs/submission/Group05_Part2_Final_Report.pdf](docs/submission/Group05_Part2_Final_Report.pdf) | [docs/submission/sources/report/final_report.tex](docs/submission/sources/report/final_report.tex) (same text in [final_report.md](docs/report/final_report.md)) |
 | Presentation slides | [docs/submission/Group05_Final_Slides.pdf](docs/submission/Group05_Final_Slides.pdf) | [docs/submission/sources/slides/slides.tex](docs/submission/sources/slides/slides.tex) |
+| Presentation video (about 5 minutes) | [docs/submission/Group05_Final_Presentation.mp4](docs/submission/Group05_Final_Presentation.mp4) | — |
 | EuroHPC scale-up plan (full version) | [docs/eurohpc_plan.md](docs/eurohpc_plan.md) | — |
 | Technology matrix (full version) | [docs/technology_matrix.md](docs/technology_matrix.md) | — |
 
