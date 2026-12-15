@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the submitted PDFs from the LaTeX sources (canonical) with XeLaTeX.
-#   docs/report/latex/final_report.tex -> docs/Group05_Part2_Final_Report.pdf
-#   docs/slides/slides.tex             -> docs/slides/Group05_Final_Slides.pdf
+#   docs/submission/sources/report/final_report.tex -> docs/submission/Group05_Part2_Final_Report.pdf
+#   docs/submission/sources/slides/slides.tex       -> docs/submission/Group05_Final_Slides.pdf
 # Usage (repo root): bash scripts/build_report_latex.sh
 # Needs a TeX distribution with xelatex (TeX Live / MacTeX), or upload the
 # .tex files to Overleaf with Compiler = XeLaTeX and the results/plots folder.
@@ -16,5 +16,5 @@ build() {  # dir file output
     rm -f "$1/$2".{aux,log,out,toc,nav,snm,vrb,pdf}
     echo "built $3 ($(pdfinfo "$3" 2>/dev/null | awk '/Pages/{print $2}') pages)"
 }
-build docs/report/latex final_report docs/Group05_Part2_Final_Report.pdf
-build docs/slides slides docs/slides/Group05_Final_Slides.pdf
+build docs/submission/sources/report final_report docs/submission/Group05_Part2_Final_Report.pdf
+build docs/submission/sources/slides slides docs/submission/Group05_Final_Slides.pdf

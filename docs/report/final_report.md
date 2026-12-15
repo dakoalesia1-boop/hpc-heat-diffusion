@@ -1,5 +1,5 @@
 <!--
-Canonical source of the submitted PDF: docs/report/latex/final_report.tex (keep both in sync).
+Canonical source of the submitted PDF: docs/submission/sources/report/final_report.tex (keep both in sync).
 Group 05 — Part 2 final report. Assembled 15 Dec 2026 from
 docs/report/sections_*.md (kept as sources). Every measured number
 is followed by its Slurm job ID; all final numbers come from the

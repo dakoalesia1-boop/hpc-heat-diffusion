@@ -86,8 +86,8 @@ The code (`src/`, `tools/`, `Makefile`, `slurm/env.sh`) is identical at the comm
 
 ### Remaining
 - [x] Fresh-clone reproducibility verification (jobs 45411 and 45412 at commit `6d2c5d8`, all PASS).
-- [x] Final report assembly and EuroHPC plan review ([PDF](docs/Group05_Part2_Final_Report.pdf)).
-- [x] Final presentation slides ([PDF](docs/slides/Group05_Final_Slides.pdf)).
+- [x] Final report assembly and EuroHPC plan review ([PDF](docs/submission/Group05_Part2_Final_Report.pdf)).
+- [x] Final presentation slides ([PDF](docs/submission/Group05_Final_Slides.pdf)).
 - [x] Submission tag `v1.1-final` (after the final consistency pass; `v1.0-final` marks the first submission build).
 
 ### Resource-constrained experiments
@@ -445,8 +445,8 @@ experimental configurations and network limitations.
 
 | Deliverable | File | Source |
 | --- | --- | --- |
-| Final report (5–7 pages + EuroHPC plan + appendices) | [docs/Group05_Part2_Final_Report.pdf](docs/Group05_Part2_Final_Report.pdf) | [docs/report/latex/final_report.tex](docs/report/latex/final_report.tex) (same text in [final_report.md](docs/report/final_report.md)) |
-| Presentation slides | [docs/slides/Group05_Final_Slides.pdf](docs/slides/Group05_Final_Slides.pdf) | [docs/slides/slides.tex](docs/slides/slides.tex) |
+| Final report (5–7 pages + EuroHPC plan + appendices) | [docs/submission/Group05_Part2_Final_Report.pdf](docs/submission/Group05_Part2_Final_Report.pdf) | [docs/submission/sources/report/final_report.tex](docs/submission/sources/report/final_report.tex) (same text in [final_report.md](docs/report/final_report.md)) |
+| Presentation slides | [docs/submission/Group05_Final_Slides.pdf](docs/submission/Group05_Final_Slides.pdf) | [docs/submission/sources/slides/slides.tex](docs/submission/sources/slides/slides.tex) |
 | EuroHPC scale-up plan (full version) | [docs/eurohpc_plan.md](docs/eurohpc_plan.md) | — |
 | Technology matrix (full version) | [docs/technology_matrix.md](docs/technology_matrix.md) | — |
 

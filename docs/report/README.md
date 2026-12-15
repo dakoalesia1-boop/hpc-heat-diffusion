@@ -2,7 +2,7 @@
 
 | File | Role |
 | --- | --- |
-| `latex/final_report.tex` | **Canonical source** of the submitted PDF `docs/Group05_Part2_Final_Report.pdf` (build: `bash scripts/build_report_latex.sh`, XeLaTeX). |
+| `../submission/sources/report/final_report.tex` | **Canonical source** of the submitted PDF `docs/submission/Group05_Part2_Final_Report.pdf` (build: `bash scripts/build_report_latex.sh`, XeLaTeX). |
 | `final_report.md` | Same text in Markdown, for reading on GitHub (alternative build: `bash scripts/build_report.sh`). Keep it in sync with the `.tex`. |
 | `report_metadata.yaml` | Title and layout for the Markdown build. |
 | `sections_*.md` | Each member's original section drafts, kept as provenance; the final wording is in `final_report.tex`. |
