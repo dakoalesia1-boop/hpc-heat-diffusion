@@ -45,9 +45,16 @@ at job start. Between nodes, MPI can only use TCP
 Under `srun`, one run per two-node case crashed
 inside UCX on julia (job 44313), as did all runs
 with haskell at 12 or more ranks (jobs 41359,
-41363). This is a known cluster issue, reported
-to the administrators, and the reason we report
-no three-node results.
+41363). After our final runs, the instructor and
+cluster support traced these crashes to
+UCX and suggested a workaround: Open MPI's ob1
+messaging layer with the self, vader and tcp
+transports (`OMPI_MCA_pml=ob1`,
+`OMPI_MCA_btl=self,vader,tcp` before `srun`),
+which ran 25 times without a crash in their test.
+Our final runs did not use it, so we report the
+four valid runs per two-node case and no
+three-node results.
 
 ---
 
