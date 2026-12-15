@@ -1,4 +1,4 @@
-<!-- Alesia Dako — E1 report contribution (development draft, superseded by docs/report/latex/final_report.tex). -->
+<!-- Alesia Dako — E1 report contribution (development draft, superseded by docs/submission/sources/report/final_report.tex). -->
 
 ## 3. Experimental methodology
 

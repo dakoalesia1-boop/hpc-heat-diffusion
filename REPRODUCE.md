@@ -1431,5 +1431,5 @@ No cluster access is needed for this step; it uses only the logs in `results/log
 python3 scripts/verify_report_numbers.py      # recomputes every number quoted in the report; must print "0 failed"
 python3 scripts/plot_petsc_vs_mpi.py results/logs/petsc_vs_mpi_45413.log   # PETSc vs MPI figure (needs matplotlib)
 python3 scripts/plot_summary.py               # summary figure (needs matplotlib)
-bash scripts/build_report_latex.sh            # docs/Group05_Part2_Final_Report.pdf and docs/slides/Group05_Final_Slides.pdf (XeLaTeX)
+bash scripts/build_report_latex.sh            # docs/submission/Group05_Part2_Final_Report.pdf and docs/submission/Group05_Final_Slides.pdf (XeLaTeX)
 ```
